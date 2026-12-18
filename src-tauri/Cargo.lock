@@ -276,7 +276,7 @@ dependencies = [
  "gethostname",
  "keyring",
  "log",
- "rand 0.8.8",
+ "rand 0.10.5",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
