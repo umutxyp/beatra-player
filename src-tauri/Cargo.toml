@@ -38,7 +38,7 @@ tokio = { version = "1", features = ["sync", "time", "net", "io-util", "fs", "ma
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "http2", "stream", "gzip"] }
 futures-util = "0.3"
 url = "2"
-sha2 = "0.10"
+sha2 = "0.11"
 base64 = "0.22"
 rand = "0.8"
 thiserror = "2"
