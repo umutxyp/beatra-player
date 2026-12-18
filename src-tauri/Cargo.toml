@@ -41,7 +41,7 @@ thiserror = "2"
 log = "0.4"
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
 souvlaki = "0.9"
-gethostname = "0.5"
+gethostname = "1.1"
 tauri-plugin-updater = "2"
 sys-locale = "0.3"
 
