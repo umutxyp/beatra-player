@@ -59,6 +59,8 @@ export interface PlaybackEngine {
   setEq(enabled: boolean, bands: number[]): void
   /** The sound effect after the EQ (dsp-fx.ts), at 0–100; "off" passes the sound unchanged. */
   setFx(mode: FxMode, amount: number): void
+  /** 0.5–2 (1: as it is). `keepPitch`: only the tempo changes; else the pitch goes along. Positions stay the song's own. */
+  setSpeed(speed: number, keepPitch: boolean): void
   /** Collect `seconds` of the music for tempo/key analysis; false when it cannot. */
   startCapture(id: string, seconds: number): boolean
   stopCapture(): void

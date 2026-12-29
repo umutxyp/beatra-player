@@ -19,6 +19,10 @@ test("time left: by the clock, or to the end of the song less the crossfade", ()
   assert.equal(sleepRemaining(end, T0, time(100, 180)), 80)
   assert.equal(sleepRemaining(end, T0, time(100, 180), 5), 75)
   // A song of unknown length: not known.
+  // At another speed the same rest of the song takes another time.
+  assert.equal(sleepRemaining(end, T0, time(100, 180), 0, 2), 40)
+  assert.equal(sleepRemaining(end, T0, time(100, 180), 0, 0.5), 160)
+  assert.equal(sleepRemaining(sleepState(30, T0), T0, time(0, 0), 0, 2), 30 * 60)
   assert.equal(sleepRemaining(end, T0, time(100, 0)), null)
   assert.equal(sleepRemaining(SLEEP_OFF, T0, time(1, 2)), null)
 })

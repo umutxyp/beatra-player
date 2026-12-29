@@ -341,6 +341,7 @@
   },
   "playback": "再生",
   "settingsSections": "設定のセクション",
+  "searchSettings": "設定を検索",
   "autoplay": "キューが終わったら似た曲を自動再生",
   "autoplayHint": "再生した曲に似た曲で、ラジオが音楽を流し続けます。",
   "eqReset": "リセット",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "リリースノートをすべて見る",
   "whatsNewDone": "続ける",
   "news": {
+    "speedTitle": "Slowed、スピードアップ、Nightcore",
+    "speedText": "どの曲も Slowed、スローモーション、スピードアップ、Nightcore で楽しめます。単独でも、サウンドエフェクトと一緒でも使えます。プレーヤーバーのイコライザーの隣にあります。",
+    "findTitle": "設定内を検索",
+    "findText": "言葉を入力すると、探している設定がすぐに見つかります。",
     "importTitle": "プレイリストをそのまま移行",
     "importText": "Spotify、YouTube、YouTube Music、Apple Music やファイルからプレイリストをインポート。曲を確認したら、まとめて保存できます。",
     "localTitle": "手持ちの音楽ファイルも",
@@ -887,8 +892,23 @@
   "focusPictureFailed": "この画像は使用できません。40 MB 未満の JPEG または PNG をお試しください。",
   "eqAndEffects": "イコライザーとエフェクト",
   "effects": "エフェクト",
-  "effectsHint": "音楽が響く空間を変えられます。",
+  "effectsHint": "音楽が響く空間と再生速度を変えられます。",
   "fxIntensity": "強さ",
+  "playSpeed": "再生速度",
+  "speedModes": {
+    "normal": "標準",
+    "slowed": "Slowed",
+    "slowmo": "スローモーション",
+    "fast": "スピードアップ",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "曲そのままの速さ",
+    "slowed": "ゆっくり、低い音で",
+    "slowmo": "ゆっくり、音程はそのまま",
+    "fast": "速く、音程はそのまま",
+    "nightcore": "速く、高い音で"
+  },
   "fxPremium": "サウンドエフェクトは Premium の機能です。",
   "fxModes": {
     "off": "オフ",

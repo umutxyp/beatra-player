@@ -341,6 +341,7 @@
   },
   "playback": "Reproducción",
   "settingsSections": "Secciones de ajustes",
+  "searchSettings": "Buscar en Ajustes",
   "autoplay": "Reproducir canciones similares automáticamente cuando termine la cola",
   "autoplayHint": "La radio sigue poniendo música con canciones parecidas a las que escuchaste.",
   "eqReset": "Restablecer",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "Notas de la versión completas",
   "whatsNewDone": "Continuar",
   "news": {
+    "speedTitle": "Slowed, acelerada, nightcore",
+    "speedText": "Escucha cualquier canción en slowed, a cámara lenta, acelerada o en nightcore, sola o junto con un efecto de sonido. Está en la barra del reproductor, junto al ecualizador.",
+    "findTitle": "Busca en los ajustes",
+    "findText": "Escribe una palabra y el ajuste que buscas aparece al momento.",
     "importTitle": "Trae tus playlists",
     "importText": "Importa playlists de Spotify, YouTube, YouTube Music, Apple Music o un archivo. Revisa las canciones y guárdalas todas de una vez.",
     "localTitle": "Tus propios archivos de música",
@@ -891,8 +896,23 @@
   "focusPictureFailed": "No se puede usar esa imagen. Prueba con un JPEG o PNG de menos de 40 MB.",
   "eqAndEffects": "Ecualizador y efectos",
   "effects": "Efectos",
-  "effectsHint": "Cambia el espacio en el que suena tu música.",
+  "effectsHint": "Cambia el espacio en el que suena tu música y su velocidad.",
   "fxIntensity": "Intensidad",
+  "playSpeed": "Velocidad",
+  "speedModes": {
+    "normal": "Normal",
+    "slowed": "Slowed",
+    "slowmo": "Cámara lenta",
+    "fast": "Acelerada",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "La velocidad original",
+    "slowed": "Más lenta y grave",
+    "slowmo": "Más lenta, mismo tono",
+    "fast": "Más rápida, mismo tono",
+    "nightcore": "Más rápida y aguda"
+  },
   "fxPremium": "Los efectos de sonido son parte de Premium.",
   "fxModes": {
     "off": "Desactivado",

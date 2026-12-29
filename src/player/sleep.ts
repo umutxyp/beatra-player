@@ -1,7 +1,7 @@
 import { createStore } from "../lib/store"
 import { settingsStore } from "../lib/app"
 import { planStore } from "../lib/plan"
-import { currentTrack, pause, playerStore, setVolume, timeStore } from "./player"
+import { currentTrack, pause, playerStore, playingSpeed, setVolume, timeStore } from "./player"
 import { FADE_STEP_MS, SLEEP_OFF, fadeLevel, sleepRemaining as remaining, sleepState, sleepStep, type SleepChoice, type SleepState } from "../lib/sleepTimer"
 
 /**
@@ -31,7 +31,7 @@ export function setSleepTimer(choice: SleepChoice | null) {
 
 /** Seconds until it stops, as far as known (null: off, or a song of unknown length). */
 export function sleepRemaining(s: SleepState = sleepStore.get(), now = Date.now()): number | null {
-  return remaining(s, now, timeStore.get(), crossfadeLead())
+  return remaining(s, now, timeStore.get(), crossfadeLead(), playingSpeed())
 }
 
 /** With crossfade the next song starts this long before the end: the timer stops before that. */
@@ -42,7 +42,7 @@ function crossfadeLead(): number {
 function tick() {
   if (fade) return // stepped by the faster timer below
   // "End of this song": the fade ends where the song (or its crossfade) does.
-  const step = sleepStep(sleepStore.get(), Date.now(), timeStore.get(), playerStore.get().playing, crossfadeLead())
+  const step = sleepStep(sleepStore.get(), Date.now(), timeStore.get(), playerStore.get().playing, crossfadeLead(), playingSpeed())
   if (step.action === "off") setSleepTimer(null)
   else if (step.action === "fade") startFade(step.ms)
 }

@@ -341,6 +341,7 @@
   },
   "playback": "Toisto",
   "settingsSections": "Asetusten osiot",
+  "searchSettings": "Hae asetuksista",
   "autoplay": "Soita samankaltaisia kappaleita automaattisesti, kun jono loppuu",
   "autoplayHint": "Radio pitää musiikin soimassa kappaleilla, jotka muistuttavat soittamiasi.",
   "eqReset": "Palauta",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "Kaikki julkaisutiedot",
   "whatsNewDone": "Jatka",
   "news": {
+    "speedTitle": "Slowed, nopeutettu, nightcore",
+    "speedText": "Kuuntele mikä tahansa kappale slowed-versiona, hidastettuna, nopeutettuna tai nightcorena, yksinään tai äänitehosteen kanssa. Löydät sen soitinpalkista taajuuskorjaimen vierestä.",
+    "findTitle": "Haku asetuksissa",
+    "findText": "Kirjoita sana, niin etsimäsi asetus löytyy heti.",
     "importTitle": "Ota soittolistasi mukaan",
     "importText": "Tuo soittolistoja Spotifysta, YouTubesta, YouTube Musicista, Apple Musicista tai tiedostosta. Tarkista kappaleet ja tallenna kaikki kerralla.",
     "localTitle": "Omat musiikkitiedostosi",
@@ -889,8 +894,23 @@
   "focusPictureFailed": "Kuvaa ei voitu käyttää. Kokeile alle 40 MB:n JPEG- tai PNG-kuvaa.",
   "eqAndEffects": "Taajuuskorjain ja tehosteet",
   "effects": "Tehosteet",
-  "effectsHint": "Muuta tilaa, jossa musiikkisi soi.",
+  "effectsHint": "Muuta tilaa, jossa musiikkisi soi, ja sen nopeutta.",
   "fxIntensity": "Voimakkuus",
+  "playSpeed": "Nopeus",
+  "speedModes": {
+    "normal": "Normaali",
+    "slowed": "Slowed",
+    "slowmo": "Hidastus",
+    "fast": "Nopeutettu",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "Kappaleen oma nopeus",
+    "slowed": "Hitaampi ja matalampi",
+    "slowmo": "Hitaampi, sama sävelkorkeus",
+    "fast": "Nopeampi, sama sävelkorkeus",
+    "nightcore": "Nopeampi ja korkeampi"
+  },
   "fxPremium": "Äänitehosteet kuuluvat Premiumiin.",
   "fxModes": {
     "off": "Pois",

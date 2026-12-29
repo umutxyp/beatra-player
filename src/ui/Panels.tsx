@@ -16,8 +16,7 @@ import {
   playNow,
   seek,
   type PlayContext,
-  type QueueTrack,
-} from "../player/player"
+  type QueueTrack, playingSpeed } from "../player/player"
 import { uiStore, openTrackMenu } from "./ui"
 import { Art, Collapse, usePresence } from "./common"
 import { ChevronDown, Close, Plus, Radio } from "./icons"
@@ -325,7 +324,7 @@ function TimeLeft({ queue, index }: { queue: QueueTrack[]; index: number }) {
   }, [queue, index])
   const own = queue[index]?.duration || 0
   // Redrawn only when the minutes shown change.
-  const minutes = useVisibleStore(timeStore, (s) => (after == null ? 0 : Math.max(1, Math.round((Math.max(0, (s.duration || own) - s.position) + after) / 60))))
+  const minutes = useVisibleStore(timeStore, (s) => (after == null ? 0 : Math.max(1, Math.round((Math.max(0, (s.duration || own) - s.position) + after) / playingSpeed() / 60))))
   if (after == null) return null
   const text = minutes >= 60 ? fill(t.timeLeftHours, { hours: Math.floor(minutes / 60), minutes: minutes % 60 }) : fill(t.timeLeftMinutes, { minutes })
   return <span className="q-left">{text}</span>

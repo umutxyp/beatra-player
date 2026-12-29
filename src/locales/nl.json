@@ -341,6 +341,7 @@
   },
   "playback": "Afspelen",
   "settingsSections": "Onderdelen van instellingen",
+  "searchSettings": "Zoeken in instellingen",
   "autoplay": "Automatisch vergelijkbare nummers afspelen als de wachtrij op is",
   "autoplayHint": "De radio houdt de muziek gaande met nummers zoals die je hebt afgespeeld.",
   "eqReset": "Herstellen",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "Volledige releasenotes",
   "whatsNewDone": "Doorgaan",
   "news": {
+    "speedTitle": "Slowed, versneld, nightcore",
+    "speedText": "Speel elk nummer slowed, in slow motion, versneld of als nightcore, op zichzelf of samen met een geluidseffect. Je vindt het in de spelerbalk, naast de equalizer.",
+    "findTitle": "Zoeken in de instellingen",
+    "findText": "Typ een woord en de instelling die je zoekt staat er meteen.",
     "importTitle": "Neem je afspeellijsten mee",
     "importText": "Importeer afspeellijsten uit Spotify, YouTube, YouTube Music, Apple Music of een bestand. Controleer de nummers en sla ze in één keer op.",
     "localTitle": "Je eigen muziekbestanden",
@@ -889,8 +894,23 @@
   "focusPictureFailed": "Die afbeelding kan niet worden gebruikt. Probeer een JPEG of PNG kleiner dan 40 MB.",
   "eqAndEffects": "Equalizer en effecten",
   "effects": "Effecten",
-  "effectsHint": "Verander de ruimte waarin je muziek speelt.",
+  "effectsHint": "Verander de ruimte waarin je muziek speelt en hoe snel ze speelt.",
   "fxIntensity": "Sterkte",
+  "playSpeed": "Snelheid",
+  "speedModes": {
+    "normal": "Normaal",
+    "slowed": "Slowed",
+    "slowmo": "Slow motion",
+    "fast": "Versneld",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "De originele snelheid",
+    "slowed": "Langzamer en lager",
+    "slowmo": "Langzamer, zelfde toonhoogte",
+    "fast": "Sneller, zelfde toonhoogte",
+    "nightcore": "Sneller en hoger"
+  },
   "fxPremium": "Geluidseffecten horen bij Premium.",
   "fxModes": {
     "off": "Uit",

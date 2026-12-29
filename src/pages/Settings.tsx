@@ -27,6 +27,7 @@ import { ListenBrainzSetting } from "../ui/ListenBrainzSetting"
 import { LastfmSetting } from "../ui/LastfmSetting"
 import { NowPlayingFileSetting } from "../ui/NowPlayingFileSetting"
 import { InviteSetting } from "../ui/InviteSetting"
+import { SettingsSearch, focusFirstFound, useSettingsFind } from "../ui/SettingsSearch"
 import { SubscriptionSetting, useSubscriptionSection } from "../ui/SubscriptionSetting"
 import { Art, Segmented, Switch, VSlider } from "../ui/common"
 import { RELEASES_URL, checkForUpdates, restartToUpdate, updateStore, type UpdateStatus } from "../lib/update"
@@ -53,7 +54,15 @@ export function Settings() {
   const radio = useStore(playerStore, (p) => p.radio)
   // Settings → Premium subscription: only for a real subscription the account pays for, or Premium paid ahead (the server decides).
   const subscription = useSubscriptionSection(!!user, !!(plan.premium || user?.plan.isPremium))
-  useSettingsTarget(!!s)
+  const [query, setQuery] = useState("")
+  const body = useRef<HTMLDivElement>(null)
+  const found = useSettingsFind(body, query)
+  // Asked for a part of the page (the player bar's quick panel): the whole page again, then there.
+  const target = useStore(settingsTargetStore)
+  useEffect(() => {
+    if (target) setQuery("")
+  }, [target])
+  useSettingsTarget(!!s && !query)
 
   useEffect(() => {
     void ipc.cacheInfo().then(setCache, () => {})
@@ -118,9 +127,15 @@ export function Settings() {
   return (
     <Page title={t.settings}>
       <div className="settings-layout">
-        <SettingsNav sections={sections} />
-        <div className="settings">
+        <div className="settings-side">
+          <SettingsSearch value={query} onChange={setQuery} onEnter={() => focusFirstFound(body.current)} />
+          <SettingsNav sections={found ? sections.filter((sec) => found.includes(sec.id)) : sections} searching={!!found} />
+        </div>
+        <div className="settings" ref={body}>
           <h1 className="page-title">{t.settings}</h1>
+          <p className="settings-none" role="status">
+            {found?.length === 0 ? t.noResults : ""}
+          </p>
 
           {user && (
             <Section id="account" title={t.account}>
@@ -199,13 +214,13 @@ export function Settings() {
               </div>
               <Switch label={t.normalize} on={s.normalize} onChange={(v) => void updateSettings({ normalize: v })} />
             </div>
-            <div className="setting" id="settings-equalizer">
+            <div className="setting" id="settings-equalizer" data-find={[t.preset, ...presetOptions.map((o) => o.label)].join("\n")}>
               <div className="s-text">{t.equalizer}</div>
               <Switch label={t.equalizer} on={s.eqEnabled} onChange={(v) => void updateSettings({ eqEnabled: v })} />
             </div>
             {/* Off, the equalizer folds away: ten sliders that do nothing are only in the way. */}
             {s.eqEnabled && (
-              <div className="eq-block">
+              <div className="eq-block" data-part>
                 <div className="setting">
                   <div className="s-text">{t.preset}</div>
                   <Select
@@ -286,7 +301,8 @@ export function Settings() {
           </Section>
 
           <Section id="general" title={t.general}>
-            <div className="setting">
+            {/* Its own name in English too: for someone who landed in a language they can't read. */}
+            <div className="setting" data-find={["Language", t.languageAuto, ...LANGUAGES.map((l) => l.name)].join("\n")}>
               <div className="s-text">{t.language}</div>
               <Select
                 value={s.language}
@@ -333,7 +349,7 @@ export function Settings() {
               </div>
             )}
             {discord?.available && s.discordPresence && (
-              <div className="setting">
+              <div className="setting" data-part>
                 <div className="s-text">
                   <div>{t.discordOwnFiles}</div>
                   <div className="s-hint">{t.discordOwnFilesHint}</div>
@@ -497,9 +513,10 @@ function Section({ id, title, children }: { id: SectionId; title: string; childr
 
 /**
  * The sections, down the side of a wide window: a click scrolls to one, and
- * the one being read is marked as you scroll.
+ * the one being read is marked as you scroll. While searching, only those with
+ * something found are given, and none is marked.
  */
-function SettingsNav({ sections }: { sections: { id: SectionId; label: string }[] }) {
+function SettingsNav({ sections, searching }: { sections: { id: SectionId; label: string }[]; searching: boolean }) {
   const t = useT()
   const [active, setActive] = useState<SectionId | null>(sections[0]?.id ?? null)
   const ref = useRef<HTMLElement>(null)
@@ -510,7 +527,7 @@ function SettingsNav({ sections }: { sections: { id: SectionId; label: string }[
   const ids = sections.map((sec) => sec.id).join()
   useEffect(() => {
     const scroller = ref.current?.closest(".page")
-    if (!scroller) return
+    if (!scroller || searching) return
     // The section whose heading was passed last, under the floating top bar.
     const update = () => {
       if (picked.current) return setActive(picked.current)
@@ -552,7 +569,7 @@ function SettingsNav({ sections }: { sections: { id: SectionId; label: string }[
       scroller.removeEventListener("touchstart", release)
       scroller.removeEventListener("keydown", release)
     }
-  }, [ids, first])
+  }, [ids, first, searching])
 
   const go = (id: SectionId) => {
     const el = document.getElementById(`settings-${id}`)
@@ -560,8 +577,10 @@ function SettingsNav({ sections }: { sections: { id: SectionId; label: string }[
     if (!el || !scroller) return
     const top = scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 64
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches
-    picked.current = id
-    setActive(id)
+    if (!searching) {
+      picked.current = id
+      setActive(id)
+    }
     scroller.scrollTo({ top, behavior: smooth ? "smooth" : "auto" })
     // The keyboard follows: Tab goes on from the section's first control.
     document.getElementById(`settings-${id}-h`)?.focus({ preventScroll: true })
@@ -570,7 +589,7 @@ function SettingsNav({ sections }: { sections: { id: SectionId; label: string }[
   return (
     <nav className="settings-nav" ref={ref} aria-label={t.settingsSections}>
       {sections.map((sec) => (
-        <button key={sec.id} type="button" className={active === sec.id ? "on" : ""} aria-current={active === sec.id ? "true" : undefined} onClick={() => go(sec.id)}>
+        <button key={sec.id} type="button" className={!searching && active === sec.id ? "on" : ""} aria-current={!searching && active === sec.id ? "true" : undefined} onClick={() => go(sec.id)}>
           {sec.label}
         </button>
       ))}
@@ -676,7 +695,7 @@ function DevLog() {
 
   return (
     <>
-      <div className="setting">
+      <div className="setting" data-part>
         <div className="s-text">
           <div className="s-hint">{t.devLogsHint}</div>
         </div>
@@ -687,7 +706,7 @@ function DevLog() {
           {t.devLogsClear}
         </button>
       </div>
-      <div className="setting">
+      <div className="setting" data-part>
         <pre className="devlog" ref={box} tabIndex={0} aria-label={t.developerMode}>
           {text}
         </pre>

@@ -18,6 +18,7 @@ pub mod deck;
 pub mod decode;
 pub mod dsp;
 pub mod fx;
+pub mod speed;
 pub mod mixer;
 pub mod output;
 pub mod resample;
@@ -592,6 +593,12 @@ pub fn audio_set_eq(engine: State<'_, AudioEngine>, enabled: bool, bands: Vec<f6
 pub fn audio_set_fx(engine: State<'_, AudioEngine>, mode: String, amount: f64) -> AppResult<()> {
     let mode = fx::Mode::parse(&mode).ok_or(AppError::InvalidInput)?;
     engine.send(Cmd::Fx(mode, finite_in(amount, 0.0, 100.0)?))
+}
+
+/// The playback speed (1 = as it is), with the song's own pitch or the pitch going along.
+#[tauri::command(async)]
+pub fn audio_set_speed(engine: State<'_, AudioEngine>, speed: f64, keep_pitch: bool) -> AppResult<()> {
+    engine.send(Cmd::Speed(finite_in(speed, speed::SPEED_MIN, speed::SPEED_MAX)?, keep_pitch))
 }
 
 /// Revive: the same song from a fresh reader, from the same spot.

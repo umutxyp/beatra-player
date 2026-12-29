@@ -662,3 +662,108 @@ fn the_sound_effect_sits_after_the_eq_and_off_leaves_the_song_alone() {
     let out = h.run(RATE);
     assert!(out[out.len() - 4000..].iter().all(|v| *v == 0.4));
 }
+
+// ── speed (speed.rs) ─────────────────────────────────────────────────────────
+
+/// The song's time in what came out, by its clock channel. The pitch going
+/// along (`keep_pitch` false) leaves it a clean ramp to read.
+#[test]
+fn at_another_speed_the_clock_says_what_is_heard() {
+    for speed in [0.5, 0.75, 1.25, 2.0] {
+        for keep_pitch in [false, true] {
+            let mut h = harness();
+            h.cmd(Cmd::Speed(speed, keep_pitch));
+            h.load(song(Synth::new(RATE, 60.0, 0.25, true)));
+            let mut last = 0.0;
+            for _ in 0..16 {
+                let out = h.run(RATE / 4);
+                let heard = clock_at(&out, out.len() / 2 - 1);
+                let said = h.position();
+                assert!((said - heard).abs() < 0.05, "{speed} {keep_pitch}: says {said}, plays {heard}");
+                assert!(said >= last, "{speed}: back from {last} to {said}");
+                last = said;
+            }
+            // Four seconds later the song is four seconds times the speed further.
+            assert!((last - 4.0 * speed).abs() < 0.08, "{speed} {keep_pitch}: at {last}");
+            // A seek lands where it was asked, at once.
+            h.cmd(Cmd::Seek(30.0));
+            assert!((h.last().position - 30.0).abs() < 1e-9);
+            let out = h.run(RATE / 2);
+            assert!((clock_at(&out, 2000) - 30.0).abs() < 0.12, "{speed} {keep_pitch}: {}", clock_at(&out, 2000));
+            assert!((h.position() - (30.0 + 0.5 * speed)).abs() < 0.08, "{speed}: {}", h.position());
+        }
+    }
+}
+
+#[test]
+fn a_change_of_speed_while_playing_neither_jumps_nor_stops() {
+    let mut h = harness();
+    h.load(song(Synth::new(RATE, 60.0, 0.25, true)));
+    h.run(RATE);
+    let mut last = h.position();
+    for (speed, keep_pitch) in [(1.25, false), (0.75, false), (0.75, true), (2.0, true), (1.0, true), (0.5, false), (1.0, false)] {
+        h.cmd(Cmd::Speed(speed, keep_pitch));
+        for _ in 0..8 {
+            let out = h.run(RATE / 8);
+            let at = h.position();
+            assert!(at >= last && at - last < 0.4, "{speed}: from {last} to {at}");
+            assert!((at - clock_at(&out, out.len() / 2 - 1)).abs() < 0.06, "{speed}: says {at}, plays {}", clock_at(&out, out.len() / 2 - 1));
+            // The level channel stays level: no gap and no click.
+            assert!(out.iter().skip(1).step_by(2).all(|v| (v - 0.25).abs() < 0.02), "{speed} {keep_pitch}");
+            last = at;
+        }
+    }
+    assert!(!h.edges().contains(&"waiting"));
+}
+
+#[test]
+fn at_another_speed_a_song_ends_at_its_end() {
+    for (speed, keep_pitch) in [(0.5, true), (0.8, false), (1.5, true), (2.0, false)] {
+        let mut h = harness();
+        h.cmd(Cmd::Speed(speed, keep_pitch));
+        h.load(song(Synth::new(RATE, 3.0, 0.25, false)));
+        let out = h.run((RATE as f64 * (3.0 / speed + 1.0)) as u32);
+        assert!(h.edges().contains(&"ended"), "{speed}: {:?}", h.edges());
+        let heard = sounding(&out, 0.1) as f64 / RATE as f64;
+        assert!((heard - 3.0 / speed).abs() < 0.06, "{speed} {keep_pitch}: {heard} s");
+    }
+}
+
+#[test]
+fn back_at_the_songs_own_speed_the_samples_are_the_songs() {
+    let mut h = harness();
+    h.load(song(Synth::new(RATE, 60.0, 0.4, false)));
+    h.cmd(Cmd::Speed(1.5, true));
+    h.run(RATE);
+    h.cmd(Cmd::Speed(1.0, true));
+    let out = h.run(RATE * 2);
+    assert!(out[out.len() - 4000..].iter().all(|v| *v == 0.4), "{}", out[out.len() - 1]);
+}
+
+#[test]
+fn the_equalizer_an_effect_another_speed_and_a_crossfade_all_at_once() {
+    use super::fx::Mode;
+    for mode in [Mode::EightD, Mode::Hall, Mode::Wide, Mode::Karaoke, Mode::Lofi, Mode::NextRoom] {
+        for (speed, keep_pitch) in [(0.85, false), (0.75, true), (1.25, true), (1.25, false)] {
+            let mut h = harness();
+            h.cmd(Cmd::Eq(true, vec![12.0, 9.0, 6.0, 0.0, -6.0, 0.0, 3.0, 6.0, 9.0, 12.0]));
+            h.cmd(Cmd::Fx(mode, 100.0));
+            h.cmd(Cmd::Speed(speed, keep_pitch));
+            h.load(song(Synth::new(RATE, 30.0, 0.5, false)));
+            let mut out = h.run(RATE / 2);
+            h.load(Song { fade_sec: 1.0, ..song(Synth::new(RATE, 30.0, 0.25, false)) });
+            out.extend(h.run(RATE));
+            // Everything changed again while it plays.
+            h.cmd(Cmd::Eq(false, vec![0.0; 10]));
+            h.cmd(Cmd::Fx(Mode::Off, 100.0));
+            h.cmd(Cmd::Speed(1.0, true));
+            out.extend(h.run(RATE));
+            assert!(out.iter().all(|v| v.is_finite() && v.abs() <= 1.0), "{mode:?} {speed}");
+            assert!(!h.mixer.snapshot_event().fading && !h.edges().contains(&"waiting") && !h.edges().contains(&"error"), "{mode:?} {speed}: {:?}", h.edges());
+            // All off again: the second song, untouched.
+            assert!(out[out.len() - 2000..].iter().all(|v| (*v - 0.25).abs() < 1e-4), "{mode:?} {speed}: {}", out[out.len() - 1]);
+            let at = h.position();
+            assert!(at > 1.0 && at < 2.6, "{mode:?} {speed}: {at}");
+        }
+    }
+}

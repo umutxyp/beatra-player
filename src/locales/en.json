@@ -372,14 +372,30 @@
   },
   "playback": "Playback",
   "settingsSections": "Settings sections",
+  "searchSettings": "Search settings",
   "autoplay": "Autoplay similar songs when the queue ends",
   "autoplayHint": "The radio keeps the music going with songs like the ones you played.",
   "eqReset": "Reset",
   "eqMoreInSettings": "More in Settings",
   "eqAndEffects": "Equalizer and effects",
   "effects": "Effects",
-  "effectsHint": "Change the space your music plays in.",
+  "effectsHint": "Change the space your music plays in, and how fast it plays.",
   "fxIntensity": "Intensity",
+  "playSpeed": "Speed",
+  "speedModes": {
+    "normal": "Normal",
+    "slowed": "Slowed",
+    "slowmo": "Slow Motion",
+    "fast": "Sped Up",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "The song's own speed",
+    "slowed": "Slower and deeper",
+    "slowmo": "Slower, same pitch",
+    "fast": "Faster, same pitch",
+    "nightcore": "Faster and higher"
+  },
   "fxPremium": "Sound effects are part of Premium.",
   "fxModes": {
     "off": "Off",
@@ -444,6 +460,10 @@
   "whatsNewNotes": "Full release notes",
   "whatsNewDone": "Continue",
   "news": {
+    "speedTitle": "Slowed, sped up, nightcore",
+    "speedText": "Play any song slowed, in slow motion, sped up or as nightcore, on its own or together with a sound effect. It's in the player bar, next to the equalizer.",
+    "findTitle": "Search in Settings",
+    "findText": "Type a word and the setting you're looking for is right there.",
     "importTitle": "Bring your playlists",
     "importText": "Import playlists from Spotify, YouTube, YouTube Music, Apple Music or a file. Check the songs, then save them in one go.",
     "localTitle": "Your own music files",

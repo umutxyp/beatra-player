@@ -341,6 +341,7 @@
   },
   "playback": "प्लेबैक",
   "settingsSections": "सेटिंग्स के सेक्शन",
+  "searchSettings": "सेटिंग्स में खोजें",
   "autoplay": "कतार खत्म होने पर मिलते-जुलते गाने अपने-आप चलाएँ",
   "autoplayHint": "रेडियो आपके चलाए गानों जैसे गानों से संगीत चलाता रहता है।",
   "eqReset": "रीसेट करें",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "पूरे रिलीज़ नोट्स",
   "whatsNewDone": "जारी रखें",
   "news": {
+    "speedTitle": "Slowed, तेज़, nightcore",
+    "speedText": "कोई भी गाना slowed, स्लो मोशन, तेज़ या nightcore में सुनें, अकेले या किसी साउंड इफ़ेक्ट के साथ। यह प्लेयर बार में इक्वलाइज़र के पास है।",
+    "findTitle": "सेटिंग में खोज",
+    "findText": "एक शब्द लिखें और आपकी सेटिंग तुरंत सामने आ जाएगी।",
     "importTitle": "अपनी प्लेलिस्ट ले आइए",
     "importText": "Spotify, YouTube, YouTube Music, Apple Music या किसी फ़ाइल से प्लेलिस्ट इंपोर्ट करें। गाने जाँच लें, फिर सब एक साथ सेव करें।",
     "localTitle": "आपकी अपनी संगीत फ़ाइलें",
@@ -889,8 +894,23 @@
   "focusPictureFailed": "यह तस्वीर इस्तेमाल नहीं हो सकी। 40 MB से छोटी JPEG या PNG आज़माएँ।",
   "eqAndEffects": "इक्वलाइज़र और इफ़ेक्ट",
   "effects": "इफ़ेक्ट",
-  "effectsHint": "अपने संगीत का माहौल बदलें।",
+  "effectsHint": "अपने संगीत का माहौल और उसकी स्पीड बदलें।",
   "fxIntensity": "तीव्रता",
+  "playSpeed": "स्पीड",
+  "speedModes": {
+    "normal": "सामान्य",
+    "slowed": "Slowed",
+    "slowmo": "स्लो मोशन",
+    "fast": "तेज़",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "गाने की असली स्पीड",
+    "slowed": "धीमा और गहरा",
+    "slowmo": "धीमा, सुर वही",
+    "fast": "तेज़, सुर वही",
+    "nightcore": "तेज़ और ऊँचा सुर"
+  },
   "fxPremium": "साउंड इफ़ेक्ट Premium का हिस्सा हैं।",
   "fxModes": {
     "off": "बंद",

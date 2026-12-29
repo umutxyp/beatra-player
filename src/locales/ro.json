@@ -341,6 +341,7 @@
   },
   "playback": "Redare",
   "settingsSections": "Secțiunile setărilor",
+  "searchSettings": "Caută în setări",
   "autoplay": "Redă automat piese asemănătoare când se termină coada",
   "autoplayHint": "Radioul ține muzica pornită cu piese asemănătoare celor pe care le-ai ascultat.",
   "eqReset": "Resetează",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "Notele complete ale versiunii",
   "whatsNewDone": "Continuă",
   "news": {
+    "speedTitle": "Slowed, accelerat, nightcore",
+    "speedText": "Ascultă orice piesă în varianta slowed, încetinită, accelerată sau nightcore, singură ori împreună cu un efect sonor. E în bara playerului, lângă egalizator.",
+    "findTitle": "Căutare în setări",
+    "findText": "Scrie un cuvânt și setarea pe care o cauți apare imediat.",
     "importTitle": "Adu-ți playlisturile",
     "importText": "Importă playlisturi din Spotify, YouTube, YouTube Music, Apple Music sau dintr-un fișier. Verifică melodiile, apoi salvează-le pe toate deodată.",
     "localTitle": "Fișierele tale de muzică",
@@ -891,8 +896,23 @@
   "focusPictureFailed": "Imaginea nu a putut fi folosită. Încearcă un JPEG sau PNG sub 40 MB.",
   "eqAndEffects": "Egalizator și efecte",
   "effects": "Efecte",
-  "effectsHint": "Schimbă spațiul în care se aude muzica ta.",
+  "effectsHint": "Schimbă spațiul în care se aude muzica ta și viteza ei.",
   "fxIntensity": "Intensitate",
+  "playSpeed": "Viteză",
+  "speedModes": {
+    "normal": "Normală",
+    "slowed": "Slowed",
+    "slowmo": "Încetinit",
+    "fast": "Accelerat",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "Viteza originală a piesei",
+    "slowed": "Mai lent și mai grav",
+    "slowmo": "Mai lent, aceeași tonalitate",
+    "fast": "Mai rapid, aceeași tonalitate",
+    "nightcore": "Mai rapid și mai acut"
+  },
   "fxPremium": "Efectele sonore fac parte din Premium.",
   "fxModes": {
     "off": "Oprit",

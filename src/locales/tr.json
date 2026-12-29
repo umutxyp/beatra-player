@@ -372,14 +372,30 @@
   },
   "playback": "Çalma",
   "settingsSections": "Ayar bölümleri",
+  "searchSettings": "Ayarlarda ara",
   "autoplay": "Sıra bitince benzer şarkıları otomatik çal",
   "autoplayHint": "Radyo, dinlediklerine benzer şarkılarla müziği sürdürür.",
   "eqReset": "Sıfırla",
   "eqMoreInSettings": "Ayarlarda daha fazlası",
   "eqAndEffects": "Ekolayzır ve efektler",
   "effects": "Efektler",
-  "effectsHint": "Müziğinin çaldığı ortamı değiştir.",
+  "effectsHint": "Müziğinin çaldığı ortamı ve hızını değiştir.",
   "fxIntensity": "Yoğunluk",
+  "playSpeed": "Hız",
+  "speedModes": {
+    "normal": "Normal",
+    "slowed": "Slowed",
+    "slowmo": "Ağır Çekim",
+    "fast": "Hızlandırılmış",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "Şarkının kendi hızı",
+    "slowed": "Daha yavaş, daha kalın",
+    "slowmo": "Daha yavaş, ses tonu aynı",
+    "fast": "Daha hızlı, ses tonu aynı",
+    "nightcore": "Daha hızlı, daha ince"
+  },
   "fxPremium": "Ses efektleri Premium'a özel.",
   "fxModes": {
     "off": "Kapalı",
@@ -444,6 +460,10 @@
   "whatsNewNotes": "Tüm sürüm notları",
   "whatsNewDone": "Devam",
   "news": {
+    "speedTitle": "Slowed, hızlandırılmış, nightcore",
+    "speedText": "İstediğin şarkıyı slowed, ağır çekim, hızlandırılmış ya da nightcore dinle; tek başına veya bir ses efektiyle birlikte. Oynatıcı çubuğunda, ekolayzırın yanında.",
+    "findTitle": "Ayarlarda arama",
+    "findText": "Bir kelime yaz, aradığın ayar hemen karşına çıksın.",
     "importTitle": "Çalma listelerini taşı",
     "importText": "Çalma listelerini Spotify, YouTube, YouTube Music, Apple Music'ten ya da bir dosyadan aktar. Şarkıları kontrol et, ardından hepsini tek seferde kaydet.",
     "localTitle": "Kendi müzik dosyaların",

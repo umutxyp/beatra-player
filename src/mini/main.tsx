@@ -27,6 +27,8 @@ interface MiniState {
   playing: boolean
   loading: boolean
   position: number
+  /** How fast the song plays (1 when not said). */
+  speed?: number
   duration: number
   liked: boolean
   /** The song has synced lyrics, and the line being sung (null before the first). */
@@ -39,12 +41,12 @@ const send = (action: string, value: number | null = null) => void invoke("playe
 function Mini() {
   const t = useT()
   const [s, setS] = useState<MiniState>({ track: null, playing: false, loading: false, position: 0, duration: 0, liked: false })
-  const [at, setAt] = useState({ pos: 0, stamp: performance.now() })
+  const [at, setAt] = useState({ pos: 0, stamp: performance.now(), speed: 1 })
 
   useEffect(() => {
     const un = listen<MiniState>("player:state", ({ payload }) => {
       setS(payload)
-      setAt({ pos: payload.position, stamp: performance.now() })
+      setAt({ pos: payload.position, stamp: performance.now(), speed: payload.speed || 1 })
     })
     // The main window only sends changes: ask for where things stand now
     // (a paused song sends nothing on its own).
@@ -113,7 +115,7 @@ function Mini() {
  * The song's progress along the bottom edge. Under the pointer it grows into a
  * bar that can be dragged; the song moves there on release.
  */
-function Seek({ at: from, playing, duration, label }: { at: { pos: number; stamp: number }; playing: boolean; duration: number; label: string }) {
+function Seek({ at: from, playing, duration, label }: { at: { pos: number; stamp: number; speed: number }; playing: boolean; duration: number; label: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const [drag, setDrag] = useState<number | null>(null)
   const [, tick] = useState(0)
@@ -133,7 +135,7 @@ function Seek({ at: from, playing, duration, label }: { at: { pos: number; stamp
     }
   }, [playing])
 
-  const position = playing ? from.pos + (performance.now() - from.stamp) / 1000 : from.pos
+  const position = playing ? from.pos + ((performance.now() - from.stamp) / 1000) * from.speed : from.pos
   const at = (clientX: number) => {
     const r = ref.current!.getBoundingClientRect()
     return Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * duration

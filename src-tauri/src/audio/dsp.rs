@@ -9,12 +9,15 @@ pub fn db(v: f64) -> f64 {
     10f64.powf(v / 20.0)
 }
 
-/// The EQ's band centres (Hz), lowest a low shelf, highest a high shelf.
+/// The EQ's band centres (Hz), each a peaking filter.
 pub const EQ_FREQUENCIES: [f64; 10] = [32.0, 64.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0];
-/// One octave between bands: Q = √2 keeps neighbours from piling up.
+/// One octave between bands: Q = √2, a filter about an octave wide.
 pub const EQ_Q: f64 = SQRT_2;
 /// A band's gain is kept within ±12 dB.
 pub const EQ_MAX_DB: f64 = 12.0;
+/// The filters behind the sliders (`eq_design`) stay within this.
+const EQ_FILTER_MAX_DB: f64 = 24.0;
+const EQ_DESIGN_ROUNDS: usize = 24;
 
 /// Equal-power crossfade curves (dsp.ts `fadeCurve`): the sum of both songs'
 /// power stays constant.
@@ -134,23 +137,12 @@ impl Param {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Kind {
-    LowShelf,
     HighShelf,
     Peaking,
     /// Second-order lowpass/highpass (the sound effects use them with
     /// q = 1/√2, Butterworth); `gain_db` plays no part.
     LowPass,
     HighPass,
-}
-
-pub fn band_kind(i: usize) -> Kind {
-    if i == 0 {
-        Kind::LowShelf
-    } else if i == EQ_FREQUENCIES.len() - 1 {
-        Kind::HighShelf
-    } else {
-        Kind::Peaking
-    }
 }
 
 /// Normalized biquad coefficients (a0 = 1): b0, b1, b2, a1, a2.
@@ -185,28 +177,17 @@ pub fn coefficients(kind: Kind, f0: f64, gain_db: f64, q: f64, rate: f64) -> Coe
             let (b0, b1) = if kind == Kind::LowPass { ((1.0 - cos) / 2.0, 1.0 - cos) } else { ((1.0 + cos) / 2.0, -(1.0 + cos)) };
             (b0, b1, b0, 1.0 + alpha, -2.0 * cos, 1.0 - alpha)
         }
-        Kind::LowShelf | Kind::HighShelf => {
+        Kind::HighShelf => {
             let alpha = sin / 2.0 * SQRT_2;
             let s = 2.0 * a.sqrt() * alpha;
-            if kind == Kind::LowShelf {
-                (
-                    a * (a + 1.0 - (a - 1.0) * cos + s),
-                    2.0 * a * (a - 1.0 - (a + 1.0) * cos),
-                    a * (a + 1.0 - (a - 1.0) * cos - s),
-                    a + 1.0 + (a - 1.0) * cos + s,
-                    -2.0 * (a - 1.0 + (a + 1.0) * cos),
-                    a + 1.0 + (a - 1.0) * cos - s,
-                )
-            } else {
-                (
-                    a * (a + 1.0 + (a - 1.0) * cos + s),
-                    -2.0 * a * (a - 1.0 + (a + 1.0) * cos),
-                    a * (a + 1.0 + (a - 1.0) * cos - s),
-                    a + 1.0 - (a - 1.0) * cos + s,
-                    2.0 * (a - 1.0 - (a + 1.0) * cos),
-                    a + 1.0 - (a - 1.0) * cos - s,
-                )
-            }
+            (
+                a * (a + 1.0 + (a - 1.0) * cos + s),
+                -2.0 * a * (a - 1.0 + (a + 1.0) * cos),
+                a * (a + 1.0 + (a - 1.0) * cos - s),
+                a + 1.0 - (a - 1.0) * cos + s,
+                2.0 * (a - 1.0 - (a + 1.0) * cos),
+                a + 1.0 - (a - 1.0) * cos - s,
+            )
         }
     };
     if !a0.is_finite() || a0.abs() < 1e-12 {
@@ -223,29 +204,58 @@ pub fn magnitude(c: &Coefs, f: f64, rate: f64) -> f64 {
     re_b.hypot(im_b) / re_a.hypot(im_a)
 }
 
-/// Response of the whole chain in dB at frequency f (dsp.ts `chainDb`).
-pub fn chain_db(bands: &[f64], f: f64, rate: f64) -> f64 {
+/// Response in dB at frequency f of the ten filters at these gains (dsp.ts `chainDb`).
+fn chain_db(gains: &[f64; 10], f: f64, rate: f64) -> f64 {
     let mut m = 1.0;
-    for (i, f0) in EQ_FREQUENCIES.iter().enumerate() {
-        let c = coefficients(band_kind(i), *f0, bands.get(i).copied().unwrap_or(0.0), EQ_Q, rate);
-        m *= magnitude(&c, f, rate);
+    for (f0, g) in EQ_FREQUENCIES.iter().zip(gains) {
+        if *g != 0.0 {
+            m *= magnitude(&coefficients(Kind::Peaking, *f0, *g, EQ_Q, rate), f, rate);
+        }
     }
     20.0 * m.log10()
 }
 
-/// The highest point of the chain's response over 20 Hz – 20 kHz (dsp.ts `eqPeakDb`, at 48 kHz).
-pub fn eq_peak_db(bands: &[f64]) -> f64 {
-    (0..=400).map(|i| chain_db(bands, 20.0 * 1000f64.powf(i as f64 / 400.0), 48000.0)).fold(f64::NEG_INFINITY, f64::max)
+/// The sliders as numbers the filters can take: ten, finite, within ±12 dB.
+fn eq_bands(bands: &[f64]) -> [f64; 10] {
+    std::array::from_fn(|i| bands.get(i).copied().filter(|b| b.is_finite()).unwrap_or(0.0).clamp(-EQ_MAX_DB, EQ_MAX_DB))
 }
 
-/// The preamp (dB) for a set of bands (dsp.ts `eqPreampDb`): minus the highest
-/// point of the chain's response, so the EQ never adds level.
-pub fn eq_preamp_db(enabled: bool, bands: &[f64]) -> f64 {
-    if !enabled || !bands.iter().any(|b| *b > 0.0) {
-        return 0.0;
+/// The gains the ten filters need so that the whole equalizer is at each
+/// slider's own value at that slider's frequency (dsp.ts `eqDesign`).
+/// Neighbouring filters overlap, so a filter simply set to its slider's value
+/// would leave the sum off by several dB; here what the neighbours add is
+/// taken into account, round by round, until it fits.
+pub fn eq_design(bands: &[f64], rate: f64) -> [f64; 10] {
+    let want = eq_bands(bands);
+    let mut gains = want;
+    if want.iter().all(|b| *b == 0.0) {
+        return gains;
     }
-    let clamped: Vec<f64> = bands.iter().map(|b| if b.is_finite() { b.clamp(-EQ_MAX_DB, EQ_MAX_DB) } else { 0.0 }).collect();
-    -eq_peak_db(&clamped).max(0.0)
+    for _ in 0..EQ_DESIGN_ROUNDS {
+        let off: [f64; 10] = std::array::from_fn(|i| {
+            // A band the device's rate cannot carry does nothing: nothing to fit.
+            if EQ_FREQUENCIES[i] >= rate * 0.49 {
+                0.0
+            } else {
+                want[i] - chain_db(&gains, EQ_FREQUENCIES[i], rate)
+            }
+        });
+        for i in 0..10 {
+            gains[i] = (gains[i] + 0.8 * off[i]).clamp(-EQ_FILTER_MAX_DB, EQ_FILTER_MAX_DB);
+        }
+    }
+    gains
+}
+
+/// The highest point of the filters' response over 20 Hz – 20 kHz (dsp.ts `eqPeakDb`).
+fn eq_peak_db(gains: &[f64; 10], rate: f64) -> f64 {
+    (0..=400).map(|i| 20.0 * 1000f64.powf(i as f64 / 400.0)).filter(|f| *f < rate * 0.49).map(|f| chain_db(gains, f, rate)).fold(0.0, f64::max)
+}
+
+/// The preamp (dB) for the filters' gains (dsp.ts `eqPreampDb`): minus the
+/// highest point of their response, so the EQ never adds level.
+pub fn eq_preamp_db(gains: &[f64; 10], rate: f64) -> f64 {
+    -eq_peak_db(gains, rate)
 }
 
 /// One biquad, transposed direct form II, one channel.
@@ -269,6 +279,8 @@ impl BiquadState {
 /// (setTargetAtTime with 30 ms, as in engine.ts `applyEq`).
 pub struct Equalizer {
     rate: f64,
+    /// The sliders as last set (all 0 while off).
+    bands: [f64; 10],
     gains: [Param; 10],
     preamp: Param,
     coefs: [Coefs; 10],
@@ -285,6 +297,7 @@ impl Equalizer {
     pub fn new(rate: u32) -> Self {
         let mut eq = Self {
             rate: rate as f64,
+            bands: [0.0; 10],
             gains: std::array::from_fn(|_| Param::new(0.0)),
             preamp: Param::new(1.0),
             coefs: [Coefs::IDENTITY; 10],
@@ -299,27 +312,30 @@ impl Equalizer {
     /// The same settings at another sample rate (the device changed).
     pub fn with_rate(&self, rate: u32) -> Self {
         let mut eq = Self::new(rate);
-        for i in 0..10 {
-            eq.gains[i].set(self.gains[i].goal());
+        eq.bands = self.bands;
+        let gains = eq_design(&eq.bands, eq.rate);
+        for (param, g) in eq.gains.iter_mut().zip(gains) {
+            param.set(g as f32);
         }
-        eq.preamp.set(self.preamp.goal());
+        eq.preamp.set(db(eq_preamp_db(&gains, eq.rate)) as f32);
         eq.update_coefs();
         eq
     }
 
     pub fn set(&mut self, enabled: bool, bands: &[f64], rate: u32) {
-        for i in 0..10 {
-            let v = if enabled { bands.get(i).copied().filter(|b| b.is_finite()).unwrap_or(0.0).clamp(-EQ_MAX_DB, EQ_MAX_DB) } else { 0.0 };
-            self.gains[i].target(v as f32, EQ_TAU, rate);
+        self.bands = if enabled { eq_bands(bands) } else { [0.0; 10] };
+        let gains = eq_design(&self.bands, self.rate);
+        for (param, g) in self.gains.iter_mut().zip(gains) {
+            param.target(g as f32, EQ_TAU, rate);
         }
-        self.preamp.target(db(eq_preamp_db(enabled, bands)) as f32, EQ_TAU, rate);
+        self.preamp.target(db(eq_preamp_db(&gains, self.rate)) as f32, EQ_TAU, rate);
     }
 
     fn update_coefs(&mut self) {
         for i in 0..10 {
             let g = self.gains[i].value();
             if g != self.applied[i] {
-                self.coefs[i] = coefficients(band_kind(i), EQ_FREQUENCIES[i], g as f64, EQ_Q, self.rate);
+                self.coefs[i] = coefficients(Kind::Peaking, EQ_FREQUENCIES[i], g as f64, EQ_Q, self.rate);
                 self.applied[i] = g;
             }
         }
@@ -506,15 +522,13 @@ mod tests {
             for g in [-12.0, -3.0, 4.5, 12.0] {
                 let c = coefficients(Kind::Peaking, 1000.0, g, EQ_Q, rate);
                 assert!(close(20.0 * magnitude(&c, 1000.0, rate).log10(), g, 1e-9));
-                let low = coefficients(Kind::LowShelf, 32.0, g, EQ_Q, rate);
-                assert!(close(20.0 * magnitude(&low, 0.001, rate).log10(), g, 1e-6));
                 let high = coefficients(Kind::HighShelf, 16000.0, g, EQ_Q, rate);
                 assert!(close(20.0 * magnitude(&high, rate / 2.0, rate).log10(), g, 1e-6));
                 // Half the gain at the shelf frequency (S = 1).
-                assert!(close(20.0 * magnitude(&low, 32.0, rate).log10(), g / 2.0, 1e-6));
+                assert!(close(20.0 * magnitude(&high, 16000.0, rate).log10(), g / 2.0, 1e-6));
             }
             // 0 dB is a pass-through for every kind.
-            for kind in [Kind::LowShelf, Kind::HighShelf, Kind::Peaking] {
+            for kind in [Kind::HighShelf, Kind::Peaking] {
                 let c = coefficients(kind, 500.0, 0.0, EQ_Q, rate);
                 assert!(close(c.b0, 1.0, 1e-12) && close(c.b1, c.a1, 1e-12) && close(c.b2, c.a2, 1e-12));
             }
@@ -544,42 +558,79 @@ mod tests {
         }
     }
 
+    const PRESETS: [[f64; 10]; 5] = [
+        [6.0, 5.0, 4.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 4.0, 5.0, 6.0],
+        [-2.0, -2.0, -1.0, 1.0, 3.0, 4.0, 3.0, 1.0, 0.0, -1.0],
+        [5.0, 4.0, 1.0, 0.0, -2.0, 1.0, 0.0, 1.0, 4.0, 5.0],
+        [4.0, 3.0, 2.0, 1.0, 1.0, 1.0, 2.0, 3.0, 3.0, 2.0],
+    ];
+
     #[test]
-    fn the_chain_matches_dsp_ts() {
-        // Reference values from src/player/dsp.ts chainDb (node), bands below.
-        let bands = [6.0, -3.0, 4.0, 0.0, 2.0, -6.0, 3.0, 12.0, -12.0, 5.0];
-        let at48 = [
-            (20.0, 5.048856),
-            (32.0, 2.599811),
-            (100.0, 1.805740),
-            (440.0, 1.259046),
-            (1000.0, -4.657748),
-            (3000.0, 6.592646),
-            (8000.0, -9.780170),
-            (16000.0, 1.707091),
-            (20000.0, 4.612292),
-        ];
-        for (f, want) in at48 {
-            assert!(close(chain_db(&bands, f, 48000.0), want, 1e-5), "{f} Hz");
+    fn every_slider_is_what_the_equalizer_does_at_its_frequency() {
+        let mut cases = PRESETS.to_vec();
+        cases.push([6.0, -3.0, 4.0, 0.0, 2.0, -6.0, 3.0, 12.0, -12.0, 5.0]);
+        cases.push([12.0; 10]);
+        cases.push([-12.0; 10]);
+        for i in 0..10 {
+            cases.push(std::array::from_fn(|k| if k == i { 12.0 } else { 0.0 }));
         }
-        assert!(close(chain_db(&bands, 16000.0, 44100.0), 1.891353, 1e-5));
-        assert!(close(eq_preamp_db(true, &bands), -10.284299, 1e-5));
+        // The hardest there is: every neighbour at the other end.
+        cases.push(std::array::from_fn(|k| if k % 2 == 0 { 12.0 } else { -12.0 }));
+        for bands in cases {
+            for rate in [44100.0, 48000.0, 96000.0] {
+                let gains = eq_design(&bands, rate);
+                for (f, want) in EQ_FREQUENCIES.iter().zip(bands) {
+                    let got = chain_db(&gains, *f, rate);
+                    assert!(close(got, want, 0.1), "{bands:?} at {f} Hz, {rate}: {got}");
+                }
+                // With the preamp, no frequency comes out louder than it went in.
+                let pre = eq_preamp_db(&gains, rate);
+                assert!(eq_peak_db(&gains, rate) + pre < 1e-9);
+                assert!(pre <= 0.0 && pre > -13.5, "{bands:?}: {pre}");
+            }
+        }
+        assert_eq!(eq_design(&[0.0; 10], 48000.0), [0.0; 10]);
+        assert_eq!(eq_preamp_db(&[0.0; 10], 48000.0), 0.0);
+        // A headset at 16 kHz has no room for the top bands: they do nothing, and nothing breaks.
+        assert!(eq_design(&[12.0; 10], 16000.0).iter().all(|g| g.is_finite()));
     }
 
     #[test]
-    fn the_preamp_matches_dsp_ts() {
-        let presets: [(&[f64], f64); 5] = [
-            (&[6.0, 5.0, 4.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], -6.244430),
-            (&[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 4.0, 5.0, 6.0], -5.792729),
-            (&[-2.0, -2.0, -1.0, 1.0, 3.0, 4.0, 3.0, 1.0, 0.0, -1.0], -5.147311),
-            (&[5.0, 4.0, 1.0, 0.0, -2.0, 1.0, 0.0, 1.0, 4.0, 5.0], -4.821578),
-            (&[4.0, 3.0, 2.0, 1.0, 1.0, 1.0, 2.0, 3.0, 3.0, 2.0], -3.845478),
-        ];
-        for (bands, want) in presets {
-            assert!(close(eq_preamp_db(true, bands), want, 1e-5), "{bands:?}");
+    fn the_equalizer_measured_with_tones() {
+        // Not the formulas: tones through the real thing.
+        for bands in [PRESETS[0], PRESETS[2], [12.0, 0.0, 0.0, -6.0, 0.0, 6.0, 0.0, 0.0, 3.0, -9.0]] {
+            for rate in [44100u32, 48000] {
+                let gains = eq_design(&bands, rate as f64);
+                let pre = eq_preamp_db(&gains, rate as f64);
+                for (hz, want) in EQ_FREQUENCIES.iter().zip(bands) {
+                    let mut eq = Equalizer::new(rate);
+                    eq.set(true, &bands, rate);
+                    let mut buf: Vec<f32> = (0..rate as usize * 2).flat_map(|i| [(0.2 * (2.0 * PI * hz * i as f64 / rate as f64).sin()) as f32; 2]).collect();
+                    eq.process(&mut buf);
+                    let tail = &buf[rate as usize * 2..];
+                    let level = (tail.iter().map(|v| (*v as f64).powi(2)).sum::<f64>() / tail.len() as f64).sqrt();
+                    let got = 20.0 * (level / (0.2 / SQRT_2)).log10() - pre;
+                    assert!(close(got, want, 0.15), "{hz} Hz at {rate}: {got:.2} dB, the slider says {want}");
+                }
+            }
         }
-        assert_eq!(eq_preamp_db(false, presets[0].0), 0.0);
-        assert_eq!(eq_preamp_db(true, &[-3.0; 10]), 0.0);
+    }
+
+    #[test]
+    fn the_design_matches_dsp_ts() {
+        // Reference values from src/player/dsp.ts (tests/audio.test.ts checks the same ones).
+        let bands = [6.0, -3.0, 4.0, 0.0, 2.0, -6.0, 3.0, 12.0, -12.0, 5.0];
+        for (rate, gains, preamp, at_100, at_3000) in [
+            (44100.0, [6.804772, -5.255444, 4.930353, -1.154507, 3.309040, -7.477224, 1.813693, 14.611267, -14.960141, 5.863835], -12.051271, 1.883131, 7.055257),
+            (48000.0, [6.804775, -5.255460, 4.930368, -1.154684, 3.309474, -7.482210, 1.790922, 14.750075, -15.208554, 6.145994], -12.054395, 1.883142, 7.081437),
+        ] {
+            let got = eq_design(&bands, rate);
+            assert!(got.iter().zip(gains).all(|(g, w)| close(*g, w, 1e-5)), "{rate}: {got:?}");
+            assert!(close(eq_preamp_db(&got, rate), preamp, 1e-5));
+            assert!(close(chain_db(&got, 100.0, rate), at_100, 1e-5));
+            assert!(close(chain_db(&got, 3000.0, rate), at_3000, 1e-5));
+        }
     }
 
     #[test]

@@ -341,6 +341,7 @@
   },
   "playback": "Avspilling",
   "settingsSections": "Deler av innstillingene",
+  "searchSettings": "Søk i innstillinger",
   "autoplay": "Spill av lignende sanger automatisk når køen er tom",
   "autoplayHint": "Radioen holder musikken i gang med sanger som ligner på dem du har spilt.",
   "eqReset": "Tilbakestill",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "Fullstendige versjonsmerknader",
   "whatsNewDone": "Fortsett",
   "news": {
+    "speedTitle": "Slowed, raskere, nightcore",
+    "speedText": "Spill hvilken som helst låt slowed, i sakte film, raskere eller som nightcore, alene eller sammen med en lydeffekt. Du finner det i spillerlinjen ved siden av equalizeren.",
+    "findTitle": "Søk i innstillingene",
+    "findText": "Skriv et ord, så er innstillingen du leter etter der med en gang.",
     "importTitle": "Ta med spillelistene dine",
     "importText": "Importer spillelister fra Spotify, YouTube, YouTube Music, Apple Music eller en fil. Sjekk sangene, og lagre alt på én gang.",
     "localTitle": "Dine egne musikkfiler",
@@ -889,8 +894,23 @@
   "focusPictureFailed": "Bildet kunne ikke brukes. Prøv en JPEG eller PNG under 40 MB.",
   "eqAndEffects": "Equalizer og effekter",
   "effects": "Effekter",
-  "effectsHint": "Endre rommet musikken din spilles i.",
+  "effectsHint": "Endre rommet musikken din spilles i, og hvor fort den spilles.",
   "fxIntensity": "Styrke",
+  "playSpeed": "Hastighet",
+  "speedModes": {
+    "normal": "Normal",
+    "slowed": "Slowed",
+    "slowmo": "Sakte film",
+    "fast": "Raskere",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "Låtens egen hastighet",
+    "slowed": "Saktere og dypere",
+    "slowmo": "Saktere, samme toneleie",
+    "fast": "Raskere, samme toneleie",
+    "nightcore": "Raskere og lysere"
+  },
   "fxPremium": "Lydeffekter er en del av Premium.",
   "fxModes": {
     "off": "Av",

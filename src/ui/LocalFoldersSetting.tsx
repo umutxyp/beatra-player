@@ -57,7 +57,7 @@ export function LocalFoldersSetting() {
         </button>
       </div>
       {folders.length > 0 && (
-        <ul className="local-folder-list" aria-labelledby="local-folders-label">
+        <ul className="local-folder-list" data-part aria-labelledby="local-folders-label">
           {folders.map((f, i) => (
             <li key={f.path} className={`setting local-folder ${f.missing ? "missing" : ""}`}>
               <FolderIcon size={18} className="lf-icon" />

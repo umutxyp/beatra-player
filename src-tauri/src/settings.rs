@@ -42,6 +42,11 @@ pub struct Settings {
     pub fx_mode: String,
     /// How strong the effect is: a whole number 0..=100, 60 by default.
     pub fx_amount: f32,
+    /// How fast songs play (audio/speed.rs): 0.5 to 2 in steps of 0.05, 1 by
+    /// default. Like the effects, played only when the plan includes them.
+    pub play_speed: f32,
+    /// At another speed the songs keep their pitch; else it goes along, as on a tape.
+    pub keep_pitch: bool,
     /// Perceived volume 0..1 (squared on the way out). Full by default: with
     /// loudness correction on, songs then play at the streaming reference level
     /// and the system volume does the rest; the limiter keeps peaks under -1 dBFS.
@@ -153,6 +158,8 @@ impl Default for Settings {
             eq_bands: [0.0; 10],
             fx_mode: "off".into(),
             fx_amount: DEFAULT_FX_AMOUNT,
+            play_speed: 1.0,
+            keep_pitch: true,
             volume: DEFAULT_VOLUME,
             cache_limit_mb: 2048,
             mini_on_top: true,
@@ -244,6 +251,7 @@ impl Settings {
             self.fx_mode = "off".into();
         }
         self.fx_amount = if self.fx_amount.is_finite() { self.fx_amount.clamp(0.0, 100.0).round() } else { DEFAULT_FX_AMOUNT };
+        self.play_speed = if self.play_speed.is_finite() { (self.play_speed.clamp(0.5, 2.0) * 20.0).round() / 20.0 } else { 1.0 };
         self.volume = if self.volume.is_finite() { self.volume.clamp(0.0, 1.0) } else { DEFAULT_VOLUME };
         self.cache_limit_mb = self.cache_limit_mb.clamp(256, 51_200);
         // An id as cpal writes it ("<host>:<device>"); anything else is the default.
@@ -657,6 +665,12 @@ mod crossfade_default {
         for (given, kept) in [(-5.0, 0.0), (150.0, 100.0), (42.4, 42.0), (0.0, 0.0), (100.0, 100.0), (f32::NAN, 60.0), (f32::INFINITY, 60.0)] {
             let s = Settings { fx_amount: given, ..Settings::default() }.sanitized();
             assert_eq!(s.fx_amount, kept, "{given}");
+        }
+        // The speed: the song's own by default, in steps of 0.05 within 0.5..=2.
+        assert_eq!((d.play_speed, d.keep_pitch), (1.0, true));
+        assert_eq!((old.play_speed, old.keep_pitch), (1.0, true));
+        for (given, kept) in [(0.1, 0.5), (9.0, 2.0), (0.83, 0.85), (1.25, 1.25), (f32::NAN, 1.0)] {
+            assert_eq!(Settings { play_speed: given, ..Settings::default() }.sanitized().play_speed, kept, "{given}");
         }
         // Round-tripped through JSON as the page reads it.
         let written = serde_json::to_string(&Settings { fx_mode: "hall".into(), fx_amount: 80.0, ..Settings::default() }).unwrap();

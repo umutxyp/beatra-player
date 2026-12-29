@@ -19,8 +19,8 @@
  * out, and the old one's nodes are taken apart once it is silent.
  */
 
-import { EQ_FREQUENCIES, EQ_PRESETS, EQ_Q, LIMITER, db, eqPreampDb, fadeCurve, limiterMakeupDb } from "./dsp"
-import { BUTTERWORTH_Q_DB, FREEVERB_PRESETS, FX_DEFAULT_AMOUNT, freeverbImpulse, fxFraction, fxParams, isFxMode, softClipCurve } from "./dsp-fx"
+import { EQ_FREQUENCIES, EQ_PRESETS, EQ_Q, LIMITER, db, eqDesign, eqPreampDb, fadeCurve, limiterMakeupDb } from "./dsp"
+import { cleanSpeed, BUTTERWORTH_Q_DB, FREEVERB_PRESETS, FX_DEFAULT_AMOUNT, freeverbImpulse, fxFraction, fxParams, isFxMode, panLevelCurve, softClipCurve } from "./dsp-fx"
 import type { FreeverbPresetName, FxMode, FxParams } from "./dsp-fx"
 import { devlog, originOf } from "../lib/devlog"
 import type { CaptureMessage, EngineEvent, LoadOptions, PlaybackEngine } from "./output"
@@ -51,8 +51,8 @@ interface FxGraph {
   out: GainNode
   /** Every node of it (input and out included), to take it apart. */
   nodes: AudioNode[]
-  /** 8D's slow pan oscillator, stopped with the rest. */
-  osc: OscillatorNode | null
+  /** 8D's slow oscillators, stopped with the rest. */
+  oscs: OscillatorNode[]
   /** Moves its parameters to a new amount, smoothly. */
   update: (p: FxParams, now: number) => void
 }
@@ -88,6 +88,9 @@ export class AudioEngine implements PlaybackEngine {
   private sleepTimer: number | null = null
   /** Counts loads, so a hush that is still on its way leaves a newer song alone. */
   private loads = 0
+  /** How fast the songs play, and whether they keep their pitch. */
+  private speed = 1
+  private keepPitch = true
   private fxMode: FxMode = "off"
   private fxAmount = FX_DEFAULT_AMOUNT
   /** The effect in the graph now; null: the last EQ band feeds master directly. */
@@ -177,9 +180,9 @@ export class AudioEngine implements PlaybackEngine {
     this.ctx = ctx
     this.master = ctx.createGain()
     this.master.gain.value = this.volume * this.volume
-    this.eq = EQ_FREQUENCIES.map((f, i) => {
+    this.eq = EQ_FREQUENCIES.map((f) => {
       const node = ctx.createBiquadFilter()
-      node.type = i === 0 ? "lowshelf" : i === EQ_FREQUENCIES.length - 1 ? "highshelf" : "peaking"
+      node.type = "peaking"
       node.frequency.value = f
       node.Q.value = EQ_Q
       return node
@@ -412,6 +415,8 @@ export class AudioEngine implements PlaybackEngine {
     const gain = db(opts.gainDb)
     const old = this.current
     const fading = opts.fadeSec > 0 && !old.el.paused && old.el.currentTime > 0
+    // The fade is told in the song's time; the graph's clock is the listener's.
+    const fadeSec = opts.fadeSec / this.speed
     if (this.fadeTimer) {
       clearTimeout(this.fadeTimer)
       this.fadeTimer = null
@@ -429,20 +434,21 @@ export class AudioEngine implements PlaybackEngine {
     deck.ended = false
     deck.quietPause = false
     deck.el.src = url
+    this.applySpeed(deck.el)
     if (opts.startAt) deck.el.currentTime = opts.startAt
     const now = ctx.currentTime
     const g = deck.gain!.gain
     g.cancelScheduledValues(now)
     if (fading) {
-      g.setValueCurveAtTime(fadeCurve("in", 0, gain), now, opts.fadeSec)
+      g.setValueCurveAtTime(fadeCurve("in", 0, gain), now, fadeSec)
       const og = old.gain!.gain
       const from = og.value
       og.cancelScheduledValues(now)
-      og.setValueCurveAtTime(fadeCurve("out", from, 0), now, opts.fadeSec)
+      og.setValueCurveAtTime(fadeCurve("out", from, 0), now, fadeSec)
       this.fadeTimer = window.setTimeout(() => {
         this.fadeTimer = null
         this.stopDeck(old)
-      }, opts.fadeSec * 1000 + 100)
+      }, fadeSec * 1000 + 100)
     } else {
       g.setValueAtTime(gain, now)
     }
@@ -588,11 +594,24 @@ export class AudioEngine implements PlaybackEngine {
   private applyEq() {
     if (!this.ctx) return
     const now = this.ctx.currentTime
-    this.eq.forEach((node, i) => {
-      const v = this.eqEnabled ? Math.max(-12, Math.min(12, this.eqBands[i] ?? 0)) : 0
-      node.gain.setTargetAtTime(v, now, 0.03)
-    })
-    this.preamp!.gain.setTargetAtTime(db(eqPreampDb(this.eqEnabled, this.eqBands)), now, 0.03)
+    const gains = eqDesign(this.eqEnabled ? this.eqBands : EQ_PRESETS.flat, this.ctx.sampleRate)
+    this.eq.forEach((node, i) => node.gain.setTargetAtTime(gains[i], now, 0.03))
+    this.preamp!.gain.setTargetAtTime(db(eqPreampDb(gains, this.ctx.sampleRate)), now, 0.03)
+  }
+
+  setSpeed(speed: number, keepPitch: boolean) {
+    this.speed = cleanSpeed(speed)
+    this.keepPitch = keepPitch
+    for (const d of this.decks) this.applySpeed(d.el)
+  }
+
+  /** The browser changes the speed itself. The default too: a newly loaded song goes back to it. */
+  private applySpeed(el: HTMLAudioElement) {
+    const media = el as HTMLAudioElement & { webkitPreservesPitch?: boolean }
+    if ("preservesPitch" in el) el.preservesPitch = this.keepPitch
+    else media.webkitPreservesPitch = this.keepPitch
+    el.defaultPlaybackRate = this.speed
+    el.playbackRate = this.speed
   }
 
   setFx(mode: FxMode, amount: number) {
@@ -668,7 +687,7 @@ export class AudioEngine implements PlaybackEngine {
       // already apart
     }
     try {
-      g.osc?.stop()
+      for (const osc of g.oscs) osc.stop()
     } catch {
       // never started
     }
@@ -679,7 +698,7 @@ export class AudioEngine implements PlaybackEngine {
   private passThrough(ctx: AudioContext, level: number): FxGraph {
     const node = ctx.createGain()
     node.gain.value = level
-    return { mode: "off", input: node, out: node, nodes: [node], osc: null, update: () => undefined }
+    return { mode: "off", input: node, out: node, nodes: [node], oscs: [], update: () => undefined }
   }
 
   /** The reverb's impulse response (dsp-fx.ts freeverbImpulse), made once per sample rate and preset. */
@@ -738,8 +757,29 @@ export class AudioEngine implements PlaybackEngine {
       f.Q.value = BUTTERWORTH_Q_DB
       return f
     }
+    /** The sides turned down to `side` (0: mono), as a matrix: its own part of each channel, and the other's. */
+    const narrow = (side: number) => {
+      const split = add(ctx.createChannelSplitter(2))
+      const merge = add(ctx.createChannelMerger(2))
+      const own = [gain((1 + side) / 2), gain((1 + side) / 2)]
+      const other = [gain((1 - side) / 2), gain((1 - side) / 2)]
+      input.connect(split)
+      for (const ch of [0, 1]) {
+        split.connect(own[ch], ch)
+        own[ch].connect(merge, 0, ch)
+        split.connect(other[ch], ch)
+        other[ch].connect(merge, 0, 1 - ch)
+      }
+      return {
+        node: merge,
+        set: (to: number, now: number) => {
+          for (const g of own) glide(g.gain, (1 + to) / 2, now)
+          for (const g of other) glide(g.gain, (1 - to) / 2, now)
+        },
+      }
+    }
     const glide = (param: AudioParam, v: number, now: number) => param.setTargetAtTime(v, now, FX_TAU)
-    let osc: OscillatorNode | null = null
+    const oscs: OscillatorNode[] = []
     let update: FxGraph["update"] = () => undefined
 
     switch (p.mode) {
@@ -747,17 +787,38 @@ export class AudioEngine implements PlaybackEngine {
         // Web Audio's equal-power panner swung by a slow sine, plus a little room.
         const pan = add(ctx.createStereoPanner())
         pan.pan.value = 0
-        osc = add(ctx.createOscillator())
-        osc.frequency.value = p.rateHz
+        const side = add(ctx.createOscillator())
+        side.frequency.value = p.rateHz
         const depth = gain(p.depth)
-        osc.connect(depth).connect(pan.pan)
-        osc.start()
-        input.connect(pan).connect(out)
+        side.connect(depth).connect(pan.pan)
+        // As loud at the side as in the middle: the level follows the pan.
+        const steady = gain(0)
+        const level = add(ctx.createWaveShaper())
+        level.curve = panLevelCurve()
+        depth.connect(level).connect(gain(p.level)).connect(steady.gain)
+        // Duller behind the head: a cosine, from nothing in front to all of it at the back.
+        const rear = add(ctx.createBiquadFilter())
+        rear.type = "highshelf"
+        rear.frequency.value = p.rearHz
+        rear.gain.value = -p.rearDb / 2
+        const front = add(ctx.createOscillator())
+        front.setPeriodicWave(ctx.createPeriodicWave(new Float32Array([0, 1]), new Float32Array([0, 0]), { disableNormalization: true }))
+        front.frequency.value = p.rateHz
+        const swing = gain(p.rearDb / 2)
+        front.connect(swing).connect(rear.gain)
+        const at = ctx.currentTime
+        for (const osc of [side, front]) {
+          osc.start(at)
+          oscs.push(osc)
+        }
+        input.connect(rear).connect(pan).connect(steady).connect(out)
         const wet = gain(p.wet)
         input.connect(mono()).connect(reverb("room")).connect(wet).connect(out)
         update = (q, now) => {
           if (q.mode !== "8d") return
           glide(depth.gain, q.depth, now)
+          glide(rear.gain, -q.rearDb / 2, now)
+          glide(swing.gain, q.rearDb / 2, now)
           glide(wet.gain, q.wet, now)
         }
         break
@@ -766,7 +827,7 @@ export class AudioEngine implements PlaybackEngine {
         const dry = gain(p.dry)
         input.connect(dry).connect(out)
         const wet = gain(p.wet)
-        input.connect(mono()).connect(reverb("hall")).connect(wet).connect(out)
+        input.connect(mono()).connect(filter("highpass", p.highpassHz)).connect(reverb("hall")).connect(wet).connect(out)
         update = (q, now) => {
           if (q.mode !== "hall") return
           glide(dry.gain, q.dry, now)
@@ -829,17 +890,20 @@ export class AudioEngine implements PlaybackEngine {
         break
       }
       case "lofi": {
+        const mid = narrow(p.side)
         const hp = filter("highpass", p.highpassHz)
         const lp = filter("lowpass", p.lowpassHz)
         const shaper = add(ctx.createWaveShaper())
         shaper.curve = softClipCurve(p.drive)
         shaper.oversample = "none"
         const level = gain(p.out)
-        input.connect(hp).connect(lp).connect(shaper).connect(level).connect(out)
+        mid.node.connect(hp).connect(lp).connect(shaper).connect(level).connect(out)
         let drive = p.drive
         update = (q, now) => {
           if (q.mode !== "lofi") return
+          mid.set(q.side, now)
           glide(hp.frequency, q.highpassHz, now)
+          glide(level.gain, q.out, now)
           glide(lp.frequency, q.lowpassHz, now)
           if (q.drive !== drive) {
             drive = q.drive
@@ -854,12 +918,14 @@ export class AudioEngine implements PlaybackEngine {
       }
       case "nextroom": {
         // Through a wall: the highs gone, and a little of the other room's echo.
+        const mid = narrow(p.side)
         const lp = filter("lowpass", p.lowpassHz)
-        input.connect(lp).connect(out)
+        mid.node.connect(lp).connect(out)
         const wet = gain(p.wet)
         lp.connect(mono()).connect(reverb("small")).connect(wet).connect(out)
         update = (q, now) => {
           if (q.mode !== "nextroom") return
+          mid.set(q.side, now)
           glide(lp.frequency, q.lowpassHz, now)
           glide(wet.gain, q.wet, now)
         }
@@ -868,7 +934,7 @@ export class AudioEngine implements PlaybackEngine {
       default:
         input.connect(out)
     }
-    return { mode: p.mode, input, out, nodes, osc, update }
+    return { mode: p.mode, input, out, nodes, oscs, update }
   }
 
   /**

@@ -341,6 +341,7 @@
   },
   "playback": "Phát nhạc",
   "settingsSections": "Các mục cài đặt",
+  "searchSettings": "Tìm trong cài đặt",
   "autoplay": "Tự động phát bài hát tương tự khi hết hàng đợi",
   "autoplayHint": "Radio sẽ phát tiếp những bài giống với các bài bạn đã nghe.",
   "eqReset": "Đặt lại",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "Ghi chú phát hành đầy đủ",
   "whatsNewDone": "Tiếp tục",
   "news": {
+    "speedTitle": "Slowed, tăng tốc, nightcore",
+    "speedText": "Nghe bất kỳ bài hát nào ở kiểu slowed, chuyển động chậm, tăng tốc hoặc nightcore, riêng lẻ hoặc cùng một hiệu ứng âm thanh. Nằm trên thanh phát nhạc, cạnh bộ chỉnh âm.",
+    "findTitle": "Tìm trong Cài đặt",
+    "findText": "Gõ một từ là cài đặt bạn cần hiện ra ngay.",
     "importTitle": "Mang danh sách phát của bạn sang đây",
     "importText": "Nhập danh sách phát từ Spotify, YouTube, YouTube Music, Apple Music hoặc từ tệp. Kiểm tra các bài hát rồi lưu tất cả trong một lần.",
     "localTitle": "Tệp nhạc của riêng bạn",
@@ -887,8 +892,23 @@
   "focusPictureFailed": "Không dùng được ảnh này. Hãy thử ảnh JPEG hoặc PNG dưới 40 MB.",
   "eqAndEffects": "Bộ chỉnh âm và hiệu ứng",
   "effects": "Hiệu ứng",
-  "effectsHint": "Thay đổi không gian mà nhạc của bạn vang lên.",
+  "effectsHint": "Thay đổi không gian mà nhạc của bạn vang lên và tốc độ phát.",
   "fxIntensity": "Cường độ",
+  "playSpeed": "Tốc độ",
+  "speedModes": {
+    "normal": "Bình thường",
+    "slowed": "Slowed",
+    "slowmo": "Chuyển động chậm",
+    "fast": "Tăng tốc",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "Tốc độ gốc của bài hát",
+    "slowed": "Chậm và trầm hơn",
+    "slowmo": "Chậm hơn, giữ cao độ",
+    "fast": "Nhanh hơn, giữ cao độ",
+    "nightcore": "Nhanh và cao hơn"
+  },
   "fxPremium": "Hiệu ứng âm thanh có trong gói Premium.",
   "fxModes": {
     "off": "Tắt",

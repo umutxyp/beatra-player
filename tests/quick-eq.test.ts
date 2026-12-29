@@ -3,7 +3,7 @@
 
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { EQ_FREQUENCIES, EQ_MAX_DB, EQ_PRESETS, eqBandLabel, eqFlat, eqPreampDb, eqPresetShown, eqWithBand } from "../src/player/dsp.ts"
+import { EQ_FREQUENCIES, EQ_MAX_DB, EQ_PRESETS, eqBandLabel, eqDesign, eqFlat, eqPreampDb, eqPresetShown, eqWithBand } from "../src/player/dsp.ts"
 
 test("a known preset shows as itself; hand-set or unknown bands show as Custom", () => {
   for (const key of Object.keys(EQ_PRESETS)) assert.equal(eqPresetShown(key), key)
@@ -22,7 +22,7 @@ test("flat means every band at 0 dB, and a flat equalizer adds no preamp", () =>
   assert.equal(eqFlat([0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5]), false)
   assert.equal(eqFlat(EQ_PRESETS.bass), false)
   // On but flat sounds the same as off: why the equalizer can be on by default.
-  assert.equal(eqPreampDb(true, EQ_PRESETS.flat), eqPreampDb(false, EQ_PRESETS.flat))
+  assert.equal(eqPreampDb(eqDesign(EQ_PRESETS.flat)), 0)
 })
 
 test("setting one band changes only that band, within ±12 dB in half-decibel steps", () => {

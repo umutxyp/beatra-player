@@ -6,6 +6,7 @@ import { RELEASES_URL } from "../lib/update"
 import { versionsToShow } from "../lib/versions"
 import { Dialog } from "./Dialog"
 import { Chart, Clock, CloudOff, Discord, Download, LinkIcon, ListMusic, Mic, Note, Palette, Search, Sliders, Sparkle } from "./icons"
+import { SpeedFast } from "./fx-icons"
 import { Keyboard } from "./states"
 import { FolderIcon } from "../pages/LocalFiles"
 import { shortcutsKeys } from "./Shortcuts"
@@ -27,6 +28,13 @@ interface Highlight {
 }
 
 const RELEASES: { version: string; highlights: (t: Dict) => Highlight[] }[] = [
+  {
+    version: "0.3.25",
+    highlights: (t) => [
+      { icon: <SpeedFast size={24} />, title: t.news.speedTitle, text: t.news.speedText },
+      { icon: <Search size={22} />, title: t.news.findTitle, text: t.news.findText },
+    ],
+  },
   {
     version: "0.3.16",
     highlights: (t) => [

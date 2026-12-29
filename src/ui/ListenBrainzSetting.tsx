@@ -119,7 +119,7 @@ export function ListenBrainzSetting() {
         )}
       </div>
       {status && askToken && (
-        <form className="setting lb-connect" onSubmit={(e) => void connect(e)}>
+        <form className="setting lb-connect" data-part onSubmit={(e) => void connect(e)}>
           <div className="s-text">
             <label className="lb-token">
               <span>{t.listenbrainzToken}</span>
@@ -157,7 +157,7 @@ export function ListenBrainzSetting() {
         </form>
       )}
       {connected && !status?.rejected && (
-        <div className="setting">
+        <div className="setting" data-part>
           <div className="s-text">
             <div>{t.listenbrainzSend}</div>
             <div className="s-hint">{t.listenbrainzSendHint}</div>

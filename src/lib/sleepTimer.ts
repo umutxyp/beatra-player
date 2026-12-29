@@ -33,11 +33,12 @@ export function sleepState(choice: SleepChoice | null, now: number): SleepState 
 /**
  * Seconds until it stops, as far as known (null: off, or a song of unknown
  * length). `lead`: with crossfade the next song starts this many seconds
- * before the end, so "end of this song" stops that much sooner.
+ * before the end, so "end of this song" stops that much sooner. `speed`: how
+ * fast the song plays (2: its last ten seconds take five).
  */
-export function sleepRemaining(s: SleepState, now: number, time: { position: number; duration: number }, lead = 0): number | null {
+export function sleepRemaining(s: SleepState, now: number, time: { position: number; duration: number }, lead = 0, speed = 1): number | null {
   if (s.mode === "time" && s.endsAt != null) return Math.max(0, (s.endsAt - now) / 1000)
-  if (s.mode === "end") return time.duration > 0 ? Math.max(0, time.duration - time.position - lead) : null
+  if (s.mode === "end") return time.duration > 0 ? Math.max(0, time.duration - time.position - lead) / speed : null
   return null
 }
 
@@ -47,9 +48,9 @@ export type SleepStep = { action: "wait" } | { action: "off" } | { action: "fade
  * What the timer does now: keep waiting, turn itself off (time ran out while
  * nothing played), or start the fade, lasting `ms` (to the stopping point).
  */
-export function sleepStep(s: SleepState, now: number, time: { position: number; duration: number }, playing: boolean, lead = 0): SleepStep {
+export function sleepStep(s: SleepState, now: number, time: { position: number; duration: number }, playing: boolean, lead = 0, speed = 1): SleepStep {
   if (s.mode === "off" || s.fading) return { action: "wait" }
-  const left = sleepRemaining(s, now, time, lead)
+  const left = sleepRemaining(s, now, time, lead, speed)
   if (s.mode === "time") {
     const ms = (left ?? 0) * 1000
     if (ms > FADE_MS) return { action: "wait" }

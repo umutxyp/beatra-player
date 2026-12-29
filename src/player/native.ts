@@ -2,7 +2,7 @@ import { listen } from "@tauri-apps/api/event"
 import { ipc, errorCode } from "../lib/ipc"
 import { devlog } from "../lib/devlog"
 import { AudioEngine } from "./engine"
-import { FX_DEFAULT_AMOUNT, isFxMode, type FxMode } from "./dsp-fx"
+import { FX_DEFAULT_AMOUNT, cleanSpeed, isFxMode, type FxMode } from "./dsp-fx"
 import { fetchCodec, OPUS_UNSUPPORTED } from "./codec"
 import { planStore } from "../lib/plan"
 import type { CaptureMessage, EngineEvent, LoadOptions, PlaybackEngine } from "./output"
@@ -262,6 +262,10 @@ export class NativeEngine implements PlaybackEngine {
     const clean = Number.isFinite(amount) ? Math.max(0, Math.min(100, amount)) : FX_DEFAULT_AMOUNT
     void ipc.audioSetFx(isFxMode(mode) ? mode : "off", clean).catch(() => undefined)
   }
+
+  setSpeed(speed: number, keepPitch: boolean) {
+    void ipc.audioSetSpeed(cleanSpeed(speed), keepPitch).catch(() => undefined)
+  }
 }
 
 /** localStorage override for testing: "web" or "native". */
@@ -292,6 +296,7 @@ export class HybridEngine implements PlaybackEngine {
   private trackGain: number | null = null
   private eq: [boolean, number[]] | null = null
   private fx: [FxMode, number] | null = null
+  private speed: [number, boolean] | null = null
   /** Settled once the engine is chosen (prepare waits for it: the codec depends on it). */
   readonly ready: Promise<void>
 
@@ -339,6 +344,7 @@ export class HybridEngine implements PlaybackEngine {
       if (this.trackGain !== null) native.setTrackGain(this.trackGain)
       if (this.eq) native.setEq(...this.eq)
       if (this.fx) native.setFx(...this.fx)
+      if (this.speed) native.setSpeed(...this.speed)
       devlog.info(`audio engine: native · ${status.device ?? "default output"} · ${status.rate} Hz · ${status.channels} ch · ${status.format ?? ""}`)
     } catch (e) {
       devlog.warn("audio engine: web (native status failed:", errorCode(e), ")")
@@ -477,6 +483,12 @@ export class HybridEngine implements PlaybackEngine {
     this.fx = [mode, amount]
     this.web.setFx(mode, amount)
     this.native?.setFx(mode, amount)
+  }
+
+  setSpeed(speed: number, keepPitch: boolean) {
+    this.speed = [speed, keepPitch]
+    this.web.setSpeed(speed, keepPitch)
+    this.native?.setSpeed(speed, keepPitch)
   }
 
   startCapture(id: string, seconds: number) {

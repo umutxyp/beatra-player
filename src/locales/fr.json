@@ -341,6 +341,7 @@
   },
   "playback": "Lecture",
   "settingsSections": "Sections des paramètres",
+  "searchSettings": "Rechercher un paramètre",
   "autoplay": "Lire automatiquement des titres similaires à la fin de la file d'attente",
   "autoplayHint": "La radio prend le relais avec des titres proches de ceux que tu as écoutés.",
   "eqReset": "Réinitialiser",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "Notes de version complètes",
   "whatsNewDone": "Continuer",
   "news": {
+    "speedTitle": "Slowed, accéléré, nightcore",
+    "speedText": "Écoute n’importe quel titre en slowed, au ralenti, en accéléré ou en nightcore, seul ou avec un effet sonore. C’est dans la barre du lecteur, à côté de l’égaliseur.",
+    "findTitle": "Recherche dans les réglages",
+    "findText": "Tape un mot, et le réglage que tu cherches apparaît aussitôt.",
     "importTitle": "Ramène tes playlists",
     "importText": "Importe des playlists depuis Spotify, YouTube, YouTube Music, Apple Music ou un fichier. Vérifie les titres, puis enregistre tout en une seule fois.",
     "localTitle": "Tes propres fichiers musicaux",
@@ -891,8 +896,23 @@
   "focusPictureFailed": "Impossible d’utiliser cette image. Essaie un JPEG ou un PNG de moins de 40 MB.",
   "eqAndEffects": "Égaliseur et effets",
   "effects": "Effets",
-  "effectsHint": "Change l’espace où résonne ta musique.",
+  "effectsHint": "Change l’espace où résonne ta musique et sa vitesse.",
   "fxIntensity": "Intensité",
+  "playSpeed": "Vitesse",
+  "speedModes": {
+    "normal": "Normale",
+    "slowed": "Slowed",
+    "slowmo": "Ralenti",
+    "fast": "Accéléré",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "La vitesse d’origine",
+    "slowed": "Plus lent et plus grave",
+    "slowmo": "Plus lent, même tonalité",
+    "fast": "Plus rapide, même tonalité",
+    "nightcore": "Plus rapide et plus aigu"
+  },
   "fxPremium": "Les effets sonores font partie de Premium.",
   "fxModes": {
     "off": "Désactivé",

@@ -4088,15 +4088,93 @@ html[dir="rtl"] .mood-tile::after {
   justify-content: center;
   gap: 32px;
 }
+/* The search and the sections. In a narrower window only the search is left,
+   on the title's line, at its end: both share the grid's one cell. */
+.settings-side {
+  grid-area: 1 / 1;
+  z-index: 1;
+  align-self: start;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.settings-side > * {
+  pointer-events: auto;
+}
+.settings-layout > .settings {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.settings-search {
+  position: relative;
+  width: min(220px, 48%);
+  margin-top: 2px;
+}
+.settings-search > svg {
+  position: absolute;
+  inset-inline-start: 9px;
+  top: 8px;
+  color: var(--text-2);
+  pointer-events: none;
+}
+.settings-search input {
+  width: 100%;
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  padding-block: 0;
+  padding-inline: 30px 28px;
+  background: rgba(var(--ink-rgb), 0.08);
+  box-shadow: inset 0 0 0 0.5px rgba(var(--ink-rgb), 0.08);
+  color: var(--text);
+  font: inherit;
+  text-overflow: ellipsis;
+  outline: none;
+}
+.settings-search input::placeholder {
+  color: var(--text-2);
+}
+.settings-search input:focus {
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.5);
+}
+.settings-search .clear {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 6px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(var(--ink-rgb), 0.16);
+  color: var(--text);
+}
+/* What the search leaves out (ui/SettingsSearch.tsx). */
+.settings [data-out] {
+  display: none;
+}
+.settings .settings-card > [data-first] {
+  border-top: 0;
+}
+.settings-none {
+  margin: 0;
+  color: var(--text-2);
+}
+.settings-none:not(:empty) {
+  padding: 40px 20px;
+  text-align: center;
+}
+::highlight(settings-find) {
+  background-color: rgba(var(--accent-rgb), 0.28);
+}
 .settings-nav {
   display: none;
-  position: -webkit-sticky;
-  position: sticky;
-  top: 64px;
-  align-self: start;
   flex-direction: column;
   gap: 2px;
-  padding-top: 62px;
 }
 .settings-nav button {
   height: 30px;
@@ -4947,7 +5025,10 @@ html[data-platform="macos"] .welcome {
   .shelf { --cols: 8; }
 }
 @container main (min-width: 1000px) {
-  .settings-layout { grid-template-columns: 168px minmax(0, 720px); }
+  .settings-layout { grid-template-columns: 184px minmax(0, 720px); }
+  .settings-layout > .settings { grid-area: 1 / 2; }
+  .settings-side { position: -webkit-sticky; position: sticky; top: 64px; gap: 14px; align-items: stretch; }
+  .settings-search { width: 100%; }
   .settings-nav { display: flex; }
 }
 @container main (max-width: 900px) {
@@ -5003,7 +5084,10 @@ html[data-platform="macos"] .welcome {
 :where(.main[data-cq~="min1250"]) .shelf { --cols: 6; }
 :where(.main[data-cq~="min1600"]) .shelf { --cols: 7; }
 :where(.main[data-cq~="min1950"]) .shelf { --cols: 8; }
-:where(.main[data-cq~="min1000"]) .settings-layout { grid-template-columns: 168px minmax(0, 720px); }
+:where(.main[data-cq~="min1000"]) .settings-layout { grid-template-columns: 184px minmax(0, 720px); }
+:where(.main[data-cq~="min1000"]) .settings-layout > .settings { grid-area: 1 / 2; }
+:where(.main[data-cq~="min1000"]) .settings-side { position: -webkit-sticky; position: sticky; top: 64px; gap: 14px; align-items: stretch; }
+:where(.main[data-cq~="min1000"]) .settings-search { width: 100%; }
 :where(.main[data-cq~="min1000"]) .settings-nav { display: flex; }
 :where(.main[data-cq~="max900"]) .shelf { --cols: 4; }
 :where(.main[data-cq~="max900"]) .top-result { grid-template-columns: 1fr; }

@@ -341,6 +341,7 @@
   },
   "playback": "پلے بیک",
   "settingsSections": "سیٹنگز کے حصے",
+  "searchSettings": "سیٹنگز میں تلاش کریں",
   "autoplay": "قطار ختم ہونے پر ملتے جلتے گانے خودکار طور پر چلائیں",
   "autoplayHint": "ریڈیو آپ کے چلائے گئے گانوں جیسے گانوں سے موسیقی جاری رکھتا ہے۔",
   "eqReset": "ری سیٹ",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "مکمل ریلیز نوٹس",
   "whatsNewDone": "جاری رکھیں",
   "news": {
+    "speedTitle": "Slowed، تیز رفتار، nightcore",
+    "speedText": "کوئی بھی گانا slowed، سلو موشن، تیز رفتار یا nightcore میں سنیں، اکیلے یا کسی ساؤنڈ ایفیکٹ کے ساتھ۔ یہ پلیئر بار میں ایکولائزر کے پاس ہے۔",
+    "findTitle": "سیٹنگز میں تلاش",
+    "findText": "ایک لفظ لکھیں اور جو سیٹنگ آپ ڈھونڈ رہے ہیں وہ فوراً سامنے آ جائے گی۔",
     "importTitle": "اپنی پلے لسٹس لے آئیں",
     "importText": "Spotify، YouTube، YouTube Music، Apple Music یا کسی فائل سے پلے لسٹس درآمد کریں۔ گانے چیک کریں، پھر سب ایک ساتھ محفوظ کر لیں۔",
     "localTitle": "آپ کی اپنی موسیقی کی فائلیں",
@@ -889,8 +894,23 @@
   "focusPictureFailed": "یہ تصویر استعمال نہیں ہو سکی۔ 40 MB سے چھوٹی JPEG یا PNG آزمائیں۔",
   "eqAndEffects": "ایکولائزر اور ایفیکٹس",
   "effects": "ایفیکٹس",
-  "effectsHint": "وہ ماحول بدلیں جس میں آپ کی موسیقی بجتی ہے۔",
+  "effectsHint": "وہ ماحول بدلیں جس میں آپ کی موسیقی بجتی ہے، اور اس کی رفتار بھی۔",
   "fxIntensity": "شدت",
+  "playSpeed": "رفتار",
+  "speedModes": {
+    "normal": "نارمل",
+    "slowed": "Slowed",
+    "slowmo": "سلو موشن",
+    "fast": "تیز رفتار",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "گانے کی اپنی رفتار",
+    "slowed": "دھیما اور گہرا",
+    "slowmo": "دھیما، سُر وہی",
+    "fast": "تیز، سُر وہی",
+    "nightcore": "تیز اور اونچا سُر"
+  },
   "fxPremium": "ساؤنڈ ایفیکٹس Premium کا حصہ ہیں۔",
   "fxModes": {
     "off": "بند",

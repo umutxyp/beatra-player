@@ -108,6 +108,18 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.25" date="2026-12-29">
+      <description>
+        <p>Slowed, slow motion, sped up and nightcore, a search in Settings, and an equalizer and effects that sound right.</p>
+        <ul>
+          <li>Play any song from 0.5× to 2×, with its own pitch or with the pitch going along, together with any effect</li>
+          <li>Search in Settings finds any option by a word</li>
+          <li>Each equalizer slider is exactly what you hear at its frequency</li>
+          <li>Sound effects keep the song's loudness, and have new pictures</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.25</url>
+    </release>
     <release version="0.3.24" date="2026-12-26">
       <description>
         <p>Premium paid in advance in Settings, more ways to pay, and fixes for playlists and playback.</p>

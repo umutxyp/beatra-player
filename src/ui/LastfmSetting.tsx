@@ -144,7 +144,7 @@ export function LastfmSetting() {
         )}
       </div>
       {connected && !status.invalid && (
-        <div className="setting">
+        <div className="setting" data-part>
           <div className="s-text">
             <div>{t.lastfmSend}</div>
             <div className="s-hint">{t.lastfmSendHint}</div>

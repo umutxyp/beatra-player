@@ -110,6 +110,10 @@ export interface Settings {
   fxMode: string
   /** How strong the effect is, 0–100 (60 by default). */
   fxAmount: number
+  /** How fast songs play, 0.5–2 in steps of 0.05 (1: as they are); see speedMode in dsp-fx.ts. */
+  playSpeed: number
+  /** At another speed: true keeps the song's pitch, false lets it go along (slowed, nightcore). */
+  keepPitch: boolean
   volume: number
   cacheLimitMb: number
   miniOnTop: boolean

@@ -23,29 +23,39 @@ export function fxFraction(amount: number): number {
   return Math.max(0, Math.min(100, v)) / 100
 }
 
+/** 8D: a loud song pushed to one side stays clear of the limiter. */
+const PAN_LEVEL = 0.9
+/** 8D: behind the listener the highs (from here up) are duller, by this much at full depth. */
+const REAR_HZ = 4000
+const REAR_DB = 6
+
 export type FxParams =
   | { mode: "off" }
-  /** Equal-power panner swinging ±depth at rateHz, plus `wet` of the ROOM reverb. */
-  | { mode: "8d"; depth: number; rateHz: number; wet: number }
-  /** x·dry + wet·reverb_HALL(x). */
-  | { mode: "hall"; dry: number; wet: number }
+  /**
+   * Equal-power panner swinging ±depth at rateHz, held at the same loudness
+   * (panLevel · level), its highs above rearHz dipping by rearDb at the back;
+   * plus `wet` of the ROOM reverb.
+   */
+  | { mode: "8d"; depth: number; rateHz: number; wet: number; level: number; rearHz: number; rearDb: number }
+  /** x·dry + wet·reverb_HALL(highpass(x)): the share of the hall grows, the loudness stays. */
+  | { mode: "hall"; dry: number; wet: number; highpassHz: number }
   /** L' = c(M + kS), R' = c(M − kS); as a matrix: L' = same·L + cross·R, R' = cross·L + same·R. */
   | { mode: "wide"; k: number; c: number; same: number; cross: number }
   /** dry·x + wet·(±S + LP(M)), LP a Butterworth lowpass at lowpassHz. */
   | { mode: "karaoke"; dry: number; wet: number; lowpassHz: number }
-  /** Highpass → lowpass → tanh(drive·x)/tanh(drive) → ·out. */
-  | { mode: "lofi"; highpassHz: number; lowpassHz: number; drive: number; out: number }
-  /** F = lowpass at lowpassHz; F(x) + wet·reverb_SMALL(F(x)). */
-  | { mode: "nextroom"; lowpassHz: number; wet: number }
+  /** Sides turned down to `side` (0: mono) → highpass → lowpass → tanh(drive·x)/tanh(drive) → ·out. */
+  | { mode: "lofi"; side: number; highpassHz: number; lowpassHz: number; drive: number; out: number }
+  /** F = sides turned down to `side`, lowpass at lowpassHz; F(x) + wet·reverb_SMALL(F(x)). */
+  | { mode: "nextroom"; side: number; lowpassHz: number; wet: number }
 
 /** Every number an effect needs, for `a` = amount / 100 (0–1; kept within it). */
 export function fxParams(mode: FxMode, a: number): FxParams {
   a = Number.isFinite(a) ? Math.max(0, Math.min(1, a)) : FX_DEFAULT_AMOUNT / 100
   switch (mode) {
     case "8d":
-      return { mode, depth: 0.35 + 0.55 * a, rateHz: 0.12, wet: 0.1 + 0.15 * a }
+      return { mode, depth: 0.35 + 0.55 * a, rateHz: 0.12, wet: 0.1 + 0.15 * a, level: PAN_LEVEL, rearHz: REAR_HZ, rearDb: REAR_DB * (0.35 + 0.55 * a) }
     case "hall":
-      return { mode, dry: 1 - 0.25 * a, wet: 0.55 * a }
+      return { mode, dry: Math.sqrt(1 - 0.5 * a * a), wet: 0.28 * a, highpassHz: 150 }
     case "wide": {
       const k = 1 + 1.2 * a
       const c = 1 / (1 + 0.25 * (k - 1))
@@ -54,9 +64,9 @@ export function fxParams(mode: FxMode, a: number): FxParams {
     case "karaoke":
       return { mode, dry: 1 - a, wet: 1.4 * a, lowpassHz: 200 }
     case "lofi":
-      return { mode, highpassHz: 120 + 280 * a, lowpassHz: 9000 - 6000 * a, drive: 1 + 3 * a, out: 0.9 }
+      return { mode, side: 1 - a, highpassHz: 120 + 280 * a, lowpassHz: 9000 - 6000 * a, drive: 1 + 3 * a, out: 0.9 / (1 + 0.85 * a) }
     case "nextroom":
-      return { mode, lowpassHz: 1200 - 850 * a, wet: 0.25 * a }
+      return { mode, side: 1 - 0.8 * a, lowpassHz: 1200 - 850 * a, wet: 0.25 * a }
     default:
       return { mode: "off" }
   }
@@ -113,6 +123,19 @@ export function panStereo(l: number, r: number, p: number): [number, number] {
   const gL = Math.cos((x * Math.PI) / 2)
   const gR = Math.sin((x * Math.PI) / 2)
   return p <= 0 ? [l + r * gL, r * gR] : [l * gL, r + l * gR]
+}
+
+/**
+ * What keeps a song as loud at the side as in the middle: panned, its two
+ * channels add up in one ear.
+ */
+export function panLevel(p: number): number {
+  return 1 / Math.sqrt(1 + Math.sin((Math.min(1, Math.abs(p)) * Math.PI) / 2))
+}
+
+/** panLevel over p = −1…1, for a WaveShaperNode fed with the pan itself. */
+export function panLevelCurve(n = 1025): Float32Array<ArrayBuffer> {
+  return Float32Array.from({ length: n }, (_, i) => panLevel((2 * i) / (n - 1) - 1))
 }
 
 // ── Freeverb ─────────────────────────────────────────────────────────────
@@ -235,4 +258,42 @@ export function softClipCurve(d: number, n = 4097): Float32Array<ArrayBuffer> {
     curve[i] = d > 0 ? Math.tanh(d * x) / norm : x
   }
   return curve
+}
+
+// ── Speed ────────────────────────────────────────────────────────────────
+
+export const SPEED_MIN = 0.5
+export const SPEED_MAX = 2
+export const SPEED_STEP = 0.05
+
+/** The ways to play at another speed: the pitch goes along (as on a tape) or stays. */
+export const SPEED_MODES = ["normal", "slowed", "slowmo", "fast", "nightcore"] as const
+export type SpeedMode = (typeof SPEED_MODES)[number]
+
+/** What choosing a mode starts at, and how far its slider goes. */
+export const SPEED_PRESETS: Record<SpeedMode, { speed: number; keepPitch: boolean; min: number; max: number }> = {
+  normal: { speed: 1, keepPitch: true, min: 1, max: 1 },
+  slowed: { speed: 0.85, keepPitch: false, min: 0.5, max: 0.95 },
+  slowmo: { speed: 0.75, keepPitch: true, min: 0.5, max: 0.95 },
+  fast: { speed: 1.25, keepPitch: true, min: 1.05, max: 2 },
+  nightcore: { speed: 1.25, keepPitch: false, min: 1.05, max: 2 },
+}
+
+/** The speed a newly chosen mode plays at: the one now, when the mode has it (slowed ↔ slow motion). */
+export function speedFor(mode: SpeedMode, now: number): number {
+  const p = SPEED_PRESETS[mode]
+  return now >= p.min && now <= p.max ? now : p.speed
+}
+
+/** A speed as it is kept: in steps of 0.05 within the range; anything odd is the song's own. */
+export function cleanSpeed(v: unknown): number {
+  if (typeof v !== "number" || !Number.isFinite(v)) return 1
+  return Math.round(Math.max(SPEED_MIN, Math.min(SPEED_MAX, v)) * 20) / 20
+}
+
+/** The mode a speed is: the settings keep only the speed and whether the pitch stays. */
+export function speedMode(speed: number, keepPitch: boolean): SpeedMode {
+  const v = cleanSpeed(speed)
+  if (v === 1) return "normal"
+  return v < 1 ? (keepPitch ? "slowmo" : "slowed") : keepPitch ? "fast" : "nightcore"
 }

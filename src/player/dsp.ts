@@ -68,69 +68,73 @@ export function fadeCurve(direction: "in" | "out", from: number, to: number, poi
   return curve
 }
 
-/** One octave between bands: Q = √2 keeps neighbours from piling up. */
+/** One octave between bands: Q = √2, a filter about an octave wide. */
 export const EQ_Q = Math.SQRT2
 
 // ── EQ response ──────────────────────────────────────────────────────────
-// The magnitude response of the EQ chain, with the formulas Web Audio uses for
-// BiquadFilterNode (the Audio EQ Cookbook; shelves with S = 1).
+// Ten peaking filters in a row, with the formula Web Audio uses for
+// BiquadFilterNode (the Audio EQ Cookbook). The native engine
+// (src-tauri/src/audio/dsp.rs) does the same sums.
 
-type Kind = "lowshelf" | "highshelf" | "peaking"
+/** The filters behind the sliders (eqDesign) stay within this (dB). */
+const EQ_FILTER_MAX_DB = 24
+const EQ_DESIGN_ROUNDS = 24
 
-function coefficients(kind: Kind, f0: number, gainDb: number, q: number, rate: number) {
+/** One peaking filter's gain (linear) at frequency f. */
+function peakingMagnitude(f0: number, gainDb: number, f: number, rate: number): number {
   const A = Math.pow(10, gainDb / 40)
-  const w0 = (2 * Math.PI * f0) / rate
-  const cos = Math.cos(w0)
-  const sin = Math.sin(w0)
-  if (kind === "peaking") {
-    const alpha = sin / (2 * q)
-    return { b: [1 + alpha * A, -2 * cos, 1 - alpha * A], a: [1 + alpha / A, -2 * cos, 1 - alpha / A] }
-  }
-  const alpha = (sin / 2) * Math.SQRT2
-  const s = 2 * Math.sqrt(A) * alpha
-  if (kind === "lowshelf") {
-    return {
-      b: [A * (A + 1 - (A - 1) * cos + s), 2 * A * (A - 1 - (A + 1) * cos), A * (A + 1 - (A - 1) * cos - s)],
-      a: [A + 1 + (A - 1) * cos + s, -2 * (A - 1 + (A + 1) * cos), A + 1 + (A - 1) * cos - s],
-    }
-  }
-  return {
-    b: [A * (A + 1 + (A - 1) * cos + s), -2 * A * (A - 1 + (A + 1) * cos), A * (A + 1 + (A - 1) * cos - s)],
-    a: [A + 1 - (A - 1) * cos + s, 2 * (A - 1 - (A + 1) * cos), A + 1 - (A - 1) * cos - s],
-  }
-}
-
-function magnitude(c: { b: number[]; a: number[] }, f: number, rate: number) {
+  // As Web Audio: a frequency the rate cannot carry is held at half the rate.
+  const w0 = (2 * Math.PI * Math.min(f0, rate / 2)) / rate
+  const alpha = Math.sin(w0) / (2 * EQ_Q)
+  const b = [1 + alpha * A, -2 * Math.cos(w0), 1 - alpha * A]
+  const a = [1 + alpha / A, -2 * Math.cos(w0), 1 - alpha / A]
   const w = (2 * Math.PI * f) / rate
-  const re = (k: number[]) => k[0] + k[1] * Math.cos(-w) + k[2] * Math.cos(-2 * w)
-  const im = (k: number[]) => k[1] * Math.sin(-w) + k[2] * Math.sin(-2 * w)
-  return Math.hypot(re(c.b), im(c.b)) / Math.hypot(re(c.a), im(c.a))
+  const re = (k: number[]) => k[0] + k[1] * Math.cos(w) + k[2] * Math.cos(2 * w)
+  const im = (k: number[]) => k[1] * Math.sin(w) + k[2] * Math.sin(2 * w)
+  return Math.hypot(re(b), im(b)) / Math.hypot(re(a), im(a))
 }
 
-/** Response of the whole chain in dB at frequency f. */
-export function chainDb(bands: number[], f: number, q = EQ_Q, rate = 48000): number {
+/** Response in dB at frequency f of the ten filters at these gains. */
+export function chainDb(gains: readonly number[], f: number, rate = 48000): number {
   let m = 1
   EQ_FREQUENCIES.forEach((f0, i) => {
-    const kind: Kind = i === 0 ? "lowshelf" : i === EQ_FREQUENCIES.length - 1 ? "highshelf" : "peaking"
-    m *= magnitude(coefficients(kind, f0, bands[i] ?? 0, q, rate), f, rate)
+    if (gains[i]) m *= peakingMagnitude(f0, gains[i], f, rate)
   })
   return 20 * Math.log10(m)
 }
 
-/** The highest point of the chain's response over 20 Hz – 20 kHz, in dB. */
-export function eqPeakDb(bands: number[], q = EQ_Q): number {
-  let max = -Infinity
-  for (let i = 0; i <= 400; i++) max = Math.max(max, chainDb(bands, 20 * Math.pow(1000, i / 400), q))
+/**
+ * The gains the ten filters need so that the whole equalizer is at each
+ * slider's own value at that slider's frequency. Neighbouring filters overlap,
+ * so a filter simply set to its slider's value would leave the sum off by
+ * several dB; here what the neighbours add is taken into account, round by
+ * round, until it fits.
+ */
+export function eqDesign(bands: readonly number[], rate = 48000): number[] {
+  const want = EQ_FREQUENCIES.map((_, i) => (Number.isFinite(bands[i]) ? Math.max(-EQ_MAX_DB, Math.min(EQ_MAX_DB, bands[i])) : 0))
+  let gains = want.slice()
+  if (eqFlat(want)) return gains
+  for (let n = 0; n < EQ_DESIGN_ROUNDS; n++) {
+    // A band the output's rate cannot carry does nothing: nothing to fit.
+    const off = EQ_FREQUENCIES.map((f, i) => (f >= rate * 0.49 ? 0 : want[i] - chainDb(gains, f, rate)))
+    gains = gains.map((g, i) => Math.max(-EQ_FILTER_MAX_DB, Math.min(EQ_FILTER_MAX_DB, g + 0.8 * off[i])))
+  }
+  return gains
+}
+
+/** The highest point of the filters' response over 20 Hz – 20 kHz, in dB (never below 0). */
+export function eqPeakDb(gains: readonly number[], rate = 48000): number {
+  let max = 0
+  for (let i = 0; i <= 400; i++) {
+    const f = 20 * Math.pow(1000, i / 400)
+    if (f < rate * 0.49) max = Math.max(max, chainDb(gains, f, rate))
+  }
   return max
 }
 
-/**
- * The preamp (dB) for a set of bands: minus the highest point of the chain's
- * actual response (neighbouring boosts add up), so the EQ never adds level.
- */
-export function eqPreampDb(enabled: boolean, bands: number[]): number {
-  if (!enabled || !bands.some((b) => b > 0)) return 0
-  return -Math.max(0, eqPeakDb(bands.map((b) => Math.max(-12, Math.min(12, b || 0)))))
+/** The preamp (dB) for the filters' gains: minus the highest point of their response, so the EQ never adds level. */
+export function eqPreampDb(gains: readonly number[], rate = 48000): number {
+  return -eqPeakDb(gains, rate) || 0
 }
 
 // ── limiter ──────────────────────────────────────────────────────────────

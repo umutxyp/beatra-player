@@ -341,6 +341,7 @@
   },
   "playback": "التشغيل",
   "settingsSections": "أقسام الإعدادات",
+  "searchSettings": "ابحث في الإعدادات",
   "autoplay": "تشغيل أغانٍ مشابهة تلقائيًا عند انتهاء قائمة الانتظار",
   "autoplayHint": "يواصل الراديو تشغيل الموسيقى بأغانٍ تشبه ما استمعت إليه.",
   "eqReset": "إعادة الضبط",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "ملاحظات الإصدار كاملة",
   "whatsNewDone": "متابعة",
   "news": {
+    "speedTitle": "Slowed وتسريع وNightcore",
+    "speedText": "استمع إلى أي أغنية بنمط slowed أو بحركة بطيئة أو مسرّعة أو بنمط nightcore، وحدها أو مع مؤثر صوتي. ستجد ذلك في شريط المشغّل بجانب المعادل الصوتي.",
+    "findTitle": "البحث في الإعدادات",
+    "findText": "اكتب كلمة ليظهر لك الإعداد الذي تبحث عنه فورًا.",
     "importTitle": "انقل قوائم تشغيلك",
     "importText": "استورد قوائم التشغيل من Spotify وYouTube وYouTube Music وApple Music أو من ملف. راجع الأغاني، ثم احفظها دفعة واحدة.",
     "localTitle": "ملفات موسيقاك الخاصة",
@@ -897,8 +902,23 @@
   "focusPictureFailed": "تعذّر استخدام هذه الصورة. جرّب صورة JPEG أو PNG أصغر من 40 ميغابايت.",
   "eqAndEffects": "المعادل الصوتي والمؤثرات",
   "effects": "المؤثرات",
-  "effectsHint": "غيّر المكان الذي تُسمع فيه موسيقاك.",
+  "effectsHint": "غيّر المكان الذي تُسمع فيه موسيقاك وسرعة تشغيلها.",
   "fxIntensity": "الشدة",
+  "playSpeed": "السرعة",
+  "speedModes": {
+    "normal": "عادية",
+    "slowed": "Slowed",
+    "slowmo": "حركة بطيئة",
+    "fast": "مسرّعة",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "سرعة الأغنية الأصلية",
+    "slowed": "أبطأ وأعمق",
+    "slowmo": "أبطأ بنفس طبقة الصوت",
+    "fast": "أسرع بنفس طبقة الصوت",
+    "nightcore": "أسرع وأكثر حدّة"
+  },
   "fxPremium": "المؤثرات الصوتية متاحة مع Premium.",
   "fxModes": {
     "off": "إيقاف",

@@ -8,6 +8,9 @@ import {
   NORMALIZE_MAX_DB,
   NORMALIZE_MIN_DB,
   db,
+  EQ_FREQUENCIES,
+  chainDb,
+  eqDesign,
   eqPeakDb,
   eqPreampDb,
   fadeCurve,
@@ -61,22 +64,50 @@ test("crossfade curves only ever move one way", () => {
 // ── equalizer ───────────────────────────────────────────────────────────────
 
 test("a flat or disabled EQ changes nothing", () => {
-  assert.ok(Math.abs(eqPeakDb(EQ_PRESETS.flat)) < 1e-9)
-  assert.equal(eqPreampDb(false, [12, 12, 12, 12, 12, 12, 12, 12, 12, 12]), 0)
-  assert.equal(eqPreampDb(true, EQ_PRESETS.flat), 0)
-  assert.equal(eqPreampDb(true, [-6, -3, 0, 0, 0, 0, 0, 0, 0, 0]), 0)
+  assert.deepEqual(eqDesign(EQ_PRESETS.flat), EQ_PRESETS.flat)
+  assert.equal(eqPeakDb(EQ_PRESETS.flat), 0)
+  assert.equal(eqPreampDb(EQ_PRESETS.flat), 0)
+  // Only turned down: nothing to make room for (a hair, where two bands meet).
+  assert.ok(eqPreampDb(eqDesign([-6, -3, 0, 0, 0, 0, 0, 0, 0, 0])) > -0.5)
+  // Odd numbers are none.
+  assert.deepEqual(eqDesign([Number.NaN, Infinity]), EQ_PRESETS.flat)
 })
 
 test("a single band boosts by its own amount at its frequency", () => {
   const bands = [0, 0, 0, 0, 0, 6, 0, 0, 0, 0] // +6 dB at 1 kHz
-  const peak = eqPeakDb(bands)
+  const peak = eqPeakDb(eqDesign(bands))
   assert.ok(Math.abs(peak - 6) < 0.3, `peak ${peak}`)
+})
+
+test("every slider is what the equalizer does at its frequency, whatever its neighbours", () => {
+  const cases = [...Object.values(EQ_PRESETS), Array(10).fill(12), Array(10).fill(-12), [6, -3, 4, 0, 2, -6, 3, 12, -12, 5], [12, -12, 12, -12, 12, -12, 12, -12, 12, -12]]
+  for (const bands of cases) {
+    for (const rate of [44100, 48000, 96000]) {
+      const gains = eqDesign(bands, rate)
+      EQ_FREQUENCIES.forEach((f, i) => {
+        const got = chainDb(gains, f, rate)
+        assert.ok(Math.abs(got - bands[i]) < 0.1, `${bands.join(",")} at ${f} Hz, ${rate}: ${got.toFixed(2)}`)
+      })
+    }
+  }
+})
+
+test("the native engine (dsp.rs) does the same sums", () => {
+  // The same reference values as the_design_matches_dsp_ts.
+  const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-5, `${a} ≠ ${b}`)
+  const bands = [6, -3, 4, 0, 2, -6, 3, 12, -12, 5]
+  const gains = eqDesign(bands, 44100)
+  ;[6.804772, -5.255444, 4.930353, -1.154507, 3.30904, -7.477224, 1.813693, 14.611267, -14.960141, 5.863835].forEach((g, i) => near(gains[i], g))
+  near(eqPreampDb(gains, 44100), -12.051271)
+  near(chainDb(gains, 100, 44100), 1.883131)
+  near(chainDb(gains, 3000, 44100), 7.055257)
 })
 
 test("with its preamp the EQ never raises the level (every preset, and the worst case)", () => {
   const cases = [...Object.values(EQ_PRESETS), Array(10).fill(12), [12, 0, 12, 0, 12, 0, 12, 0, 12, 0]]
   for (const bands of cases) {
-    const net = eqPeakDb(bands) + eqPreampDb(true, bands)
+    const gains = eqDesign(bands)
+    const net = eqPeakDb(gains) + eqPreampDb(gains)
     assert.ok(net <= 1e-6, `${bands.join(",")}: ${net.toFixed(2)} dB over`)
   }
 })

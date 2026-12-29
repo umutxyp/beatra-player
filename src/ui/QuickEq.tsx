@@ -7,6 +7,7 @@ import { planStore } from "../lib/plan"
 import { placeMenu, type MenuPlace } from "../lib/menu-core"
 import { radioStep } from "../lib/select-core"
 import { EQ_FREQUENCIES, EQ_MAX_DB, EQ_PRESETS, eqBandLabel, eqFlat, eqPresetShown, eqWithBand } from "../player/dsp"
+import { cleanSpeed } from "../player/dsp-fx"
 import { menuStyle } from "./menu"
 import { Switch, VSlider, useExit } from "./common"
 import { POP_EXIT_MS } from "./motion"
@@ -26,9 +27,9 @@ import { EffectsPicker } from "./EffectsPicker"
  */
 export function QuickEq() {
   const t = useT()
-  // Lit while the equalizer changes the sound (on, and not flat), or an effect plays.
+  // Lit while the equalizer changes the sound (on, and not flat), an effect plays, or another speed.
   const fxOn = useStore(planStore, (p) => p.limits.effects)
-  const shaping = useStore(settingsStore, (s) => (!!s?.eqEnabled && !eqFlat(s.eqBands)) || (fxOn && !!s?.fxMode && s.fxMode !== "off"))
+  const shaping = useStore(settingsStore, (s) => (!!s?.eqEnabled && !eqFlat(s.eqBands)) || (fxOn && ((!!s?.fxMode && s.fxMode !== "off") || cleanSpeed(s?.playSpeed) !== 1)))
   const ready = useStore(settingsStore, (s) => s != null)
   const [open, setOpen] = useState(false)
   // Once closed, the panel fades out where it was.

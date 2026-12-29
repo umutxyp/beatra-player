@@ -341,6 +341,7 @@
   },
   "playback": "Wiedergabe",
   "settingsSections": "Bereiche der Einstellungen",
+  "searchSettings": "Einstellungen durchsuchen",
   "autoplay": "Ähnliche Songs automatisch abspielen, wenn die Warteschlange endet",
   "autoplayHint": "Das Radio spielt weiter – mit Songs wie denen, die du gehört hast.",
   "eqReset": "Zurücksetzen",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "Alle Versionshinweise",
   "whatsNewDone": "Weiter",
   "news": {
+    "speedTitle": "Slowed, schneller, Nightcore",
+    "speedText": "Hör jeden Song slowed, in Zeitlupe, schneller oder als Nightcore, allein oder zusammen mit einem Soundeffekt. Du findest es in der Player-Leiste neben dem Equalizer.",
+    "findTitle": "Suche in den Einstellungen",
+    "findText": "Gib ein Wort ein, und die gesuchte Einstellung ist sofort da.",
     "importTitle": "Bring deine Playlists mit",
     "importText": "Importiere Playlists aus Spotify, YouTube, YouTube Music, Apple Music oder einer Datei. Prüf die Songs und speichere dann alles in einem Rutsch.",
     "localTitle": "Deine eigenen Musikdateien",
@@ -889,8 +894,23 @@
   "focusPictureFailed": "Dieses Bild kann nicht verwendet werden. Versuch es mit einem JPEG oder PNG unter 40 MB.",
   "eqAndEffects": "Equalizer und Effekte",
   "effects": "Effekte",
-  "effectsHint": "Ändere den Raum, in dem deine Musik spielt.",
+  "effectsHint": "Ändere den Raum, in dem deine Musik spielt, und ihr Tempo.",
   "fxIntensity": "Stärke",
+  "playSpeed": "Tempo",
+  "speedModes": {
+    "normal": "Normal",
+    "slowed": "Slowed",
+    "slowmo": "Zeitlupe",
+    "fast": "Schneller",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "Das Originaltempo",
+    "slowed": "Langsamer und tiefer",
+    "slowmo": "Langsamer, gleiche Tonhöhe",
+    "fast": "Schneller, gleiche Tonhöhe",
+    "nightcore": "Schneller und höher"
+  },
   "fxPremium": "Soundeffekte gibt es mit Premium.",
   "fxModes": {
     "off": "Aus",

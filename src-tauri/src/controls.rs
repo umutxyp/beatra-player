@@ -118,6 +118,9 @@ pub struct NowPlaying {
     /// "Paused" in the listener's language, for Discord while paused.
     #[serde(default)]
     paused_label: Option<String>,
+    /// How fast the song plays (audio/speed.rs), 1 when not said.
+    #[serde(default)]
+    speed: Option<f64>,
 }
 
 /// What Discord's status is told. One of the listener's own files shows its
@@ -129,14 +132,18 @@ fn discord_song(now: &NowPlaying, own_files: bool) -> Option<crate::discord::Son
     if now.stopped || now.title.is_empty() || !now.duration.is_finite() || !now.position.is_finite() {
         return None;
     }
+    // Discord counts the seconds by itself, at the clock's pace: it gets the
+    // song's times as they pass at this speed.
+    let pace = now.speed.filter(|s| (0.25..=4.0).contains(s)).unwrap_or(1.0);
+    let (duration, position) = (now.duration / pace, now.position / pace);
     if now.local && !own_files {
         return Some(crate::discord::Song {
             key: "own-music".into(),
             title: now.own_music_label.clone().filter(|l| !l.trim().is_empty()).unwrap_or_else(|| "Beatra".into()),
             artist: None,
             artwork: None,
-            duration: now.duration,
-            position: now.position,
+            duration,
+            position,
             playing: now.playing,
             track_id: None,
             listen_label: now.listen_label.clone(),
@@ -150,8 +157,8 @@ fn discord_song(now: &NowPlaying, own_files: bool) -> Option<crate::discord::Son
         title: now.title.clone(),
         artist: now.artist.clone(),
         artwork: now.artwork.clone(),
-        duration: now.duration,
-        position: now.position,
+        duration,
+        position,
         playing: now.playing,
         track_id: now.track_id.clone(),
         listen_label: now.listen_label.clone(),
@@ -341,6 +348,20 @@ mod tests {
             "ownMusicLabel": "Listening to their own music",
         }))
         .unwrap()
+    }
+
+    #[test]
+    fn discord_counts_at_the_speed_the_song_plays() {
+        // Two minutes at double speed are over in one; at half speed they take four.
+        for (speed, duration, position) in [(2.0, 60.0, 2.0), (0.5, 240.0, 8.0), (1.0, 120.0, 4.0), (0.0, 120.0, 4.0), (f64::NAN, 120.0, 4.0)] {
+            let mut song = now(false);
+            song.speed = Some(speed);
+            let shown = discord_song(&song, false).unwrap();
+            assert_eq!((shown.duration, shown.position), (duration, position), "{speed}");
+            song.local = true;
+            let hidden = discord_song(&song, false).unwrap();
+            assert_eq!((hidden.duration, hidden.position), (duration, position), "{speed}");
+        }
     }
 
     #[test]

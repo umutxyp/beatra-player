@@ -341,6 +341,7 @@
   },
   "playback": "Playback",
   "settingsSections": "Mga seksyon ng setting",
+  "searchSettings": "Maghanap sa Mga Setting",
   "autoplay": "Awtomatikong mag-play ng mga katulad na kanta kapag naubos ang queue",
   "autoplayHint": "Itinutuloy ng radio ang musika gamit ang mga kantang kahawig ng mga pinatugtog mo.",
   "eqReset": "I-reset",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "Buong release notes",
   "whatsNewDone": "Magpatuloy",
   "news": {
+    "speedTitle": "Slowed, pinabilis, nightcore",
+    "speedText": "Patugtugin ang kahit anong kanta nang slowed, slow motion, pinabilis o nightcore, mag-isa o kasabay ng sound effect. Nasa player bar ito, katabi ng equalizer.",
+    "findTitle": "Maghanap sa Settings",
+    "findText": "Mag-type ng salita at lalabas agad ang setting na hinahanap mo.",
     "importTitle": "Dalhin dito ang mga playlist mo",
     "importText": "Mag-import ng mga playlist mula sa Spotify, YouTube, YouTube Music, Apple Music o sa isang file. Tingnan ang mga kanta, saka i-save lahat nang sabay-sabay.",
     "localTitle": "Ang sarili mong mga music file",
@@ -889,8 +894,23 @@
   "focusPictureFailed": "Hindi magamit ang larawang iyan. Subukan ang JPEG o PNG na mas maliit sa 40 MB.",
   "eqAndEffects": "Equalizer at mga effect",
   "effects": "Mga effect",
-  "effectsHint": "Baguhin ang espasyong pinagtutugtugan ng musika mo.",
+  "effectsHint": "Baguhin ang espasyong pinagtutugtugan ng musika mo at ang bilis nito.",
   "fxIntensity": "Lakas",
+  "playSpeed": "Bilis",
+  "speedModes": {
+    "normal": "Normal",
+    "slowed": "Slowed",
+    "slowmo": "Slow Motion",
+    "fast": "Pinabilis",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "Ang sariling bilis ng kanta",
+    "slowed": "Mas mabagal at mababa",
+    "slowmo": "Mas mabagal, parehong tono",
+    "fast": "Mas mabilis, parehong tono",
+    "nightcore": "Mas mabilis at mataas"
+  },
   "fxPremium": "Bahagi ng Premium ang mga sound effect.",
   "fxModes": {
     "off": "Naka-off",

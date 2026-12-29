@@ -341,6 +341,7 @@
   },
   "playback": "প্লেব্যাক",
   "settingsSections": "সেটিংসের বিভাগ",
+  "searchSettings": "সেটিংসে খুঁজুন",
   "autoplay": "কিউ শেষ হলে একই ধরনের গান আপনাআপনি চালান",
   "autoplayHint": "আপনার চালানো গানের মতো গান দিয়ে রেডিও সংগীত চালিয়ে যায়।",
   "eqReset": "রিসেট করুন",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "সম্পূর্ণ রিলিজ নোট",
   "whatsNewDone": "চালিয়ে যান",
   "news": {
+    "speedTitle": "Slowed, দ্রুত, nightcore",
+    "speedText": "যেকোনো গান slowed, স্লো মোশন, দ্রুত বা nightcore হিসেবে শুনুন, আলাদাভাবে বা কোনো সাউন্ড ইফেক্টের সঙ্গে। প্লেয়ার বারে, ইকুয়ালাইজারের পাশেই আছে।",
+    "findTitle": "সেটিংসে খোঁজা",
+    "findText": "একটি শব্দ লিখুন, আপনার দরকারি সেটিং সঙ্গে সঙ্গে সামনে চলে আসবে।",
     "importTitle": "আপনার প্লেলিস্ট নিয়ে আসুন",
     "importText": "Spotify, YouTube, YouTube Music, Apple Music বা কোনো ফাইল থেকে প্লেলিস্ট ইমপোর্ট করুন। গানগুলো দেখে নিন, তারপর একবারেই সব সেভ করুন।",
     "localTitle": "আপনার নিজের গানের ফাইল",
@@ -889,8 +894,23 @@
   "focusPictureFailed": "এই ছবিটি ব্যবহার করা গেল না। 40 MB-এর চেয়ে ছোট একটি JPEG বা PNG দিয়ে চেষ্টা করুন।",
   "eqAndEffects": "ইকুয়ালাইজার ও ইফেক্ট",
   "effects": "ইফেক্ট",
-  "effectsHint": "আপনার গান কেমন পরিবেশে বাজবে, তা বদলান।",
+  "effectsHint": "আপনার গান কেমন পরিবেশে আর কত গতিতে বাজবে, তা বদলান।",
   "fxIntensity": "তীব্রতা",
+  "playSpeed": "গতি",
+  "speedModes": {
+    "normal": "স্বাভাবিক",
+    "slowed": "Slowed",
+    "slowmo": "স্লো মোশন",
+    "fast": "দ্রুত",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "গানের নিজস্ব গতি",
+    "slowed": "ধীর ও গভীর",
+    "slowmo": "ধীর, সুর একই",
+    "fast": "দ্রুত, সুর একই",
+    "nightcore": "দ্রুত ও চড়া সুর"
+  },
   "fxPremium": "সাউন্ড ইফেক্ট Premium-এর অংশ।",
   "fxModes": {
     "off": "বন্ধ",

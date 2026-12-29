@@ -395,6 +395,14 @@ function useShortcuts() {
         goForward()
       } else if (mod && (key === "f" || key === "l" || key === "k")) {
         e.preventDefault()
+        // In Settings (not under Now Playing), ⌘F looks through the settings; ⌘K is still for music.
+        const settings = key === "f" ? document.querySelector<HTMLInputElement>(".main:not([inert]) .settings-search input") : null
+        if (settings) {
+          settings.focus()
+          settings.select()
+          settings.closest(".page")?.scrollTo({ top: 0 })
+          return
+        }
         // On the search page already: it stays, with what was searched for,
         // and its field takes the typing (from over Now Playing too).
         const here = currentRoute()

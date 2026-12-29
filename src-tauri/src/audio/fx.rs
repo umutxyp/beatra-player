@@ -48,6 +48,13 @@ const MAX_FADING: usize = 4;
 const BUTTERWORTH_Q: f64 = FRAC_1_SQRT_2;
 /// 8D: how fast the sound circles (Hz).
 const PAN_HZ: f64 = 0.12;
+/// Turned down a little: a loud song pushed to one side stays clear of the limiter.
+const PAN_LEVEL: f64 = 0.9;
+/// Behind the listener the highs (from here up, Hz) are duller, by this much at full depth (dB).
+const REAR_HZ: f64 = 4000.0;
+const REAR_DB: f64 = 6.0;
+/// Concert hall: the reverb is fed from here up (Hz), so the bass stays firm.
+const HALL_HP_HZ: f64 = 150.0;
 /// Vocals down: the bass (on the middle) is kept below this (Hz).
 const KARAOKE_LP_HZ: f64 = 200.0;
 /// Values this small are flushed to zero, so a dying reverb never falls into
@@ -225,6 +232,30 @@ pub fn pan_stereo(l: f64, r: f64, p: f64) -> (f64, f64) {
     }
 }
 
+/// What keeps a song as loud at the side as in the middle: panned, its two
+/// channels add up in one ear (dsp-fx.ts `panLevel`).
+#[inline]
+pub fn pan_level(p: f64) -> f64 {
+    1.0 / (1.0 + (p.abs().min(1.0) * PI / 2.0).sin()).sqrt()
+}
+
+fn pan_depth(a: f64) -> f64 {
+    0.35 + 0.55 * a
+}
+
+/// The dullness behind the head: none in front (phase 0), all of it at the back.
+fn rear_coefs(phase: f64, a: f64, rate: f64) -> Coefs {
+    let back = (1.0 - (2.0 * PI * phase).cos()) / 2.0;
+    coefficients(Kind::HighShelf, REAR_HZ, -REAR_DB * pan_depth(a) * back, 1.0, rate)
+}
+
+/// Brings the two sides together: `side` 1 is the stereo as it was, 0 mono.
+#[inline]
+fn narrow(l: f64, r: f64, side: f64) -> (f64, f64) {
+    let (m, s) = ((l + r) * 0.5, (l - r) * 0.5 * side);
+    (m + s, m - s)
+}
+
 fn butterworth(kind: Kind, f0: f64, rate: f64) -> Coefs {
     coefficients(kind, f0, 0.0, BUTTERWORTH_Q, rate)
 }
@@ -249,8 +280,8 @@ fn sane(states: &mut [BiquadState]) {
 /// One effect with its own state.
 enum Proc {
     Off,
-    EightD { phase: f64, verb: Box<Freeverb> },
-    Hall { verb: Box<Freeverb> },
+    EightD { phase: f64, rear: Coefs, state: [BiquadState; 2], verb: Box<Freeverb> },
+    Hall { hp: Coefs, state: [BiquadState; 1], verb: Box<Freeverb> },
     Wide,
     Karaoke { lp: Coefs, state: [BiquadState; 1] },
     Lofi { applied: f32, hp: Coefs, lp: Coefs, state: [BiquadState; 4] },
@@ -264,8 +295,8 @@ impl Proc {
         let af = a as f64;
         match mode {
             Mode::Off => Proc::Off,
-            Mode::EightD => Proc::EightD { phase: 0.0, verb: Box::new(Freeverb::new(rate, ROOM)) },
-            Mode::Hall => Proc::Hall { verb: Box::new(Freeverb::new(rate, HALL)) },
+            Mode::EightD => Proc::EightD { phase: 0.0, rear: rear_coefs(0.0, af, r), state: Default::default(), verb: Box::new(Freeverb::new(rate, ROOM)) },
+            Mode::Hall => Proc::Hall { hp: butterworth(Kind::HighPass, HALL_HP_HZ, r), state: Default::default(), verb: Box::new(Freeverb::new(rate, HALL)) },
             Mode::Wide => Proc::Wide,
             Mode::Karaoke => Proc::Karaoke { lp: butterworth(Kind::LowPass, KARAOKE_LP_HZ, r), state: Default::default() },
             Mode::Lofi => {
@@ -284,7 +315,11 @@ impl Proc {
     /// The filters follow the amount (every FX_STEP frames).
     fn update(&mut self, a: f32, rate: f64) {
         match self {
-            Proc::Karaoke { state, .. } => sane(state),
+            Proc::EightD { phase, rear, state, .. } => {
+                *rear = rear_coefs(*phase, a as f64, rate);
+                sane(state);
+            }
+            Proc::Hall { state, .. } | Proc::Karaoke { state, .. } => sane(state),
             Proc::Lofi { applied, hp, lp, state } => {
                 if *applied != a {
                     (*hp, *lp) = lofi_coefs(a as f64, rate);
@@ -305,7 +340,14 @@ impl Proc {
 
     fn reset_state(&mut self) {
         match self {
-            Proc::EightD { verb, .. } | Proc::Hall { verb } => verb.clear(),
+            Proc::EightD { state, verb, .. } => {
+                *state = Default::default();
+                verb.clear();
+            }
+            Proc::Hall { state, verb, .. } => {
+                *state = Default::default();
+                verb.clear();
+            }
             Proc::Karaoke { state, .. } => *state = Default::default(),
             Proc::Lofi { state, .. } => *state = Default::default(),
             Proc::NextRoom { state, verb, .. } => {
@@ -321,20 +363,22 @@ impl Proc {
     fn tick(&mut self, l: f64, r: f64, a: f64, rate: f64) -> (f64, f64) {
         match self {
             Proc::Off => (l, r),
-            Proc::EightD { phase, verb } => {
-                let depth = 0.35 + 0.55 * a;
+            Proc::EightD { phase, rear, state, verb } => {
                 let wet = 0.10 + 0.15 * a;
-                let (pl, pr) = pan_stereo(l, r, depth * (2.0 * PI * *phase).sin());
+                let p = pan_depth(a) * (2.0 * PI * *phase).sin();
+                let level = PAN_LEVEL * pan_level(p);
+                let (pl, pr) = pan_stereo(state[0].process(rear, l), state[1].process(rear, r), p);
                 *phase += PAN_HZ / rate;
                 if *phase >= 1.0 {
                     *phase -= 1.0;
                 }
                 let (vl, vr) = verb.tick((l + r) * 0.5);
-                (pl + wet * vl, pr + wet * vr)
+                (level * pl + wet * vl, level * pr + wet * vr)
             }
-            Proc::Hall { verb } => {
-                let (dry, wet) = (1.0 - 0.25 * a, 0.55 * a);
-                let (vl, vr) = verb.tick((l + r) * 0.5);
+            Proc::Hall { hp, state, verb } => {
+                // The share of the hall grows, the loudness stays.
+                let (dry, wet) = ((1.0 - 0.5 * a * a).sqrt(), 0.28 * a);
+                let (vl, vr) = verb.tick(state[0].process(hp, (l + r) * 0.5));
                 (l * dry + wet * vl, r * dry + wet * vr)
             }
             Proc::Wide => {
@@ -351,16 +395,21 @@ impl Proc {
             }
             Proc::Lofi { hp, lp, state, .. } => {
                 let d = 1.0 + 3.0 * a;
-                let norm = d.tanh();
+                // Driven harder it would only get louder: `out` takes that back.
+                let (norm, out) = (d.tanh(), 0.9 / (1.0 + 0.85 * a));
+                // An old radio has one speaker.
+                let (l, r) = narrow(l, r, 1.0 - a);
                 let shape = |x: f64, st: &mut [BiquadState]| {
                     let high = st[0].process(hp, x);
                     let y = st[1].process(lp, high).clamp(-1.0, 1.0);
-                    (d * y).tanh() / norm * 0.9
+                    (d * y).tanh() / norm * out
                 };
                 let (left, right) = state.split_at_mut(2);
                 (shape(l, left), shape(r, right))
             }
             Proc::NextRoom { lp, state, verb, .. } => {
+                // Through a wall the two speakers become nearly one.
+                let (l, r) = narrow(l, r, 1.0 - 0.8 * a);
                 let fl = state[0].process(lp, l);
                 let fr = state[1].process(lp, r);
                 let wet = 0.25 * a;
@@ -611,6 +660,88 @@ mod tests {
         assert!(worst < 0.03, "a step of {worst}");
     }
 
+    /// Music-like sound: pink, beating, mostly in the middle, about -14 dBFS.
+    fn music(sec: usize) -> Vec<f32> {
+        let raw = noise(sec * RATE as usize, 11);
+        let (mut lp, mut out) = ([[0f64; 3]; 2], Vec::with_capacity(raw.len()));
+        for (i, f) in raw.chunks_exact(2).enumerate() {
+            let mut v = [0.0; 2];
+            for ch in 0..2 {
+                let w = f[ch] as f64;
+                lp[ch][0] = 0.99765 * lp[ch][0] + w * 0.0990460;
+                lp[ch][1] = 0.963 * lp[ch][1] + w * 0.2965164;
+                lp[ch][2] = 0.57 * lp[ch][2] + w * 1.0526913;
+                v[ch] = (lp[ch].iter().sum::<f64>() + w * 0.1848) * 0.12;
+            }
+            let beat = 0.35 + 0.65 * (-(i as f64 / RATE as f64 * 2.0).fract() * 4.0).exp();
+            let (m, s) = (v[0] * beat, v[1] * 0.4 * beat);
+            out.push((m + s) as f32);
+            out.push((m - s) as f32);
+        }
+        out
+    }
+
+    /// Loudness as BS.1770 weighs it (48 kHz), in dB.
+    fn loudness(buf: &[f32]) -> f64 {
+        let shelf = Coefs { b0: 1.53512485958697, b1: -2.69169618940638, b2: 1.19839281085285, a1: -1.69065929318241, a2: 0.73248077421585 };
+        let high = Coefs { b0: 1.0, b1: -2.0, b2: 1.0, a1: -1.99004745483398, a2: 0.99007225036621 };
+        let mut st = [[BiquadState::default(); 2]; 2];
+        let sum: f64 = buf.chunks_exact(2).map(|f| (0..2).map(|c| { let y = st[c][0].process(&shelf, f[c] as f64); st[c][1].process(&high, y).powi(2) }).sum::<f64>()).sum();
+        10.0 * (sum / (buf.len() / 2) as f64).log10()
+    }
+
+    #[test]
+    fn an_effect_changes_the_sound_not_the_loudness() {
+        let song = music(17);
+        let before = loudness(&song[RATE as usize..]);
+        for mode in MODES {
+            for amount in [30.0, 60.0, 100.0] {
+                let mut fx = Effects::new(RATE);
+                fx.set(mode, amount, RATE);
+                let mut buf = song.clone();
+                run(&mut fx, &mut buf);
+                let d = loudness(&buf[RATE as usize..]) - before;
+                // Through a wall is quieter, as it is.
+                // Karaoke takes the singer out, so what it leaves is less.
+                let range = match mode {
+                    Mode::NextRoom => -9.0..=-3.0,
+                    Mode::Karaoke => -5.0..=1.5,
+                    _ => -2.5..=1.5,
+                };
+                assert!(range.contains(&d), "{mode:?} {amount}: {d:+.1} dB");
+            }
+        }
+    }
+
+    #[test]
+    fn with_the_equalizer_at_its_most_every_effect_stays_clean() {
+        use super::super::dsp::{Equalizer, Limiter};
+        let song = music(4);
+        for bands in [[12.0; 10], [12.0, 12.0, 12.0, 0.0, -12.0, -12.0, 0.0, 12.0, 12.0, 12.0]] {
+            for mode in MODES {
+                let (mut eq, mut fx, mut lim) = (Equalizer::new(RATE), Effects::new(RATE), Limiter::new(RATE));
+                eq.set(true, &bands, RATE);
+                fx.set(mode, 100.0, RATE);
+                let mut buf = song.clone();
+                let mut deepest = 1f32;
+                for (i, block) in buf.chunks_mut(512 * 2).enumerate() {
+                    // Both changed while they play, at the same moment.
+                    if i % 90 == 45 {
+                        eq.set(i % 180 == 45, &bands, RATE);
+                        fx.set(mode, (i % 101) as f64, RATE);
+                    }
+                    eq.process(block);
+                    fx.process(block);
+                    lim.process(block, 1.0);
+                    deepest = deepest.min(lim.reduction);
+                }
+                let max = buf.iter().fold(0f32, |m, v| m.max(v.abs()));
+                assert!(buf.iter().all(|v| v.is_finite()) && max <= lim.ceiling() + 1e-6, "{mode:?}: {max}");
+                assert!(20.0 * deepest.log10() > -4.0, "{mode:?}: the limiter works {:.1} dB", 20.0 * deepest.log10());
+            }
+        }
+    }
+
     #[test]
     fn wide_at_zero_is_the_music_itself() {
         let mut fx = Effects::new(RATE);
@@ -671,8 +802,11 @@ mod tests {
             let (x, left) = if p <= 0.0 { (p + 1.0, true) } else { (p, false) };
             let (gl, gr) = ((x * PI / 2.0).cos(), (x * PI / 2.0).sin());
             let (l, r) = if left { (0.5 - 0.5 * gl, -0.5 * gr) } else { (0.5 * gl, -0.5 + 0.5 * gr) };
-            assert!((buf[i * 2] as f64 - l).abs() < 1e-5, "frame {i}: {} vs {l}", buf[i * 2]);
-            assert!((buf[i * 2 + 1] as f64 - r).abs() < 1e-5, "frame {i}: {} vs {r}", buf[i * 2 + 1]);
+            // As loud at the side as in the middle. (The highs behind the head: nothing of a constant.)
+            let level = 0.9 / (1.0 + (p.abs() * PI / 2.0).sin()).sqrt();
+            let (l, r) = (l * level, r * level);
+            assert!((buf[i * 2] as f64 - l).abs() < 1e-3, "frame {i}: {} vs {l}", buf[i * 2]);
+            assert!((buf[i * 2 + 1] as f64 - r).abs() < 1e-3, "frame {i}: {} vs {r}", buf[i * 2 + 1]);
         }
         // Centre, hard left and hard right of the panner itself.
         assert_eq!(pan_stereo(0.3, 0.7, 0.0), (0.3 + 0.7 * (PI / 2.0).cos(), 0.7));

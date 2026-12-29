@@ -4,12 +4,15 @@
 //! plays what is there.
 //!
 //!   deck A ─ gain ─┐
-//!                  ├─ mix ─ EQ preamp ─ 10-band EQ ─ effect ─ limiter ─ ring ─ (callback: volume) ─ device
+//!                  ├─ mix ─ speed ─ EQ preamp ─ 10-band EQ ─ effect ─ limiter ─ ring ─ (callback: volume) ─ device
 //!   deck B ─ gain ─┘
 //!
 //! Each deck's gain carries the crossfade and the loudness correction, as in
-//! engine.ts. The analysis capture listens at "mix", before the EQ.
+//! engine.ts. The analysis capture listens at "mix", before the speed and the
+//! EQ. Up to there everything runs in the song's own time: a crossfade of 6 s
+//! is 6 s of the song, whatever the speed (speed.rs).
 
+use std::collections::VecDeque;
 use std::sync::atomic::Ordering;
 use std::sync::mpsc::SyncSender;
 use std::sync::{Arc, Mutex};
@@ -22,6 +25,7 @@ use super::dsp::{db, fade_curve, Equalizer, Limiter, Param};
 use super::fx::{self, Effects};
 use super::output::{DeviceMsg, OutShared, OutputLink, HUSH_FADE_SEC, PAUSE_FADE_SEC, RING_FILL_SEC};
 use super::source::{Avail, Progress};
+use super::speed::Speed;
 
 /// Frames rendered at a time.
 pub const BLOCK: usize = 512;
@@ -136,6 +140,8 @@ pub enum Cmd {
     Eq(bool, Vec<f64>),
     /// The sound effect and its amount (0..100).
     Fx(fx::Mode, f64),
+    /// The playback speed (0.5..2), and whether the pitch stays.
+    Speed(f64, bool),
     Capture(String, f64),
     CaptureStop,
     Output(OutputLink),
@@ -242,9 +248,13 @@ pub struct Mixer {
     rate: u32,
     slots: [Option<Slot>; 2],
     active: usize,
+    speed: Speed,
     eq: Equalizer,
     fx: Effects,
     limiter: Limiter,
+    /// How far into the song's time (in `frame`s) the output is, by samples
+    /// pushed: at another speed the two don't move together.
+    marks: VecDeque<(u64, f64)>,
     volume: f64,
     track_gain: f32,
     paused: bool,
@@ -252,6 +262,8 @@ pub struct Mixer {
     /// Frames rendered (the gains' clock).
     frame: u64,
     mix: Vec<f32>,
+    /// The block on its way out: the mix after the speed stage.
+    out: Vec<f32>,
     deck_buf: Vec<f32>,
     capture: Option<Capture>,
     capture_out: Arc<Mutex<Option<CaptureResult>>>,
@@ -287,15 +299,18 @@ impl Mixer {
             rate,
             slots: [None, None],
             active: 0,
+            speed: Speed::new(rate),
             eq: Equalizer::new(rate),
             fx: Effects::new(rate),
             limiter: Limiter::new(rate),
+            marks: VecDeque::with_capacity(256),
             volume: 1.0,
             track_gain: 1.0,
             paused: true,
             fade_until: None,
             frame: 0,
             mix: vec![0.0; BLOCK * 2],
+            out: Vec::with_capacity(rate as usize),
             deck_buf: vec![0.0; BLOCK * 2],
             capture: None,
             capture_out,
@@ -368,6 +383,8 @@ impl Mixer {
         if let Some(link) = self.link.as_mut() {
             link.flush();
         }
+        self.speed.reset();
+        self.mark_from_here();
         self.limiter.reset();
         self.eq.reset_state();
         self.fx.reset_state();
@@ -431,6 +448,7 @@ impl Mixer {
             }
             Cmd::Eq(enabled, bands) => self.eq.set(enabled, &bands, self.rate),
             Cmd::Fx(mode, amount) => self.fx.set(mode, amount, self.rate),
+            Cmd::Speed(speed, keep_pitch) => self.speed.set(speed, keep_pitch),
             Cmd::Capture(id, seconds) => {
                 let ratio = ((self.rate as f64 / 11025.0).round() as usize).max(1);
                 let rate = self.rate as f64 / ratio as f64;
@@ -629,6 +647,7 @@ impl Mixer {
         let rate_changed = link.rate != self.rate;
         self.rate = link.rate;
         if rate_changed {
+            self.speed = self.speed.with_rate(self.rate);
             self.eq = self.eq.with_rate(self.rate);
             self.fx = self.fx.with_rate(self.rate);
             self.limiter = Limiter::new(self.rate);
@@ -645,6 +664,9 @@ impl Mixer {
             underruns_logged: 0,
             underrun_frames_logged: 0,
         });
+        // What the speed stage held was not heard: the songs start again from what was.
+        self.speed.reset();
+        self.mark_from_here();
         let rate = self.rate;
         let tg = self.track_gain;
         for (i, slot) in self.slots.iter_mut().enumerate() {
@@ -671,13 +693,56 @@ impl Mixer {
         if slot.ended {
             return slot.pos;
         }
-        // In the ring, and in the limiter's look-ahead.
-        let latency = self
-            .link
-            .as_ref()
-            .map(|l| (l.in_ring() as f64 / 2.0 + self.limiter.latency() as f64) / l.rate.max(1) as f64)
-            .unwrap_or(0.0);
+        // In the ring, in the limiter's look-ahead and in the speed stage, in the song's time.
+        let latency = self.link.as_ref().map(|l| (self.frame as f64 - self.heard(l)).max(0.0) / l.rate.max(1) as f64).unwrap_or(0.0);
         (slot.pos - latency).max(slot.origin)
+    }
+
+    /// The output starts afresh here: what was rendered before is not heard any more.
+    fn mark_from_here(&mut self) {
+        self.marks.clear();
+        self.marks.push_back((self.link.as_ref().map_or(0, |l| l.pushed), self.frame as f64));
+    }
+
+    /// The song's time (in `frame`s) of the sample the listener hears now.
+    fn heard(&self, link: &Link) -> f64 {
+        let at = link.played() as f64 - self.limiter.latency() as f64 * 2.0;
+        let mut before: Option<(f64, f64)> = None;
+        for &(pushed, frame) in &self.marks {
+            let pushed = pushed as f64;
+            if pushed >= at {
+                return match before {
+                    Some((p0, f0)) if pushed > p0 => f0 + (frame - f0) * (at - p0) / (pushed - p0),
+                    _ => frame,
+                };
+            }
+            before = Some((pushed, frame));
+        }
+        before.map_or(self.frame as f64, |(_, frame)| frame)
+    }
+
+    /// The block in `out` through the EQ, the effect and the limiter into the ring.
+    fn send_out(&mut self) {
+        let block = &mut self.out[..];
+        self.eq.process(block);
+        self.fx.process(block);
+        self.limiter.process(block, (self.volume * self.volume) as f32);
+        let Some(link) = self.link.as_mut() else { return };
+        if block.is_empty() {
+            return;
+        }
+        if link.producer.push_entire_slice(block).is_err() {
+            // Cannot happen (room was checked); the block is dropped rather than blocking.
+            log::warn!("audio: the output ring was full");
+            return;
+        }
+        link.pushed += block.len() as u64;
+        self.marks.push_back((link.pushed, self.frame as f64 - self.speed.held()));
+        // Marks already heard are of no use (but the last one before now).
+        let at = link.played().saturating_sub(self.limiter.latency() as u64 * 2);
+        while self.marks.len() > 2 && self.marks[1].0 < at {
+            self.marks.pop_front();
+        }
     }
 
     pub fn position(&self) -> f64 {
@@ -775,17 +840,9 @@ impl Mixer {
         }
         self.level = block.iter().fold(0f32, |m, v| m.max(v.abs()));
         self.bass_max = self.bass_max.max(low_end(block, &mut self.bass_lp, self.rate));
-        self.eq.process(block);
-        self.fx.process(block);
-        let vol = (self.volume * self.volume) as f32;
-        self.limiter.process(block, vol);
-        let Some(link) = self.link.as_mut() else { return false };
-        if link.producer.push_entire_slice(block).is_err() {
-            // Cannot happen (room was checked); the block is dropped rather than blocking.
-            log::warn!("audio: the output ring was full");
-        } else {
-            link.pushed += block.len() as u64;
-        }
+        self.out.clear();
+        self.speed.process(block, &mut self.out);
+        self.send_out();
         if ends_here {
             self.push_tail();
             let pushed = self.link.as_ref().map(|l| l.pushed).unwrap_or(0);
@@ -833,15 +890,9 @@ impl Mixer {
         let block = &mut self.mix[..m * 2];
         self.level = block.iter().fold(0f32, |acc, v| acc.max(v.abs()));
         self.bass_max = self.bass_max.max(low_end(block, &mut self.bass_lp, self.rate));
-        self.eq.process(block);
-        self.fx.process(block);
-        let vol = (self.volume * self.volume) as f32;
-        self.limiter.process(block, vol);
-        if let Some(link) = self.link.as_mut() {
-            if link.producer.push_entire_slice(block).is_ok() {
-                link.pushed += block.len() as u64;
-            }
-        }
+        self.out.clear();
+        self.speed.process(block, &mut self.out);
+        self.send_out();
         if self.fade_until.is_some_and(|until| self.frame >= until) {
             self.fade_until = None;
             if let Some(old) = self.slots[1 - a].take() {
@@ -852,21 +903,15 @@ impl Mixer {
         true
     }
 
-    /// The end of a song: what the EQ, the effect and the limiter still hold comes out
-    /// (the limiter's look-ahead keeps the last few milliseconds).
+    /// The end of a song: what the speed stage, the EQ, the effect and the limiter
+    /// still hold comes out (the limiter's look-ahead keeps the last few milliseconds).
     fn push_tail(&mut self) {
-        let frames = self.limiter.latency().min(BLOCK);
-        let block = &mut self.mix[..frames * 2];
-        block.iter_mut().for_each(|v| *v = 0.0);
-        self.eq.process(block);
-        self.fx.process(block);
-        let vol = (self.volume * self.volume) as f32;
-        self.limiter.process(block, vol);
-        if let Some(link) = self.link.as_mut() {
-            if link.producer.slots() >= block.len() && link.producer.push_entire_slice(block).is_ok() {
-                link.pushed += block.len() as u64;
-            }
-        }
+        self.out.clear();
+        self.speed.finish(&mut self.out);
+        self.out.resize(self.out.len() + self.limiter.latency() * 2, 0.0);
+        let room = self.link.as_ref().map_or(0, |l| l.producer.slots()) / 2 * 2;
+        self.out.truncate(room);
+        self.send_out();
     }
 
     /// Renders what the ring has room for, follows the song's end, waiting and
@@ -874,7 +919,9 @@ impl Mixer {
     pub fn pump(&mut self) {
         loop {
             let Some(link) = self.link.as_ref() else { break };
-            if link.in_ring() >= link.fill_target() || link.producer.slots() < BLOCK * 2 {
+            // At another speed a block can come out longer, and with it what was held back.
+            let room = if self.speed.passes_through() { BLOCK } else { BLOCK * 4 + self.rate as usize / 4 };
+            if link.in_ring() >= link.fill_target() || link.producer.slots() < room * 2 {
                 break;
             }
             if !self.render_block() {

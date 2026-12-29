@@ -172,6 +172,18 @@ export function formatCount(n: number): string {
   return formattersFor(langStore.get()).count.format(n)
 }
 
+/** A playback speed as the app's language writes it: 0.85× · 0,85× · ٠٫٨٥×. */
+export function formatSpeed(v: number): string {
+  let n = v.toFixed(2)
+  try {
+    n = new Intl.NumberFormat(langStore.get(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v)
+  } catch {
+    // An unknown language: written plainly.
+  }
+  // Kept together, the number first, in a right-to-left line too.
+  return `\u2066${n}×\u2069`
+}
+
 /** A percentage as the app's language writes it: 20% · %20 · 20 % · ٢٠٪. */
 export function formatPercent(n: number): string {
   let percent: Intl.NumberFormat | null = null

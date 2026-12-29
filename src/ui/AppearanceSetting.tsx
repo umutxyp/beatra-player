@@ -48,7 +48,7 @@ export function AppearanceSetting() {
           onChange={(v) => void updateSettings({ theme: v })}
         />
       </div>
-      <div className="setting appearance-row">
+      <div className="setting appearance-row" data-find={[...ACCENTS.map((a) => t.accents[a.id]), t.accentFromArtwork].join("\n")}>
         <div className="s-text">
           <div id="appearance-accent-label">{t.accentColour}</div>
           {/* The chosen colour's name, read out as it changes. */}

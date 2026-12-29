@@ -76,13 +76,19 @@ idles at a fraction of the memory of an Electron app.
   improve recommendations for everyone.
 - **Sound** – loudness normalization, crossfade (0–12 s, or gapless), a 10-band
   equalizer with presets, on by default and one click away in the player bar.
-  Boosting a band automatically lowers the level just enough, and a limiter at
-  the end keeps anything from clipping. Streams are decoded by Beatra's own
+  Each slider is exactly what you hear at its frequency, whatever its neighbours
+  do. Boosting a band automatically lowers the level just enough, and a limiter
+  at the end keeps anything from clipping. Streams are decoded by Beatra's own
   audio engine and reach the sound card without the browser's resampling; with
   Premium, songs come in Opus (about 160 kbps) instead of AAC at 128 kbps.
 - **Sound effects** – 8D audio, concert hall, wide stereo, karaoke, lo-fi radio
   and party next door, each with an intensity slider, next to the equalizer in
-  the player bar. Part of Premium where beatra.app offers it.
+  the player bar. They change the sound, not the loudness. Part of Premium where
+  beatra.app offers it.
+- **Playback speed** – slowed and nightcore, where the pitch goes along, or slow
+  motion and sped up, where it stays, from 0.5× to 2×, with or without an
+  effect. Crossfade, the sleep timer, Discord and the system's now-playing clock
+  follow the speed. Part of Premium where beatra.app offers it.
 - **Focus mode** – the whole screen becomes a big clock with the date and the
   song playing, over the blurred cover, a photo (mountain dawn, city at night,
   Milky Way), a flip clock, plain black or a picture of your own, with six clock
@@ -106,6 +112,7 @@ idles at a fraction of the memory of an Electron app.
   colours or one taken from the cover of the song playing, compact lists, and
   frosted-glass menus and bars. On modest computers Beatra picks lighter
   effects by itself, and while its window is hidden it draws nothing.
+- **Search in Settings** – type a word (⌘F or Ctrl+F) and the option is there.
 - **Integrations** – ListenBrainz listens, a now playing file for OBS and other
   streaming apps, Discord status, a sleep timer.
 - **30 languages** – starts in your computer's language; RTL for Arabic,

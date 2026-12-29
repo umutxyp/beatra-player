@@ -14,8 +14,15 @@ import {
   fxFraction,
   fxParams,
   isFxMode,
+  SPEED_MODES,
+  SPEED_PRESETS,
+  cleanSpeed,
+  panLevel,
+  panLevelCurve,
   panStereo,
   softClipCurve,
+  speedFor,
+  speedMode,
 } from "../src/player/dsp-fx.ts"
 
 const close = (a: number, b: number, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} ≠ ${b}`)
@@ -45,10 +52,14 @@ test("every effect's numbers follow the spec", () => {
   close(d8.depth, 0.35 + 0.55 * a)
   close(d8.wet, 0.1 + 0.15 * a)
   assert.equal(d8.rateHz, 0.12)
+  assert.equal(d8.level, 0.9)
+  assert.equal(d8.rearHz, 4000)
+  close(d8.rearDb, 6 * (0.35 + 0.55 * a))
   const hall = fxParams("hall", a)
   assert.ok(hall.mode === "hall")
-  close(hall.dry, 1 - 0.25 * a)
-  close(hall.wet, 0.55 * a)
+  close(hall.dry, Math.sqrt(1 - 0.5 * a * a))
+  close(hall.wet, 0.28 * a)
+  assert.equal(hall.highpassHz, 150)
   const kar = fxParams("karaoke", a)
   assert.ok(kar.mode === "karaoke")
   close(kar.dry, 1 - a)
@@ -59,11 +70,13 @@ test("every effect's numbers follow the spec", () => {
   close(lofi.highpassHz, 120 + 280 * a)
   close(lofi.lowpassHz, 9000 - 6000 * a)
   close(lofi.drive, 1 + 3 * a)
-  assert.equal(lofi.out, 0.9)
+  close(lofi.out, 0.9 / (1 + 0.85 * a))
+  close(lofi.side, 1 - a)
   const next = fxParams("nextroom", a)
   assert.ok(next.mode === "nextroom")
   close(next.lowpassHz, 1200 - 850 * a)
   close(next.wet, 0.25 * a)
+  close(next.side, 1 - 0.8 * a)
   // Out of range is kept within 0–1.
   assert.deepEqual(fxParams("hall", 7), fxParams("hall", 1))
   assert.deepEqual(fxParams("hall", -1), fxParams("hall", 0))
@@ -242,4 +255,43 @@ test("the soft clip keeps full scale and silence, and is odd and rising", () => 
   }
   const straight = softClipCurve(0, 5)
   assert.deepEqual([...straight], [-1, -0.5, 0, 0.5, 1])
+})
+
+test("8D is as loud at the side as in the middle", () => {
+  // A song in the middle, panned: the two ears' power stays what it was.
+  for (let p = -1; p <= 1; p += 0.05) {
+    const [l, r] = panStereo(1, 1, p)
+    const g = panLevel(p)
+    close(((l * g) ** 2 + (r * g) ** 2) / 2, 1, 1e-9)
+  }
+  const curve = panLevelCurve()
+  close(curve[(curve.length - 1) / 2], 1, 1e-7)
+  close(curve[0], panLevel(-1), 1e-7)
+  close(curve[curve.length - 1], panLevel(1), 1e-7)
+})
+
+// ── speed ───────────────────────────────────────────────────────────────────
+
+test("a speed is kept in steps of 0.05 within 0.5–2, anything odd is the song's own", () => {
+  assert.equal(cleanSpeed(0.83), 0.85)
+  assert.equal(cleanSpeed(0.1), 0.5)
+  assert.equal(cleanSpeed(9), 2)
+  for (const bad of [Number.NaN, Infinity, "1.5", null, undefined]) assert.equal(cleanSpeed(bad), 1)
+})
+
+test("the mode is read back from the speed and the pitch, all along each slider", () => {
+  for (const m of SPEED_MODES) {
+    const p = SPEED_PRESETS[m]
+    for (let v = p.min; v <= p.max + 1e-9; v += 0.05) assert.equal(speedMode(cleanSpeed(v), p.keepPitch), m, `${m} ${v}`)
+    assert.equal(speedMode(p.speed, p.keepPitch), m)
+  }
+  assert.equal(speedMode(1, false), "normal")
+})
+
+test("another mode keeps the speed when it has it, else starts at its own", () => {
+  assert.equal(speedFor("slowmo", 0.6), 0.6)
+  assert.equal(speedFor("nightcore", 1.5), 1.5)
+  assert.equal(speedFor("fast", 0.6), 1.25)
+  assert.equal(speedFor("slowed", 1), 0.85)
+  assert.equal(speedFor("normal", 0.6), 1)
 })

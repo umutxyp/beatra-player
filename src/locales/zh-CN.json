@@ -341,6 +341,7 @@
   },
   "playback": "播放",
   "settingsSections": "设置分类",
+  "searchSettings": "搜索设置",
   "autoplay": "播放队列结束后自动播放相似歌曲",
   "autoplayHint": "电台会用和你听过的歌曲相似的音乐继续播放。",
   "eqReset": "重置",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "完整更新说明",
   "whatsNewDone": "继续",
   "news": {
+    "speedTitle": "Slowed、加速、Nightcore",
+    "speedText": "任何歌曲都可以用 Slowed、慢动作、加速或 Nightcore 播放，单独使用或搭配音效都行。就在播放栏的均衡器旁边。",
+    "findTitle": "在设置中搜索",
+    "findText": "输入一个词，要找的设置马上出现。",
     "importTitle": "把歌单搬过来",
     "importText": "从 Spotify、YouTube、YouTube Music、Apple Music 或文件导入歌单。核对好歌曲后，一次全部保存。",
     "localTitle": "你自己的音乐文件",
@@ -887,8 +892,23 @@
   "focusPictureFailed": "无法使用这张图片。请换一张小于 40 MB 的 JPEG 或 PNG 图片。",
   "eqAndEffects": "均衡器和音效",
   "effects": "音效",
-  "effectsHint": "改变音乐播放的空间感。",
+  "effectsHint": "改变音乐播放的空间感和速度。",
   "fxIntensity": "强度",
+  "playSpeed": "播放速度",
+  "speedModes": {
+    "normal": "正常",
+    "slowed": "Slowed",
+    "slowmo": "慢动作",
+    "fast": "加速",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "歌曲原本的速度",
+    "slowed": "更慢、更低沉",
+    "slowmo": "更慢，音调不变",
+    "fast": "更快，音调不变",
+    "nightcore": "更快、更高亢"
+  },
   "fxPremium": "音效属于 Premium 功能。",
   "fxModes": {
     "off": "关闭",

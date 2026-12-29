@@ -270,6 +270,8 @@ const settings = {
   eqBands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   fxMode: "off",
   fxAmount: 60,
+  playSpeed: 1,
+  keepPitch: true,
   volume: 1,
   cacheLimitMb: 2048,
   miniOnTop: true,
@@ -291,6 +293,12 @@ export function installPreview() {
   // player bar's quick panel on that tab (with ?np=1, so the bar has its buttons).
   const fx = new URLSearchParams(location.hash.split("?")[1] ?? "").get("fx")
   if (fx) settings.fxMode = fx
+  // ?speed=0.85&pitch=0: another speed, with the pitch going along.
+  const speedQ = Number(new URLSearchParams(location.hash.split("?")[1] ?? "").get("speed"))
+  if (speedQ) {
+    settings.playSpeed = speedQ
+    settings.keepPitch = new URLSearchParams(location.hash.split("?")[1] ?? "").get("pitch") !== "0"
+  }
   // ?theme=light|dark. With ?sub=…: ?subDialog=cancel|pause opens that question, ?subReason=0–8 picks an answer.
   const themeQ = previewQuery().get("theme")
   if (themeQ === "light" || themeQ === "dark") (settings as Record<string, unknown>).theme = themeQ

@@ -341,6 +341,7 @@
   },
   "playback": "Main balik",
   "settingsSections": "Bahagian tetapan",
+  "searchSettings": "Cari dalam tetapan",
   "autoplay": "Mainkan lagu serupa secara automatik apabila baris gilir tamat",
   "autoplayHint": "Radio meneruskan muzik dengan lagu yang serupa dengan lagu yang anda mainkan.",
   "eqReset": "Tetapkan semula",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "Nota keluaran penuh",
   "whatsNewDone": "Teruskan",
   "news": {
+    "speedTitle": "Slowed, dipercepat, nightcore",
+    "speedText": "Mainkan mana-mana lagu dalam versi slowed, gerak perlahan, dipercepat atau nightcore, sendiri atau bersama kesan bunyi. Ia ada pada bar pemain, di sebelah penyama.",
+    "findTitle": "Cari dalam Tetapan",
+    "findText": "Taip satu perkataan dan tetapan yang anda cari terus muncul.",
     "importTitle": "Bawa senarai main anda",
     "importText": "Import senarai main daripada Spotify, YouTube, YouTube Music, Apple Music atau fail. Semak lagu-lagunya, kemudian simpan sekali gus.",
     "localTitle": "Fail muzik anda sendiri",
@@ -887,8 +892,23 @@
   "focusPictureFailed": "Gambar itu tidak boleh digunakan. Cuba JPEG atau PNG di bawah 40 MB.",
   "eqAndEffects": "Penyama dan kesan",
   "effects": "Kesan",
-  "effectsHint": "Ubah ruang tempat muzik anda dimainkan.",
+  "effectsHint": "Ubah ruang tempat muzik anda dimainkan dan kelajuannya.",
   "fxIntensity": "Keamatan",
+  "playSpeed": "Kelajuan",
+  "speedModes": {
+    "normal": "Biasa",
+    "slowed": "Slowed",
+    "slowmo": "Gerak Perlahan",
+    "fast": "Dipercepat",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "Kelajuan asal lagu",
+    "slowed": "Lebih perlahan dan garau",
+    "slowmo": "Lebih perlahan, nada sama",
+    "fast": "Lebih laju, nada sama",
+    "nightcore": "Lebih laju dan tinggi"
+  },
   "fxPremium": "Kesan bunyi ialah sebahagian daripada Premium.",
   "fxModes": {
     "off": "Mati",

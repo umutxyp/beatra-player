@@ -341,6 +341,7 @@
   },
   "playback": "Pemutaran",
   "settingsSections": "Bagian pengaturan",
+  "searchSettings": "Cari di pengaturan",
   "autoplay": "Putar otomatis lagu serupa saat antrean habis",
   "autoplayHint": "Radio terus memutar musik dengan lagu yang mirip dengan yang kamu dengarkan.",
   "eqReset": "Atur ulang",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "Catatan rilis lengkap",
   "whatsNewDone": "Lanjutkan",
   "news": {
+    "speedTitle": "Slowed, dipercepat, nightcore",
+    "speedText": "Putar lagu apa pun dalam versi slowed, gerak lambat, dipercepat, atau nightcore, sendiri atau bersama efek suara. Ada di bilah pemutar, di samping equalizer.",
+    "findTitle": "Cari di Pengaturan",
+    "findText": "Ketik satu kata dan pengaturan yang kamu cari langsung muncul.",
     "importTitle": "Bawa playlist-mu ke sini",
     "importText": "Impor playlist dari Spotify, YouTube, YouTube Music, Apple Music, atau file. Periksa lagunya, lalu simpan sekaligus.",
     "localTitle": "File musikmu sendiri",
@@ -887,8 +892,23 @@
   "focusPictureFailed": "Gambar itu tidak bisa digunakan. Coba JPEG atau PNG di bawah 40 MB.",
   "eqAndEffects": "Equalizer dan efek",
   "effects": "Efek",
-  "effectsHint": "Ubah ruang tempat musikmu diputar.",
+  "effectsHint": "Ubah ruang tempat musikmu diputar dan kecepatannya.",
   "fxIntensity": "Intensitas",
+  "playSpeed": "Kecepatan",
+  "speedModes": {
+    "normal": "Normal",
+    "slowed": "Slowed",
+    "slowmo": "Gerak Lambat",
+    "fast": "Dipercepat",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "Kecepatan asli lagu",
+    "slowed": "Lebih lambat dan berat",
+    "slowmo": "Lebih lambat, nada tetap",
+    "fast": "Lebih cepat, nada tetap",
+    "nightcore": "Lebih cepat dan tinggi"
+  },
   "fxPremium": "Efek suara adalah bagian dari Premium.",
   "fxModes": {
     "off": "Mati",

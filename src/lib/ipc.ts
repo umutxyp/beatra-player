@@ -84,6 +84,8 @@ export const ipc = {
   audioSetEq: (enabled: boolean, bands: number[]) => invoke<void>("audio_set_eq", { enabled, bands }),
   /** The sound effect after the EQ: one of FX_MODES (src/player/dsp-fx.ts), amount 0–100. */
   audioSetFx: (mode: string, amount: number) => invoke<void>("audio_set_fx", { mode, amount }),
+  /** The playback speed (0.5–2), with the song's own pitch or the pitch going along (src-tauri/src/audio/speed.rs). */
+  audioSetSpeed: (speed: number, keepPitch: boolean) => invoke<void>("audio_set_speed", { speed, keepPitch }),
   audioReload: () => invoke<void>("audio_reload"),
   audioCapture: (id: string, seconds: number) => invoke<void>("audio_capture", { id, seconds }),
   audioCaptureStop: () => invoke<void>("audio_capture_stop"),
@@ -102,6 +104,8 @@ export const ipc = {
     artwork: string | null
     duration: number
     position: number
+    /** How fast the song's time goes by (1: as it is). */
+    speed: number
     playing: boolean
     stopped: boolean
     /** For Discord's status: the song's catalogue id and the buttons' labels. */

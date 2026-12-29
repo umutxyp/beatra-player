@@ -108,7 +108,7 @@ export function NowPlayingFileSetting() {
         <Switch label={t.nowPlayingFile} on={on} onChange={(v) => void toggle(v)} />
       </div>
       {on && (
-        <div className="setting np-format">
+        <div className="setting np-format" data-part>
           <label className="s-text lb-token">
             <span>{t.nowPlayingFormat}</span>
             <input

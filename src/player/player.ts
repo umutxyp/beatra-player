@@ -15,7 +15,7 @@ import { analyzeCapture, featuresOf } from "../analysis/features"
 import { adOver, adPlaying, adStore, playAdIfDue, stopAd, toggleAd } from "./ads"
 import { planStore } from "../lib/plan"
 import { EQ_PRESETS } from "./dsp"
-import { FX_DEFAULT_AMOUNT, isFxMode } from "./dsp-fx"
+import { FX_DEFAULT_AMOUNT, isFxMode, cleanSpeed } from "./dsp-fx"
 import { devlog } from "../lib/devlog"
 import { getLyricsOffset, lyricsOffsetKey } from "../lib/lyricsOffset"
 import { markStale } from "../lib/cache"
@@ -741,6 +741,9 @@ function reportProgress(force = false) {
 void listen("plays:sent", () => markStale("home:"))
 
 let lastControls = ""
+let controlsAt = 0
+/** At another speed the system's own clock drifts from the song's: put right this often. */
+const CONTROLS_EVERY_MS = 5000
 function pushControls(playing: boolean) {
   const track = currentTrack()
   const payload = {
@@ -750,6 +753,7 @@ function pushControls(playing: boolean) {
     artwork: track?.artwork ?? null,
     duration: playerStore.get().duration || track?.duration || 0,
     position: out().position,
+    speed: playingSpeed(),
     playing,
     stopped: !track,
     trackId: track?.trackId ?? null,
@@ -769,6 +773,7 @@ function pushControls(playing: boolean) {
   const sig = JSON.stringify({ ...payload, position: Math.round(payload.position / 5), ownFiles: settingsStore.get()?.discordOwnFiles })
   if (sig === lastControls) return
   lastControls = sig
+  controlsAt = performance.now()
   void ipc.controlsUpdate(payload).catch(() => {})
 }
 
@@ -839,6 +844,7 @@ function broadcast(force = false) {
       playing: s.playing,
       loading: s.loading,
       position,
+      speed: playingSpeed(),
       duration: s.duration,
       liked: track?.videoId ? !!s.liked[track.videoId] : false,
       // The song has synced lyrics: the mini player keeps a line for them.
@@ -872,6 +878,7 @@ function onOutput(type: EngineEvent) {
         if (listen_.lastTick) listen_.seconds += Math.min(2, (now - listen_.lastTick) / 1000)
         listen_.lastTick = now
         reportProgress()
+        if (playingSpeed() !== 1 && now - controlsAt > CONTROLS_EVERY_MS) pushControls(true)
       }
       broadcast(miniLineMoved(position))
       skipOfftopic(position, duration)
@@ -959,7 +966,7 @@ function watchEnding(position: number, duration: number) {
   const next = upcomingIndex()
   const nextTrack = next != null ? playerStore.get().queue[next] : null
   // A local song needs nothing fetched ahead; offline nothing can be.
-  if (nextTrack && remaining < 40 && !isLocal(nextTrack) && !isOffline()) {
+  if (nextTrack && remaining < 40 * playingSpeed() && !isLocal(nextTrack) && !isOffline()) {
     const key = trackKey(nextTrack)
     if (prefetchedFor !== key) {
       prefetchedFor = key
@@ -1886,6 +1893,18 @@ function crossfadeSec(): number {
 
 let appliedEq = ""
 let appliedFx = ""
+let appliedSpeed = ""
+/** How fast the engine plays: 1 unless the listener chose another speed and the plan includes it. */
+let speed = 1
+
+/**
+ * How fast the song's own time goes by now. Positions and lengths are always
+ * the song's; whoever tells how long something takes divides by this. YouTube's
+ * own player (the fallback) plays at the song's speed.
+ */
+export function playingSpeed(): number {
+  return usingRemote ? 1 : speed
+}
 let appliedVolume: number | null = null
 
 export function applyAudioSettings() {
@@ -1906,6 +1925,20 @@ export function applyAudioSettings() {
   if (fx !== appliedFx) {
     appliedFx = fx
     engine.setFx(fxMode, fxAmount)
+  }
+  // Another speed comes with the effects.
+  const rate = planStore.get().limits.effects ? cleanSpeed(s.playSpeed) : 1
+  const keepPitch = s.keepPitch !== false
+  if (`${rate}:${keepPitch}` !== appliedSpeed) {
+    const moved = rate !== speed
+    appliedSpeed = `${rate}:${keepPitch}`
+    speed = rate
+    engine.setSpeed(rate, keepPitch)
+    // The system, Discord and the mini player count the seconds themselves.
+    if (moved) {
+      pushControls(playerStore.get().playing)
+      broadcast(true)
+    }
   }
   if (normalizeOn !== null && normalizeOn !== s.normalize) engine.setTrackGain(s.normalize ? normalizeGainDb(currentLoudness) : 0)
   normalizeOn = s.normalize

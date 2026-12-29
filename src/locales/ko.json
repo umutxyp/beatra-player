@@ -341,6 +341,7 @@
   },
   "playback": "재생",
   "settingsSections": "설정 섹션",
+  "searchSettings": "설정 검색",
   "autoplay": "대기열이 끝나면 비슷한 곡 자동 재생",
   "autoplayHint": "들은 곡과 비슷한 곡으로 라디오가 음악을 계속 이어가요.",
   "eqReset": "초기화",
@@ -390,6 +391,10 @@
   "whatsNewNotes": "전체 릴리스 노트",
   "whatsNewDone": "계속",
   "news": {
+    "speedTitle": "Slowed, 빠르게, Nightcore",
+    "speedText": "어떤 노래든 Slowed, 슬로 모션, 빠르게, Nightcore로 들어 보세요. 단독으로도, 사운드 효과와 함께도 쓸 수 있어요. 플레이어 바의 이퀄라이저 옆에 있어요.",
+    "findTitle": "설정에서 검색",
+    "findText": "단어를 입력하면 찾던 설정이 바로 나타나요.",
     "importTitle": "플레이리스트를 그대로 옮겨 오세요",
     "importText": "Spotify, YouTube, YouTube Music, Apple Music 또는 파일에서 플레이리스트를 가져오세요. 곡을 확인한 뒤 한 번에 저장할 수 있어요.",
     "localTitle": "내 음악 파일도 함께",
@@ -887,8 +892,23 @@
   "focusPictureFailed": "이 사진은 사용할 수 없어요. 40 MB 미만의 JPEG 또는 PNG를 사용해 보세요.",
   "eqAndEffects": "이퀄라이저 및 효과",
   "effects": "효과",
-  "effectsHint": "음악이 울리는 공간을 바꿔 보세요.",
+  "effectsHint": "음악이 울리는 공간과 재생 속도를 바꿔 보세요.",
   "fxIntensity": "강도",
+  "playSpeed": "재생 속도",
+  "speedModes": {
+    "normal": "보통",
+    "slowed": "Slowed",
+    "slowmo": "슬로 모션",
+    "fast": "빠르게",
+    "nightcore": "Nightcore"
+  },
+  "speedHints": {
+    "normal": "원래 노래 속도",
+    "slowed": "더 느리고 낮게",
+    "slowmo": "더 느리게, 음높이는 그대로",
+    "fast": "더 빠르게, 음높이는 그대로",
+    "nightcore": "더 빠르고 높게"
+  },
   "fxPremium": "사운드 효과는 Premium에 포함돼요.",
   "fxModes": {
     "off": "끔",
