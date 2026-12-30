@@ -96,6 +96,11 @@ pub struct NowPlaying {
     stopped: bool,
     #[serde(default)]
     track_id: Option<String>,
+    /// Whether beatra.app has a page for the song, and for its artist (src/lib/song-pages.ts).
+    #[serde(default)]
+    song_page: bool,
+    #[serde(default)]
+    artist_page: bool,
     #[serde(default)]
     listen_label: Option<String>,
     #[serde(default)]
@@ -146,6 +151,8 @@ fn discord_song(now: &NowPlaying, own_files: bool) -> Option<crate::discord::Son
             position,
             playing: now.playing,
             track_id: None,
+            song_page: false,
+            artist_page: false,
             listen_label: now.listen_label.clone(),
             get_label: now.get_label.clone(),
             paused_label: now.paused_label.clone(),
@@ -161,6 +168,8 @@ fn discord_song(now: &NowPlaying, own_files: bool) -> Option<crate::discord::Son
         position,
         playing: now.playing,
         track_id: now.track_id.clone(),
+        song_page: now.song_page,
+        artist_page: now.artist_page,
         listen_label: now.listen_label.clone(),
         get_label: now.get_label.clone(),
         paused_label: now.paused_label.clone(),

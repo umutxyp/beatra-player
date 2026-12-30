@@ -22,6 +22,7 @@ import { markStale } from "../lib/cache"
 import { playReport, type Listening, type PlayEnd } from "../lib/play-report-core"
 import { firstPlayable, offlineCandidates } from "../lib/offline-core"
 import { radioSeeds } from "../lib/radio-core"
+import { songPages } from "../lib/song-pages"
 
 /**
  * The player: queue, transport, radio, and everything that reports what's
@@ -741,6 +742,8 @@ let controlsAt = 0
 const CONTROLS_EVERY_MS = 5000
 function pushControls(playing: boolean) {
   const track = currentTrack()
+  // Asked only while Discord shows the song; the answer sends the song again, with its links.
+  const pages = track && !isLocal(track) && settingsStore.get()?.discordPresence ? songPages(track, () => pushControls(playerStore.get().playing)) : null
   const payload = {
     key: track ? trackKey(track) : "",
     title: track?.title ?? "",
@@ -751,7 +754,9 @@ function pushControls(playing: boolean) {
     speed: playingSpeed(),
     playing,
     stopped: !track,
-    trackId: track?.trackId ?? null,
+    trackId: pages?.trackId ?? track?.trackId ?? null,
+    songPage: pages?.song ?? false,
+    artistPage: pages?.artist ?? false,
     listenLabel: t().discordListen,
     getLabel: t().discordGet,
     ownMusicLabel: t().discordOwnMusic,

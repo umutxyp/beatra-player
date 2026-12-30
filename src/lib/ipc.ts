@@ -110,6 +110,9 @@ export const ipc = {
     stopped: boolean
     /** For Discord's status: the song's catalogue id and the buttons' labels. */
     trackId: string | null
+    /** Whether beatra.app has a page for the song, and for its artist: no page, no link. */
+    songPage: boolean
+    artistPage: boolean
     listenLabel: string
     getLabel: string
     /** What Discord says while one of the listener's own files plays and they keep those off it. */

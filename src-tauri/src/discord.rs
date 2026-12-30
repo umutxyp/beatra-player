@@ -68,8 +68,12 @@ pub struct Song {
     pub duration: f64,
     pub position: f64,
     pub playing: bool,
-    /// The song's Beatra catalogue id, when it has one: its link is then the song.
+    /// The song's Beatra catalogue id, when it has one: the links are made of it.
     pub track_id: Option<String>,
+    /// Whether beatra.app has a page for the song, and for its artist. Without
+    /// one the title and the artist are plain text: no link to somewhere else.
+    pub song_page: bool,
+    pub artist_page: bool,
     /// The buttons' labels in the listener's language: "Play this song on Beatra", "Listen with Beatra too".
     pub listen_label: Option<String>,
     pub get_label: Option<String>,
@@ -85,16 +89,15 @@ pub struct Song {
 const REF: &str = "?ref=discord-rpc";
 
 /// Where the song's title, cover and "Listen" button go: beatra.app/go/song/<id>
-/// opens the song's page when it has one and the download page otherwise
-/// (the website decides, so the link never ends on a missing page).
+/// opens the song's page. Only for a song that has one (Song::song_page); should
+/// it be gone by the time somebody clicks, the website opens the download page.
 fn song_link(track_id: Option<&str>) -> Option<String> {
     catalogue_id(track_id).map(|id| format!("{SITE}/go/song/{id}{REF}"))
 }
 
 /// Where the artist's name goes: beatra.app/go/artist/<song id> opens the
-/// song's artist's page when that artist has one and the download page
-/// otherwise. Keyed by the song: the app knows the song's catalogue id, not
-/// the artist's.
+/// song's artist's page, for an artist that has one (Song::artist_page). Keyed
+/// by the song: the app knows the song's catalogue id, not the artist's.
 fn artist_link(track_id: Option<&str>) -> Option<String> {
     catalogue_id(track_id).map(|id| format!("{SITE}/go/artist/{id}{REF}"))
 }
@@ -217,11 +220,10 @@ struct Shown {
     details: String,
     state: String,
     image: String,
-    /// The song's link (see `song_link`); the download page without one.
-    link: String,
+    /// The song's link (see `song_link`), when it has a page.
+    link: Option<String>,
     /// The artist's link (see `artist_link`), when the song has an id and an artist.
     artist_link: Option<String>,
-    has_song: bool,
     listen_label: String,
     get_label: String,
     playing: bool,
@@ -242,9 +244,8 @@ impl Shown {
             details: field(&song.title, "Beatra"),
             state: state_line(song),
             image: song.artwork.as_deref().and_then(crate::images::cover_source).filter(|u| u.len() <= 256).unwrap_or_else(|| LOGO.into()),
-            link: song_link(song.track_id.as_deref()).unwrap_or_else(|| DOWNLOAD.into()),
-            has_song: song_link(song.track_id.as_deref()).is_some(),
-            artist_link: song.artist.as_deref().filter(|a| a.trim().chars().count() >= 2).and(artist_link(song.track_id.as_deref())),
+            link: song_link(song.track_id.as_deref()).filter(|_| song.song_page && !song.local),
+            artist_link: song.artist.as_deref().filter(|a| a.trim().chars().count() >= 2 && song.artist_page && !song.local).and(artist_link(song.track_id.as_deref())),
             listen_label: label(song.listen_label.as_deref(), "Play this song on Beatra"),
             get_label: label(song.get_label.as_deref(), "Listen with Beatra too"),
             playing: song.playing,
@@ -270,18 +271,19 @@ impl Shown {
     }
 
     fn activity(&self) -> Activity<'_> {
-        // The cover and the title open the song (or the download page); the
-        // Beatra badge opens the download page.
+        // The cover and the title open the song's page and the artist's name
+        // the artist's, where there is one; else they are only shown. The way
+        // to Beatra itself is the button, and nothing else.
         let mut assets = Assets::new().large_image(self.image.as_str()).large_text(self.details.as_str());
-        if !self.local {
-            assets = assets.large_url(self.link.as_str());
+        if let Some(link) = &self.link {
+            assets = assets.large_url(link.as_str());
         }
         if self.image != LOGO {
-            assets = assets.small_image(LOGO).small_text("Beatra").small_url(DOWNLOAD);
+            assets = assets.small_image(LOGO).small_text("Beatra");
         }
         let mut buttons = Vec::with_capacity(2);
-        if self.has_song {
-            buttons.push(Button::new(self.listen_label.as_str(), self.link.as_str()));
+        if let Some(link) = &self.link {
+            buttons.push(Button::new(self.listen_label.as_str(), link.as_str()));
         }
         buttons.push(Button::new(self.get_label.as_str(), DOWNLOAD));
         let mut activity = Activity::new()
@@ -294,8 +296,10 @@ impl Shown {
         if self.local {
             return self.with_clock(activity);
         }
-        activity = activity.details_url(self.link.as_str()).buttons(buttons);
-        // The artist's name opens the artist (see `artist_link`).
+        activity = activity.buttons(buttons);
+        if let Some(link) = &self.link {
+            activity = activity.details_url(link.as_str());
+        }
         if let Some(link) = &self.artist_link {
             activity = activity.state_url(link.as_str());
         }
@@ -508,6 +512,8 @@ mod tests {
             position,
             playing,
             track_id: Some("d558f590f0fb6b4ac349acd7".into()),
+            song_page: true,
+            artist_page: true,
             listen_label: Some("Dinle".into()),
             get_label: None,
             paused_label: Some("Duraklatıldı".into()),
@@ -559,13 +565,21 @@ mod tests {
     #[test]
     fn song_and_artist_links() {
         let s = Shown::from_song(&song(true, 0.0), 0);
-        assert_eq!(s.link, "https://beatra.app/go/song/d558f590f0fb6b4ac349acd7?ref=discord-rpc");
+        assert_eq!(s.link.as_deref(), Some("https://beatra.app/go/song/d558f590f0fb6b4ac349acd7?ref=discord-rpc"));
         assert_eq!(s.artist_link.as_deref(), Some("https://beatra.app/go/artist/d558f590f0fb6b4ac349acd7?ref=discord-rpc"));
-        // Not in the catalogue: the download page for the song, nothing on the artist.
+        // Only the artist has a page: the title is plain text, and the other way round.
+        let mut half = song(true, 0.0);
+        half.song_page = false;
+        let s = Shown::from_song(&half, 0);
+        assert!(s.link.is_none() && s.artist_link.is_some());
+        (half.song_page, half.artist_page) = (true, false);
+        let s = Shown::from_song(&half, 0);
+        assert!(s.link.is_some() && s.artist_link.is_none());
+        // Not in the catalogue: no link at all.
         let mut other = song(true, 0.0);
         other.track_id = None;
         let s = Shown::from_song(&other, 0);
-        assert_eq!((s.link.as_str(), s.has_song, s.artist_link), (DOWNLOAD, false, None));
+        assert_eq!((s.link, s.artist_link), (None, None));
         // An id that isn't one: no links built from it.
         other.track_id = Some("../../evil?x=1".into());
         assert_eq!(Shown::from_song(&other, 0).artist_link, None);
@@ -573,6 +587,23 @@ mod tests {
         let mut nameless = song(true, 0.0);
         nameless.artist = None;
         assert_eq!(Shown::from_song(&nameless, 0).artist_link, None);
+    }
+
+    /// A song without pages is text and a picture; the one way to Beatra is the button.
+    #[test]
+    fn without_pages_nothing_but_the_button_is_a_link() {
+        let mut other = song(true, 0.0);
+        (other.song_page, other.artist_page) = (false, false);
+        let shown = Shown::from_song(&other, 0);
+        let sent = serde_json::to_value(shown.activity()).unwrap();
+        for at in ["/details_url", "/state_url", "/assets/large_url", "/assets/small_url"] {
+            assert!(sent.pointer(at).is_none_or(|v| v.is_null()), "{at}: {sent}");
+        }
+        let buttons = sent["buttons"].as_array().unwrap();
+        assert_eq!(buttons.len(), 1);
+        assert_eq!(buttons[0]["url"], DOWNLOAD);
+        // The answer that it has pages is worth telling Discord.
+        assert!(Shown::from_song(&song(true, 0.0), 0).differs(&shown));
     }
 
     #[test]
