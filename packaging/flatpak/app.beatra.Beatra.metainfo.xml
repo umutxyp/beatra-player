@@ -108,6 +108,16 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.27" date="2026-12-30">
+      <description>
+        <p>A softer light around the cover, and a Discord status that links only what has a page.</p>
+        <ul>
+          <li>The glow around the big cover is a soft aura in its own colours, around the turning record too</li>
+          <li>On Discord, a song or an artist without a page on beatra.app is plain text instead of a link to the download page</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.27</url>
+    </release>
     <release version="0.3.26" date="2026-12-30">
       <description>
         <p>A radio that stays with the songs you chose, a search that understands moods in any language, and a fix for black areas on Linux.</p>
