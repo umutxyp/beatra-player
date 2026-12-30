@@ -165,7 +165,7 @@ export function NowPlaying() {
  * fills it, whatever its own shape), with YouTube's sharpest thumbnail laid
  * over the usual one once it has loaded, and the chosen motion
  * (ui/coverMotion.ts): the glow is two blurred copies behind it that follow the
- * music, the record turns the picture.
+ * music, the record turns the picture in the same light.
  */
 function BigCover({ track, art, motion }: { track: Track; art: string | null; motion: CoverMotion }) {
   // Playing or paused only moves the cover: read here, so pressing play does
@@ -175,19 +175,19 @@ function BigCover({ track, art, motion }: { track: Track; art: string | null; mo
   // The sharper picture's state: loading, shown, or not there (then never asked again for this song).
   const [sharpState, setSharpState] = useState<"loading" | "ready" | "none">("loading")
   useEffect(() => setSharpState("loading"), [sharp])
-  const halo = useRef<HTMLDivElement>(null)
-  const rim = useRef<HTMLDivElement>(null)
-  useCoverGlow(motion, playing, trackKey(track), halo, rim)
+  const near = useRef<HTMLDivElement>(null)
+  const far = useRef<HTMLDivElement>(null)
+  useCoverGlow(motion, playing, trackKey(track), near, far)
   const glowSrc = sharpState === "ready" && sharp ? sharp : art
   return (
     <div className={`big-art-wrap motion-${motion} ${playing ? "" : "paused"}`}>
       {/* The music moves the frames; the pictures in them are the blurred ones (app.css). */}
-      {motion === "glow" && glowSrc && (
+      {motion !== "still" && glowSrc && (
         <>
-          <div ref={halo} className="art-glow" aria-hidden="true">
+          <div ref={far} className="art-glow far" aria-hidden="true">
             <img src={cachedImage(glowSrc) ?? glowSrc} alt="" referrerPolicy="no-referrer" draggable={false} />
           </div>
-          <div ref={rim} className="art-glow rim" aria-hidden="true">
+          <div ref={near} className="art-glow" aria-hidden="true">
             <img src={cachedImage(glowSrc) ?? glowSrc} alt="" referrerPolicy="no-referrer" draggable={false} />
           </div>
         </>

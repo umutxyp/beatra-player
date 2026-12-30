@@ -99,7 +99,8 @@ idles at a fraction of the memory of an Electron app.
   Part of Premium where beatra.app offers it.
 - **Lyrics** – time-synced where available, in a full-window Now Playing view;
   click a line to jump there, and shift the timing per song if it is off. Its
-  big cover can stay still, glow with the music, or spin like a record.
+  big cover can stay still, give off a soft light in its own colours that breathes
+  with the music, or spin like a record in that same light.
 - **Offline cache** – 1 to 50 GB (the largest sizes depend on your plan), always
   leaving at least 2 GB of the disk free; oldest songs go first; clear it any time.
   Without a connection the app still opens, plays what is stored and shows your

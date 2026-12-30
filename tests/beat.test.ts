@@ -16,7 +16,7 @@ const drum = (t: number, every: number, bed: number, peak: number) => bed + (pea
 test("a steady sound makes no beat, loud or quiet, and glows full", () => {
   for (const level of [0.95, 0.2]) {
     const last = run(new GlowFollower(), 6, () => [level, level, level]).at(-1)!
-    assert.ok(last.kick < 0.02 && last.air < 0.02, JSON.stringify(last))
+    assert.ok(last.kick < 0.02, JSON.stringify(last))
     assert.ok(last.body > 0.9)
   }
 })
@@ -27,7 +27,7 @@ test("every kick shows, at once, over a loud song and a quiet one", () => {
     for (let beat = 6; beat < 9.5; beat += 0.5) {
       const near = out.filter((o) => o.t >= beat - 1e-6 && o.t < beat + 0.07)
       const before = out.filter((o) => o.t >= beat - 0.05 && o.t < beat - 1e-6)
-      assert.ok(Math.max(...near.map((o) => o.kick)) > 0.6, `bed ${bed}, beat ${beat}: ${near.map((o) => o.kick.toFixed(2))}`)
+      assert.ok(Math.max(...near.map((o) => o.kick)) > 0.4, `bed ${bed}, beat ${beat}: ${near.map((o) => o.kick.toFixed(2))}`)
       assert.ok(Math.max(...before.map((o) => o.kick)) < 0.3, `bed ${bed}, before ${beat}: ${before.map((o) => o.kick.toFixed(2))}`)
     }
   }
@@ -36,13 +36,17 @@ test("every kick shows, at once, over a loud song and a quiet one", () => {
 test("a song without drums moves with its plucked notes, a little less", () => {
   const out = run(new GlowFollower(), 10, (t) => [0.05, drum(t, 0.6, 0.1, 0.5), 0.02]).filter((o) => o.t > 5)
   const high = Math.max(...out.map((o) => o.kick))
-  assert.ok(high > 0.3 && high < 0.6, `${high}`)
+  assert.ok(high > 0.2 && high < 0.5, `${high}`)
 })
 
-test("the hi-hats move the air, not the beat", () => {
+test("the hi-hats alone leave it calm", () => {
   const out = run(new GlowFollower(), 8, (t) => [0.4, 0.3, drum(t, 0.25, 0.05, 0.4)]).filter((o) => o.t > 4)
-  assert.ok(Math.max(...out.map((o) => o.air)) > 0.6)
   assert.ok(Math.max(...out.map((o) => o.kick)) < 0.05)
+})
+
+test("it breathes: no frame moves it by much", () => {
+  const out = run(new GlowFollower(), 10, (t) => [drum(t, 0.5, 0.1, 1), 0.3, 0.1])
+  for (let i = 61; i < out.length; i++) assert.ok(Math.abs(out[i].kick - out[i - 1].kick) < 0.35, `${out[i].t}`)
 })
 
 test("a chorus is fuller than its verse", () => {
@@ -57,7 +61,7 @@ test("nothing heard brings it to rest", () => {
   run(f, 4, (t) => [drum(t, 0.5, 0.3, 0.9), 0.4, 0.2])
   let last: Glow = f.step(null, FRAME)
   for (let i = 0; i < 200; i++) last = f.decay(FRAME)
-  assert.deepEqual(last, { kick: 0, body: 0, air: 0 })
+  assert.deepEqual(last, { kick: 0, body: 0 })
 })
 
 /** A report of `n` readings of 11 ms from `due` ms on; the low band says which reading it is. */

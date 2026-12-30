@@ -81,12 +81,10 @@ export class BandQueue {
 
 /** What is shown, 0–1 each. */
 export interface Glow {
-  /** Jumps on a drum or a plucked note and falls back. */
+  /** Swells on a drum or a plucked note and sinks back, softly: a breath, not a flash. */
   kick: number
   /** How full the music is, against the song's own loudest: verses low, choruses high; moves slowly. */
   body: number
-  /** The hi-hats and the consonants: short and light. */
-  air: number
 }
 
 /** Hears a band's strikes: how far it rises above what it just was, against the song's own strongest strikes. */
@@ -127,35 +125,31 @@ class Strikes {
 export class GlowFollower {
   private low = new Strikes(0.07)
   private mid = new Strikes(0.07)
-  private top = new Strikes(0.05)
   private loudest = 0
   private started = false
-  private out: Glow = { kick: 0, body: 0, air: 0 }
+  private out: Glow = { kick: 0, body: 0 }
 
   /** The bands heard now (null: nothing known), `dtMs` after the last. */
   step(bands: Bands | null, dtMs: number): Glow {
     const dt = clampDt(dtMs)
     if (!bands) return this.decay(dt)
-    const [low, mid, top] = bands
+    const [low, mid] = bands
     if (!this.started) {
       this.low.start(low)
       this.mid.start(mid)
-      this.top.start(top)
       // A quiet beginning starts dim; a quiet recording finds its own measure in a while.
       this.loudest = 0.35
       this.started = true
     }
     // Drums lead; in a song without them, plucked strings and keys do.
     const kick = Math.max(this.low.step(low, dt), this.mid.step(mid, dt) * 0.55)
-    const air = this.top.step(top, dt)
     const loud = Math.hypot(low, mid)
     this.loudest = Math.max(loud, this.loudest * Math.exp(-dt / 25000), 0.05)
     const body = clamp(loud / this.loudest)
     const o = this.out
     this.out = {
-      kick: o.kick + (kick - o.kick) * ease(dt, kick > o.kick ? 14 : 190),
-      body: o.body + (body - o.body) * ease(dt, 420),
-      air: o.air + (air - o.air) * ease(dt, air > o.air ? 12 : 110),
+      kick: o.kick + (kick - o.kick) * ease(dt, kick > o.kick ? 45 : 320),
+      body: o.body + (body - o.body) * ease(dt, 700),
     }
     return this.out
   }
@@ -167,7 +161,7 @@ export class GlowFollower {
       const next = v * Math.exp(-dt / tau)
       return next < 0.002 ? 0 : next
     }
-    this.out = { kick: rest(this.out.kick, 160), body: rest(this.out.body, 320), air: rest(this.out.air, 110) }
+    this.out = { kick: rest(this.out.kick, 260), body: rest(this.out.body, 500) }
     return this.out
   }
 

@@ -2939,55 +2939,67 @@ html[dir="rtl"] .now-tabs-row {
 .now-view .big-art-sharp.ready {
   opacity: 1;
 }
-/* Glow: the cover's own colours, blurred behind it; the music sets its size
-   and strength on the frame (coverMotion.ts). */
+/* Glow: an aura in the cover's own colours, behind it. Each layer is the
+   picture in the cover's shape, blurred until its edge is gone, so the light
+   thins out into the backdrop; the music moves strength and size a little, on
+   the frame (coverMotion.ts, which starts from these values). */
 .now-view .art-glow {
   position: absolute;
-  inset: 4%;
+  inset: -3%;
   z-index: 0;
-  width: 92%;
-  height: 92%;
-  opacity: 0.3;
+  opacity: 0.4;
   will-change: transform, opacity;
   pointer-events: none;
 }
-/* The picture is blurred at a quarter of the frame's size and drawn four
-   times larger: the same 42px blur on a sixteenth of the pixels, as the music
-   changes the frame 60 times a second (as the backdrop, .now-view .bg). */
+.now-view .art-glow.far {
+  inset: -13%;
+  opacity: 0.26;
+}
+/* The picture is blurred at an eighth of the frame's size and drawn eight
+   times larger: the same blur (44 px near, 100 px far) on a fraction of the
+   pixels, as the music changes the frame 60 times a second. */
 .now-view .art-glow img {
   position: absolute;
   left: 0;
   top: 0;
-  width: 25%;
-  height: 25%;
+  width: 12.5%;
+  height: 12.5%;
   object-fit: cover;
-  border-radius: 50%;
-  transform: scale(4);
+  border-radius: 16%;
+  transform: scale(8);
   transform-origin: 0 0;
-  filter: blur(10.5px) saturate(160%);
+  filter: blur(5.5px) saturate(125%) brightness(1.1);
 }
-/* A lighter shadow, which would lie over the glow. */
+.now-view .art-glow.far img {
+  border-radius: 40%;
+  filter: blur(12.5px) saturate(115%);
+}
+.now-view .motion-vinyl .art-glow img {
+  border-radius: 50%;
+}
+/* Around the record the light's colours turn with the picture that casts them
+   (`rotate`, as the music sets `transform`). */
+.now-view .motion-vinyl .art-glow {
+  animation: aura-turn 9s linear infinite;
+}
+.now-view .motion-vinyl.paused .art-glow {
+  animation-play-state: paused;
+}
+@keyframes aura-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+/* A lighter shadow, which would lie over the light. */
 .now-view .motion-glow .cover-disc {
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
-}
-/* The rim: the same colours close around the cover's edge, dark until the
-   music lights it (without a reading, as with less motion asked for, it stays so). */
-.now-view .art-glow.rim {
-  inset: -1.5%;
-  width: 103%;
-  height: 103%;
-  opacity: 0;
-}
-.now-view .art-glow.rim img {
-  border-radius: 6px;
-  filter: blur(3.5px) saturate(190%) brightness(1.25);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16);
 }
 /* Record: the picture turns as a disc while the music plays, with grooves
    and a label hole. */
 .now-view .motion-vinyl .cover-disc {
   border-radius: 50%;
   box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.5),
+    0 12px 36px rgba(0, 0, 0, 0.2),
     0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 .now-view .motion-vinyl .cover-spin {
@@ -3014,6 +3026,7 @@ html[dir="rtl"] .now-tabs-row {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .now-view .motion-vinyl .art-glow,
   .now-view .motion-vinyl .cover-spin {
     animation: none;
   }
@@ -6767,16 +6780,12 @@ input[type="checkbox"]:checked::after {
 }
 
 /* A modest or struggling device: the same looks with lighter blurs (the
-   backdrop's at an eighth of its size, the glow's softer and smaller). */
+   backdrop's at an eighth of its size; the glow's is that small everywhere). */
 html[data-power="lite"] .now-view .bg img {
   width: 12.5%;
   height: 12.5%;
   transform: scale(8);
   filter: blur(9px) saturate(130%) brightness(0.45);
-}
-html[data-power="lite"] .now-view .art-glow img {
-  /* A quarter of 24px, as the picture is drawn four times larger. */
-  filter: blur(6px) saturate(150%);
 }
 
 /* Nobody sees the window (minimised, closed to the tray, behind the mini

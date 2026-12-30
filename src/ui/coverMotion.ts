@@ -35,42 +35,40 @@ export function wantMeter(user: object, on: boolean) {
 }
 
 /**
- * The big cover's glow in Now Playing: on each frame the bands heard at that
- * moment (player.ts `meter`) go through a GlowFollower, and the result straight
- * to the elements' style, without React. Two layers behind the cover, both the
- * cover's own colours, blurred (app.css):
- * - `halo`, wide and soft: swells on the kick, wider and stronger the fuller
- *   the music is, and turns slowly, so its colours wander;
- * - `rim`, close to the edge: lights up with the kick and glints with the
- *   hi-hats.
+ * The aura around the big cover in Now Playing ("glow", and around the turning
+ * record): on each frame the bands heard at that moment (player.ts `meter`) go
+ * through a GlowFollower, and the result straight to the elements' style,
+ * without React. Two layers of the cover's own colours, blurred until no edge
+ * is left (app.css): `near` around the cover, `far` wide and faint. They grow
+ * with how full the music is, over a second or so, and breathe a little with
+ * the drums. The light stays quiet on purpose: seen, not looked at.
  *
  * The loop runs only while the view is open, the music plays and the window is
- * in view; it then eases the glow back to rest and stops. While the listener
+ * in view; it then eases the light back to rest and stops. While the listener
  * scrolls (the lyrics, the songs up next) it rests too, so every frame goes to
- * the scrolling, and it picks the music up again after. "still" and "vinyl" (a
- * CSS animation) run nothing here. `song`: another one is measured afresh.
+ * the scrolling, and it picks the music up again after. "still" runs nothing
+ * here. `song`: another one is measured afresh.
  */
-export function useCoverGlow(motion: CoverMotion, playing: boolean, song: string, halo: RefObject<HTMLElement | null>, rim: RefObject<HTMLElement | null>) {
+export function useCoverGlow(motion: CoverMotion, playing: boolean, song: string, near: RefObject<HTMLElement | null>, far: RefObject<HTMLElement | null>) {
   const follower = useRef(new GlowFollower())
   useEffect(() => follower.current.reset(), [song])
   useEffect(() => {
-    if (motion !== "glow" || prefersLessMotion()) return
+    if (motion === "still" || prefersLessMotion()) return
     const f = follower.current
     let frame = 0
     let last = performance.now()
-    let turn = 0
     const canRun = () => playing && !appVisibility.hidden && !isScrolling()
     let running = canRun()
 
+    const show = (el: HTMLElement | null, opacity: number, scale: number) => {
+      if (!el) return
+      el.style.opacity = opacity.toFixed(3)
+      el.style.transform = `scale(${scale.toFixed(4)})`
+    }
+    // At rest these are the values of app.css (.art-glow).
     const draw = (g: Glow) => {
-      if (halo.current) {
-        halo.current.style.opacity = (0.24 + g.body * 0.42 + g.kick * 0.34).toFixed(3)
-        halo.current.style.transform = `scale(${(0.95 + g.body * 0.12 + g.kick * 0.1).toFixed(4)}) rotate(${turn.toFixed(2)}deg)`
-      }
-      if (rim.current) {
-        rim.current.style.opacity = Math.min(1, g.body * 0.26 + g.kick * 0.58 + g.air * 0.26).toFixed(3)
-        rim.current.style.transform = `scale(${(0.985 + g.kick * 0.03 + g.air * 0.008).toFixed(4)})`
-      }
+      show(near.current, 0.4 + g.body * 0.16 + g.kick * 0.12, 1 + g.body * 0.02 + g.kick * 0.02)
+      show(far.current, 0.26 + g.body * 0.14 + g.kick * 0.07, 1 + g.body * 0.04 + g.kick * 0.03)
     }
     // A modest device draws the glow at 30 frames a second.
     const minDt = powerStore.get() === "lite" ? 30 : 0
@@ -84,10 +82,9 @@ export function useCoverGlow(motion: CoverMotion, playing: boolean, song: string
       last = now
       if (running && !minDt) watchFrame(dt)
       const g = running ? f.step(meter.bands(performance.now()), dt) : f.decay(dt)
-      turn = (turn + (Math.min(dt, 250) / 1000) * (2 + g.body * 7)) % 360
       draw(g)
       // On while playing; once stopped, only until the glow is back at rest.
-      if (running || g.kick + g.body + g.air > 0) frame = requestAnimationFrame(tick)
+      if (running || g.kick + g.body > 0) frame = requestAnimationFrame(tick)
     }
     const start = () => {
       if (!frame) {
@@ -122,5 +119,5 @@ export function useCoverGlow(motion: CoverMotion, playing: boolean, song: string
       wantMeter(f, false)
       cancelAnimationFrame(frame)
     }
-  }, [motion, playing, halo, rim])
+  }, [motion, playing, near, far])
 }
