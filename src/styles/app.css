@@ -578,11 +578,10 @@ html[data-platform="macos"] .sidebar-top .brand {
   flex: 1;
   min-height: 0;
 }
-/* The sidebar's solid colour on the scroller itself where the sidebar is
-   solid: scrolled on the graphics card (see .page). On macOS it is the
-   system's vibrancy, and WebKit there scrolls it on the card regardless. */
-html[data-platform="windows"] .nav-list,
-html[data-platform="linux"] .nav-list {
+/* Windows: the sidebar's solid colour on the scroller itself, so it scrolls on
+   the graphics card (see .page). On macOS the sidebar is the system's
+   vibrancy; on Linux see "Linux: no layer WebKit takes for opaque". */
+html[data-platform="windows"] .nav-list {
   background-color: var(--sidebar-solid);
 }
 /* Songs dragged over a playlist (drag.ts). */
@@ -826,11 +825,13 @@ html[data-platform="linux"][dir="rtl"] .side-head {
   flex: 1;
   min-height: 0;
   padding-bottom: 40px;
-  /* The column's own colour, on the scroller itself. Chromium (WebView2) on a
-     screen at 100% or 125% scale moves a scroller on the graphics card only
-     when its background is opaque (else it keeps the text's subpixel
-     smoothing and redraws the page on every frame of scrolling); the others
-     scroll the same either way. It looks the same: .main has this colour. */
+}
+/* Windows: the column's own colour, on the scroller itself. Chromium (WebView2)
+   on a screen at 100% or 125% scale moves a scroller on the graphics card only
+   when its background is opaque (else it keeps the text's subpixel smoothing
+   and redraws the page on every frame of scrolling). It looks the same: .main
+   has this colour. Not on Linux, see "Linux: no layer WebKit takes for opaque". */
+html[data-platform="windows"] .page {
   background-color: var(--bg);
 }
 .page-inner {
@@ -2505,7 +2506,9 @@ html[dir="rtl"] .side-panel.open .side-inner {
   flex: 1;
   min-height: 0;
   padding: 0 8px 20px;
-  /* The panel's colour on the scroller itself: scrolled on the graphics card (see .page). */
+}
+/* Windows: the panel's colour on the scroller itself: scrolled on the graphics card (see .page). */
+html[data-platform="windows"] .side-body {
   background-color: var(--panel);
 }
 .side-label {
@@ -6795,4 +6798,21 @@ html[data-app-hidden] *,
 html[data-app-hidden] *::before,
 html[data-app-hidden] *::after {
   animation-play-state: paused !important;
+}
+
+/* ── Linux: no layer WebKit takes for opaque ───────────────────────────── */
+
+/* A listener's window, made larger, had the page's own layer black wherever it
+   had not been drawn again, while the sidebar beside it was whole. WebKitGTK
+   keeps a layer whose box is filled with a solid colour as an opaque one,
+   without blending, so what is missing in it shows as black; and that answer
+   can change with the window's size, without a full repaint ("FIXME: request a
+   full repaint?" in its CoordinatedPlatformLayer.cpp). The fault itself was not
+   reproduced in our tests. So here no layer counts as opaque: the scrollers
+   (.page, .nav-list, .side-body) have no colour of their own, what is behind
+   them has the same one, and the rest carry two empty background images, with
+   which WebKit never calls a box opaque
+   (RenderBox::backgroundIsKnownToBeOpaqueInRect). They look the same. */
+html[data-platform="linux"] :is(.main, .side-panel, .player-bar, .now-view, .tracks-head, .welcome, .topbar) {
+  background-image: linear-gradient(transparent, transparent), linear-gradient(transparent, transparent);
 }
