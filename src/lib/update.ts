@@ -6,6 +6,8 @@ import { createStore } from "./store"
 export interface UpdateStatus {
   phase: "idle" | "checking" | "upToDate" | "available" | "downloading" | "ready" | "error"
   current: string
+  /** The interface bundle shown, if any: the pages were updated on their own (src-tauri/src/interface.rs). */
+  revision?: number | null
   version: string | null
   notes: string | null
   progress: number | null

@@ -27,6 +27,7 @@ mod focus_picture;
 mod images;
 mod importlink;
 mod instance;
+mod interface;
 mod lastfm;
 mod links;
 mod listenbrainz;
@@ -233,6 +234,7 @@ pub fn run() {
             updater::update_status,
             updater::update_check,
             updater::update_restart,
+            interface::interface_stage,
             controls::controls_update,
             windows::notify_track,
             windows::notify_releases,
@@ -297,7 +299,7 @@ pub fn run() {
                 handler(invoke)
             }
         })
-        .build(tauri::generate_context!());
+        .build(interface::prepare(tauri::generate_context!()));
     let app = match app {
         Ok(app) => app,
         Err(e) => crash::startup_failed(&e),
@@ -332,6 +334,7 @@ pub(crate) fn before_exit(app: &tauri::AppHandle) {
     if let Some(state) = app.try_state::<AppState>() {
         state.media.flush_index();
     }
+    interface::end();
     instance::end();
 }
 
@@ -339,9 +342,11 @@ pub(crate) fn before_exit(app: &tauri::AppHandle) {
 fn setup(app: &mut tauri::App, repair: bool) -> Result<(), Box<dyn std::error::Error>> {
     let handle = app.handle().clone();
     devlog::log_environment();
-    if instance::begin(repair) {
+    let repair = instance::begin(repair);
+    if repair {
         instance::repair(&handle);
     }
+    interface::begin(&handle, repair);
     let settings = settings::SettingsStore::load(&handle);
     let limit = settings.get().cache_limit_mb * 1024 * 1024;
 

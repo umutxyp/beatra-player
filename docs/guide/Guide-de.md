@@ -58,7 +58,7 @@ Zum Abmelden öffnest du **Einstellungen → Konto** und klickst auf **Abmelden*
 - **Playlists**, **Lieblingssongs** und **Zuletzt gehört** findest du in deiner **Bibliothek**. Eine neue Playlist legst du mit **+** neben **Deine Playlists** in der Seitenleiste an (oder auf beatra.app und in Discord – es sind dieselben Playlists). In einer Playlist kannst du per Klick auf eine Spaltenüberschrift sortieren, unter **Filtern** einen Suchbegriff eingeben, mehrere Songs auswählen (Umschalt-Klick oder Strg/⌘-Klick) und die Songs deiner eigenen Playlists per Drag & Drop neu anordnen. Ziehst du Songs auf eine Playlist in der Seitenleiste, werden sie ihr hinzugefügt.
 - **Warteschlange**: Bei jedem Song gibt es **Als Nächstes abspielen** und **Zur Warteschlange hinzufügen**. Die Warteschlange öffnest du über die Wiedergabeleiste: Sie zeigt **Als Nächstes in der Warteschlange** (was du hinzugefügt hast), **Als Nächstes aus** der Liste, die du gestartet hast, **Autoplay** und den **Verlauf** dieser Sitzung. Songs lassen sich per Drag & Drop umsortieren. **Zufallswiedergabe** und **Wiederholen** sitzen in der Wiedergabeleiste.
 - **Wiedergabe aus**: Die Warteschlange und „Läuft gerade“ zeigen, woher die Musik kommt (eine Playlist, ein Künstler, ein Mix oder eine Suche). Ein Klick darauf bringt dich dorthin zurück.
-- **Radio**: Ist die Warteschlange leer, spielt das Radio mit Empfehlungen weiter. Du kannst es auch bei einem Song über **Radio starten** beginnen. Es bevorzugt Songs, deren Tempo und Tonart gut an den vorherigen anschließen.
+- **Radio**: Ist die Warteschlange leer, spielt das Radio mit Empfehlungen weiter. Du kannst es auch bei einem Song über **Radio starten** beginnen. Es bevorzugt Songs, deren Tempo und Tonart gut an den vorherigen anschließen. Es richtet sich nach den Songs, die du selbst ausgesucht hast, nicht nach seiner eigenen Auswahl.
 - **Liedtext**: wird angezeigt, wenn es einen gibt, und läuft synchron mit, wo das möglich ist. Klickst du auf eine Zeile, springt der Song an diese Stelle. Ist der Text zu früh oder zu spät, verschiebst du ihn mit **Timing** (−0,5 s / +0,5 s oder die Tasten **[** und **]**) für diesen Song.
 - **Läuft gerade**: die Vollbildansicht öffnest du über die Wiedergabeleiste.
 - **Miniplayer**: ein kleines Fenster, wenn die Musik nicht im Weg sein soll; er zeigt auch die Textzeile, die gerade gesungen wird. Schalte in **Einstellungen → Allgemein** **Miniplayer immer im Vordergrund** ein, damit er über anderen Fenstern bleibt.
@@ -121,7 +121,7 @@ Unter **Einstellungen → Erscheinungsbild**:
 - **Design**: **Dunkel**, **Hell** oder **System** (folgt deinem Computer; das ist die Voreinstellung).
 - **Akzentfarbe**: acht Farben oder **Aus dem Cover**, das die Farbe vom Cover des laufenden Songs übernimmt.
 - **Kompakte Listen**: niedrigere Songzeilen, damit mehr auf den Bildschirm passen.
-- **Cover-Bewegung**: wie sich das große Cover in der Ansicht „Läuft gerade“ bewegt: **Statisch**, **Puls** oder **Leuchten** (beide folgen dem Beat der Musik) oder **Schallplatte** (es dreht sich wie eine Platte, solange Musik läuft). Mit der Funkel-Schaltfläche neben dem Cover wechselst du direkt zwischen ihnen.
+- **Cover-Bewegung**: wie sich das große Cover in der Ansicht „Läuft gerade“ bewegt: **Statisch**, **Leuchten** (ein Schein in den Farben des Covers, der der Musik folgt) oder **Schallplatte** (es dreht sich wie eine Platte, solange Musik läuft). Mit der Funkel-Schaltfläche neben dem Cover wechselst du direkt zwischen ihnen.
 
 ## Integrationen
 

@@ -58,7 +58,7 @@ Para sair da conta, abra **Configurações → Conta** e clique em **Sair**. Se 
 - **Playlists**, **Músicas curtidas** e **Tocadas recentemente** ficam na sua **Biblioteca**. Crie uma playlist com o **+** ao lado de **Suas playlists** na barra lateral (ou no beatra.app e no Discord; são as mesmas playlists). Em uma playlist, você pode ordenar clicando no título de uma coluna, digitar em **Filtrar**, selecionar várias músicas (Shift + clique ou Ctrl/⌘ + clique) e arrastar as músicas das suas próprias playlists para mudar a ordem. Para adicionar músicas a uma playlist, arraste-as até ela na barra lateral.
 - **Fila**: use **Tocar a seguir** ou **Adicionar à fila** em qualquer música. Abra a fila pela barra do player: ela mostra **Próximas na fila** (o que você adicionou), **Próximas de** (a lista que você começou a tocar), **Reprodução automática** e o **Histórico** desta sessão. Arraste as músicas para reordená-las. **Aleatório** e **Repetir** ficam na barra do player.
 - **Tocando de**: a fila e a tela Tocando agora mostram de onde vem a música (uma playlist, um artista, um mix ou uma pesquisa); clique ali para voltar.
-- **Rádio**: quando a fila acaba, o rádio continua com recomendações. Você também pode começar a partir de uma música com **Iniciar rádio**. Ele dá preferência a músicas cujo andamento e tom combinam bem com a anterior.
+- **Rádio**: quando a fila acaba, o rádio continua com recomendações. Você também pode começar a partir de uma música com **Iniciar rádio**. Ele dá preferência a músicas cujo andamento e tom combinam bem com a anterior. Ele acompanha as músicas que você escolheu, não as que ele mesmo escolheu.
 - **Letra**: aparece nas músicas que têm letra, sincronizada com o tempo quando disponível. Clique em um verso para pular até ele. Se a letra estiver adiantada ou atrasada, use **Sincronia** (−0,5 s / +0,5 s, ou as teclas **[** e **]**) para ajustá-la naquela música.
 - **Tocando agora**: abra a visualização em tela cheia pela barra do player.
 - **Miniplayer**: uma janela pequena para quando você quer a música fora do caminho; ele também mostra o verso que está sendo cantado. Ative **Manter o miniplayer sempre visível** em **Configurações → Geral** para que ele fique acima das outras janelas.
@@ -121,7 +121,7 @@ Em **Configurações → Aparência**:
 - **Tema**: **Escuro**, **Claro** ou **Sistema** (segue o computador; é o padrão).
 - **Cor de destaque**: oito cores, ou **Da capa**, que usa a cor da capa da música que está tocando.
 - **Listas compactas**: linhas de músicas mais baixas, para caber mais coisa na tela.
-- **Movimento da capa**: como a capa grande se move na tela Tocando agora: **Parada**, **Pulso** ou **Brilho** (os dois seguem a batida da música) ou **Vinil** (gira como um disco enquanto a música toca). O botão de brilho ao lado da capa alterna entre eles.
+- **Movimento da capa**: como a capa grande se move na tela Tocando agora: **Parada**, **Brilho** (uma luz nas cores da capa que segue a música) ou **Vinil** (gira como um disco enquanto a música toca). O botão de brilho ao lado da capa alterna entre eles.
 
 ## Integrações
 

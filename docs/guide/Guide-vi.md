@@ -58,7 +58,7 @@ Nếu bạn đóng thẻ trình duyệt hoặc bấm Hủy trên trang web, Beat
 - **Danh sách phát**, **Bài hát đã thích** và **Phát gần đây** nằm trong **Thư viện**. Tạo danh sách phát bằng nút **+** cạnh **Danh sách phát của bạn** ở thanh bên (hoặc trên beatra.app và trong Discord; tất cả đều là cùng một bộ danh sách phát). Trong một danh sách phát, bạn có thể sắp xếp bằng cách bấm vào tiêu đề cột, gõ vào ô **Lọc**, chọn nhiều bài cùng lúc (Shift-click hoặc Ctrl/⌘-click) và kéo các bài trong danh sách của chính bạn để đổi thứ tự. Kéo bài hát thả vào một danh sách phát ở thanh bên để thêm vào đó.
 - **Hàng đợi**: dùng **Phát tiếp theo** hoặc **Thêm vào hàng đợi** trên bất kỳ bài nào. Mở hàng đợi từ thanh phát nhạc: ở đó có **Tiếp theo trong hàng đợi** (những bài bạn đã thêm), **Tiếp theo từ** danh sách bạn bắt đầu phát, **Tự động phát** và **Lịch sử** của phiên này. Kéo bài hát để đổi thứ tự. **Xáo trộn** và **Lặp lại** nằm trên thanh phát nhạc.
 - **Đang phát từ**: hàng đợi và màn hình đang phát cho biết nhạc đang phát từ đâu (một danh sách phát, nghệ sĩ, bản mix hoặc kết quả tìm kiếm); bấm vào đó để quay lại.
-- **Radio**: khi hàng đợi hết bài, radio tiếp tục với các bài được gợi ý. Bạn cũng có thể bắt đầu từ một bài hát bằng **Bắt đầu radio**. Radio ưu tiên những bài có nhịp độ và giọng nối tiếp tự nhiên với bài trước.
+- **Radio**: khi hàng đợi hết bài, radio tiếp tục với các bài được gợi ý. Bạn cũng có thể bắt đầu từ một bài hát bằng **Bắt đầu radio**. Radio ưu tiên những bài có nhịp độ và giọng nối tiếp tự nhiên với bài trước. Radio đi theo những bài bạn tự chọn, không phải những bài do nó chọn.
 - **Lời bài hát**: hiển thị với những bài có lời, chạy theo thời gian nếu có sẵn. Bấm vào một dòng để nhảy đến đoạn đó. Nếu lời chạy sớm hoặc trễ, dùng **Đồng bộ lời** (−0,5 giây / +0,5 giây, hoặc phím **[** và **]**) để chỉnh lại cho riêng bài đó.
 - **Đang phát**: mở giao diện toàn cửa sổ từ thanh phát nhạc.
 - **Trình phát mini**: một cửa sổ nhỏ khi bạn muốn nhạc không chiếm chỗ; cửa sổ này cũng hiện dòng lời đang được hát. Bật **Luôn hiển thị trình phát mini trên cùng** trong **Cài đặt → Chung** để nó luôn nằm trên các cửa sổ khác.
@@ -121,7 +121,7 @@ Trong **Cài đặt → Giao diện**:
 - **Chủ đề**: **Tối**, **Sáng** hoặc **Hệ thống** (theo cài đặt của máy tính; đây là lựa chọn mặc định).
 - **Màu nhấn**: tám màu, hoặc **Theo ảnh bìa**, lấy màu từ ảnh bìa của bài đang phát.
 - **Danh sách gọn**: các hàng bài hát thấp hơn, để màn hình chứa được nhiều bài hơn.
-- **Chuyển động ảnh bìa**: cách ảnh bìa lớn chuyển động trong màn hình Đang phát: **Đứng yên**, **Nhịp đập** hoặc **Phát sáng** (cả hai đều theo nhịp nhạc) hay **Đĩa than** (ảnh bìa xoay như đĩa than khi nhạc đang phát). Nút lấp lánh bên cạnh ảnh bìa cũng giúp bạn chuyển qua lại giữa chúng.
+- **Chuyển động ảnh bìa**: cách ảnh bìa lớn chuyển động trong màn hình Đang phát: **Đứng yên**, **Phát sáng** (quầng sáng mang màu của ảnh bìa, chuyển động theo nhạc) hay **Đĩa than** (ảnh bìa xoay như đĩa than khi nhạc đang phát). Nút lấp lánh bên cạnh ảnh bìa cũng giúp bạn chuyển qua lại giữa chúng.
 
 ## Tích hợp
 

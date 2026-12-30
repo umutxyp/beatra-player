@@ -21,6 +21,7 @@ import { getLyricsOffset, lyricsOffsetKey } from "../lib/lyricsOffset"
 import { markStale } from "../lib/cache"
 import { playReport, type Listening, type PlayEnd } from "../lib/play-report-core"
 import { firstPlayable, offlineCandidates } from "../lib/offline-core"
+import { radioSeeds } from "../lib/radio-core"
 
 /**
  * The player: queue, transport, radio, and everything that reports what's
@@ -108,18 +109,12 @@ function remember(track: Track) {
 const engine = new HybridEngine()
 
 /**
- * What the music is doing just now, for the cover's motion in Now Playing
+ * What the music is doing just now, for the cover's glow in Now Playing
  * (ui/coverMotion.ts): read on each frame, nothing is computed unless read.
  */
 export const meter = {
-  /** The low end, 0–1; -1 when the engine cannot tell (the native one). */
-  get bass() {
-    return engine.bass
-  },
-  /** The peak, 0–1; -1 when unknown. */
-  get level() {
-    return engine.level
-  },
+  /** The bands heard at `now` (performance.now()); null when the engine cannot tell. */
+  bands: (now: number) => engine.bands(now),
 }
 engine.onCapture((msg) => {
   if (msg.id === capturing) capturing = null
@@ -1469,16 +1464,15 @@ function maybeRefill(force = false): Promise<void> {
   // The radio is not seeded by the listener's own files: their names stay on this computer.
   // Offline it cannot be asked: it is, on the first song that starts once online.
   if (!current || isLocal(current) || isOffline()) return Promise.resolve()
-  refill = fetchRadio(s, current, queueGen).finally(() => {
+  refill = fetchRadio(s, queueGen).finally(() => {
     refill = null
   })
   return refill
 }
 
-async function fetchRadio(s: PlayerState, current: Track, gen: number) {
+async function fetchRadio(s: PlayerState, gen: number) {
   try {
-    const recent = s.queue.slice(Math.max(0, s.index - 6), s.index + 1).reverse().filter((x) => !isLocal(x))
-    const seeds = [current, ...recent.filter((x) => x !== current && !x.radio), ...recent.filter((x) => x !== current && x.radio)].slice(0, 8)
+    const seeds = radioSeeds(s.queue, s.index, isLocal)
     const exclude = [...played, ...s.queue.map((x) => x.videoId).filter(Boolean)] as string[]
     const more = await api.radio(seeds, exclude, 6)
     // The queue was replaced meanwhile: these picks were for the one before.
@@ -1711,14 +1705,9 @@ export async function next() {
 
 export async function previous() {
   if (adPlaying()) return
+  // Always the song before, however far into this one: the first press does what
+  // the button says. With none before it, this one starts again.
   const { index, loading } = playerStore.get()
-  // More than 3 s into a song, Previous starts it again (a second press goes
-  // back). While the next song is still loading, the deck still holds the one
-  // before, and its position says nothing: go back at once.
-  if (!loading && out().duration > 0 && out().position > 3) {
-    seek(0)
-    return
-  }
   if (index > 0) return loadIndex(index - 1)
   if (!loading) seek(0)
 }

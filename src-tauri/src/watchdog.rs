@@ -96,7 +96,7 @@ fn write_report(app: &AppHandle, what: &str, stuck: Duration) {
     let Some(path) = report_path(app) else { return };
     let mut text = format!(
         "Beatra {} stopped responding: the main thread gave no answer for {} s.\nBusy with: {what}\n(On macOS an open menu also pauses the main thread.)\nRecent log:\n",
-        env!("CARGO_PKG_VERSION"),
+        crate::interface::version(),
         stuck.as_secs(),
     );
     for line in crate::devlog::recent(200) {

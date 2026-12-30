@@ -38,8 +38,14 @@ const HIDDEN_EVERY: Duration = Duration::from_secs(1);
 /// except this close to the song's end (the longest crossfade is 12 s), where
 /// the page times the crossfade and the next song.
 const NEAR_END_SEC: f64 = 20.0;
-/// The low end's corner (Hz) for the cover's beat: the kick and the bass.
+/// The corners (Hz) of the bands for the cover's glow: the kick and the bass
+/// below the first, cymbals and consonants above the second.
 const BASS_HZ: f32 = 150.0;
+const AIR_HZ: f32 = 4000.0;
+/// Frames in one reading of the bands (about 11 ms).
+const METER_FRAMES: usize = 512;
+/// Readings kept while nobody collects them (a second and a half).
+const METER_KEPT: usize = 140;
 /// A song that runs dry this long is reported as waiting (a seek refilling is not).
 const WAITING_AFTER: Duration = Duration::from_millis(200);
 /// Paused (or nothing loaded) this long: the output stream rests.
@@ -69,9 +75,11 @@ pub struct StateEvent {
     pub ended: bool,
     /// Peak of the mix just rendered (both decks, before EQ and volume); -1 when unknown.
     pub level: f64,
-    /// The low end's strongest moment since the last report (0–1, before EQ and
-    /// volume), for the cover's beat in Now Playing; -1 when unknown.
-    pub bass: f64,
+    /// For the cover's glow in Now Playing, while it is shown: what was sent to
+    /// the output since the last report, four numbers a reading: in how many
+    /// milliseconds it is heard (the song is mixed about 0.3 s ahead), then how
+    /// strong the low end, the middle and the top are (0–1, before EQ and volume).
+    pub beat: Vec<f32>,
     pub buffered_ahead: f64,
     /// Where the song ends once its silent end is cut off (smart.rs), when it
     /// has one: the player starts the crossfade from here.
@@ -268,9 +276,11 @@ pub struct Mixer {
     capture: Option<Capture>,
     capture_out: Arc<Mutex<Option<CaptureResult>>>,
     level: f32,
-    /// The low-pass filter's state for `bass`, and the strongest block since the last report.
-    bass_lp: f32,
-    bass_max: f32,
+    /// The readings for `beat` not reported yet: the output sample each is about, and the bands.
+    bands: Bands,
+    beat: VecDeque<(u64, [f32; 3])>,
+    /// Reads the bands without the page asking (tests).
+    meter: bool,
     floor: f64,
     starving: bool,
     starving_since: Option<Instant>,
@@ -315,8 +325,9 @@ impl Mixer {
             capture: None,
             capture_out,
             level: -1.0,
-            bass_lp: 0.0,
-            bass_max: 0.0,
+            bands: Bands::default(),
+            beat: VecDeque::new(),
+            meter: false,
             floor: 0.0,
             starving: false,
             starving_since: None,
@@ -380,6 +391,7 @@ impl Mixer {
     }
 
     fn flush(&mut self) {
+        self.beat.clear();
         if let Some(link) = self.link.as_mut() {
             link.flush();
         }
@@ -721,8 +733,43 @@ impl Mixer {
         before.map_or(self.frame as f64, |(_, frame)| frame)
     }
 
+    /// While the cover glows: how strong each band of the block going out is,
+    /// with the place in the output it will be heard at (after the limiter's look-ahead).
+    fn read_bands(&mut self) {
+        if !(self.meter || super::METER_WANTED.load(Ordering::Relaxed)) {
+            self.beat.clear();
+            return;
+        }
+        let Some(link) = self.link.as_ref() else { return };
+        let mut at = link.pushed + self.limiter.latency() as u64 * 2;
+        for part in self.out.chunks(METER_FRAMES * 2) {
+            self.beat.push_back((at + part.len() as u64 / 2, self.bands.read(part, self.rate)));
+            at += part.len() as u64;
+        }
+        while self.beat.len() > METER_KEPT {
+            self.beat.pop_front();
+        }
+    }
+
+    /// The readings since the last report, each with the milliseconds until it is heard.
+    fn take_beat(&mut self) -> Vec<f32> {
+        let Some(link) = self.link.as_ref() else { return Vec::new() };
+        let played = link.played() as f64;
+        let device_ms = link.shared.device_delay_us.load(Ordering::Relaxed) as f64 / 1000.0;
+        let per_ms = f64::from(link.rate.max(1)) * 2.0 / 1000.0;
+        let round = |v: f32| (v * 1000.0).round() / 1000.0;
+        self.beat
+            .drain(..)
+            .flat_map(|(at, [low, mid, top])| {
+                let due = (at as f64 - played) / per_ms + device_ms;
+                [due.round() as f32, round(low), round(mid), round(top)]
+            })
+            .collect()
+    }
+
     /// The block in `out` through the EQ, the effect and the limiter into the ring.
     fn send_out(&mut self) {
+        self.read_bands();
         let block = &mut self.out[..];
         self.eq.process(block);
         self.fx.process(block);
@@ -839,7 +886,6 @@ impl Mixer {
             }
         }
         self.level = block.iter().fold(0f32, |m, v| m.max(v.abs()));
-        self.bass_max = self.bass_max.max(low_end(block, &mut self.bass_lp, self.rate));
         self.out.clear();
         self.speed.process(block, &mut self.out);
         self.send_out();
@@ -889,7 +935,6 @@ impl Mixer {
         self.starving = false;
         let block = &mut self.mix[..m * 2];
         self.level = block.iter().fold(0f32, |acc, v| acc.max(v.abs()));
-        self.bass_max = self.bass_max.max(low_end(block, &mut self.bass_lp, self.rate));
         self.out.clear();
         self.speed.process(block, &mut self.out);
         self.send_out();
@@ -1065,6 +1110,7 @@ impl Mixer {
         if position > self.floor {
             self.floor = position;
         }
+        let beat = self.take_beat();
         let slot = self.active_slot();
         StateEvent {
             token: self.token,
@@ -1076,7 +1122,7 @@ impl Mixer {
             has_source: slot.is_some(),
             ended: slot.is_some_and(|s| s.ended),
             level: if self.level < 0.0 { -1.0 } else { self.level as f64 },
-            bass: if self.level < 0.0 { -1.0 } else { self.bass_max as f64 },
+            beat,
             buffered_ahead: self.buffered_ahead(position),
             effective_end: slot.and_then(|s| s.deck.effective_end()),
             error: self.error.clone(),
@@ -1095,7 +1141,6 @@ impl Mixer {
         self.dirty = false;
         self.last_emit = now;
         let event = self.snapshot_event();
-        self.bass_max = 0.0;
         self.events.state(&event);
     }
 
@@ -1134,6 +1179,12 @@ impl Mixer {
 
     pub fn token(&self) -> u64 {
         self.token
+    }
+
+    /// Reads the bands as if the page had asked for them.
+    #[cfg(test)]
+    pub fn test_meter(&mut self) {
+        self.meter = true;
     }
 
     /// Samples in the ring, and whether the song on the active deck has no more to give.
@@ -1176,22 +1227,42 @@ fn feed_capture(cap: &mut Capture, block: &[f32]) -> bool {
     false
 }
 
-/// The low end of a block (stereo, interleaved): a one-pole low-pass at
-/// BASS_HZ on the mono mix, its RMS, scaled to about 0–1. `lp` carries the
-/// filter from block to block.
-pub(super) fn low_end(block: &[f32], lp: &mut f32, rate: u32) -> f32 {
-    let frames = block.len() / 2;
-    if frames == 0 || rate == 0 {
-        return 0.0;
+/// Splits the mono mix into three bands (one-pole filters at BASS_HZ and
+/// AIR_HZ, their state carried from block to block) and reads how strong each is.
+#[derive(Default)]
+pub(super) struct Bands {
+    low: f32,
+    below_air: f32,
+}
+
+impl Bands {
+    /// The RMS of the low end, the middle and the top of a block (stereo,
+    /// interleaved), each scaled to about 0–1.
+    pub(super) fn read(&mut self, block: &[f32], rate: u32) -> [f32; 3] {
+        let frames = block.len() / 2;
+        if frames == 0 || rate == 0 {
+            return [0.0; 3];
+        }
+        let pole = |hz: f32| 1.0 - (-2.0 * std::f32::consts::PI * hz / rate as f32).exp();
+        let (a, b) = (pole(BASS_HZ), pole(AIR_HZ));
+        let (mut low, mut below) = (self.low, self.below_air);
+        let mut sum = [0.0f32; 3];
+        for pair in block.chunks_exact(2) {
+            let x = (pair[0] + pair[1]) * 0.5;
+            low += a * (x - low);
+            below += b * (x - below);
+            let (mid, top) = (below - low, x - below);
+            sum[0] += low * low;
+            sum[1] += mid * mid;
+            sum[2] += top * top;
+        }
+        self.low = if low.is_finite() { low } else { 0.0 };
+        self.below_air = if below.is_finite() { below } else { 0.0 };
+        let level = |s: f32, scale: f32| {
+            let v = (s / frames as f32).sqrt() * scale;
+            if v.is_finite() { v.min(1.0) } else { 0.0 }
+        };
+        [level(sum[0], 3.0), level(sum[1], 3.0), level(sum[2], 6.0)]
     }
-    let a = 1.0 - (-2.0 * std::f32::consts::PI * BASS_HZ / rate as f32).exp();
-    let mut y = *lp;
-    let mut sum = 0.0f32;
-    for pair in block.chunks_exact(2) {
-        y += a * ((pair[0] + pair[1]) * 0.5 - y);
-        sum += y * y;
-    }
-    *lp = if y.is_finite() { y } else { 0.0 };
-    ((sum / frames as f32).sqrt() * 3.0).min(1.0)
 }
 

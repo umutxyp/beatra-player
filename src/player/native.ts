@@ -2,6 +2,7 @@ import { listen } from "@tauri-apps/api/event"
 import { ipc, errorCode } from "../lib/ipc"
 import { devlog } from "../lib/devlog"
 import { AudioEngine } from "./engine"
+import { BandQueue } from "../lib/beat-core"
 import { FX_DEFAULT_AMOUNT, cleanSpeed, isFxMode, type FxMode } from "./dsp-fx"
 import { fetchCodec, OPUS_UNSUPPORTED } from "./codec"
 import { planStore } from "../lib/plan"
@@ -26,8 +27,8 @@ interface NativeState {
   hasSource: boolean
   ended: boolean
   level: number
-  /** The low end's strongest moment since the last report (0–1), for the cover's beat; -1 when unknown. */
-  bass?: number
+  /** For the cover's glow, while it is shown: four numbers a reading, ms until it is heard, low, middle, top (lib/beat-core.ts BandQueue). */
+  beat?: number[]
   bufferedAhead: number
   /** Where the song ends once its silent end is cut off (src-tauri/src/audio/smart.rs). */
   effectiveEnd: number | null
@@ -69,6 +70,10 @@ export class NativeEngine implements PlaybackEngine {
     underruns: 0,
     device: null,
   }
+  /** The strength of the bands, waiting for the moment they are heard. */
+  private queue = new BandQueue()
+  /** When the music was paused (performance.now()), the queue standing still with it. */
+  private stoodSince: number | null = null
   /** The newest load's token. */
   private token = 0
   /** Play or pause was just asked for: shown until the engine reports it. */
@@ -86,6 +91,13 @@ export class NativeEngine implements PlaybackEngine {
 
   private onState(p: NativeState) {
     if (p.token < this.token) return
+    const now = performance.now()
+    if (p.paused) this.stoodSince ??= now
+    else if (this.stoodSince !== null) {
+      this.queue.shift(now - this.stoodSince)
+      this.stoodSince = null
+    }
+    this.queue.push(p.beat, now)
     const moved = p.position !== this.s.position
     this.s = p
     if (p.error) this.lastError = p.error
@@ -146,8 +158,8 @@ export class NativeEngine implements PlaybackEngine {
   get level() {
     return this.s.level
   }
-  get bass() {
-    return this.s.bass ?? -1
+  bands(now: number) {
+    return this.stoodSince === null ? this.queue.read(now) : null
   }
 
   get fading() {
@@ -521,8 +533,8 @@ export class HybridEngine implements PlaybackEngine {
   get level() {
     return this.current.level
   }
-  get bass() {
-    return this.current.bass
+  bands(now: number) {
+    return this.current.bands(now)
   }
   get fading() {
     return this.current.fading

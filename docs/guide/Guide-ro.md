@@ -58,7 +58,7 @@ Pentru deconectare, deschide **Setări → Cont** și apasă **Deconectare**. Da
 - **Playlisturi**, **Melodii apreciate** și **Redate recent** se află în **Bibliotecă**. Creezi un playlist cu **+** de lângă **Playlisturile tale** din bara laterală (sau pe beatra.app și în Discord; sunt aceleași playlisturi). Într-un playlist poți sorta melodiile făcând clic pe titlul unei coloane, poți scrie în **Filtrează**, poți selecta mai multe melodii (Shift-clic sau Ctrl/⌘-clic) și poți trage melodiile din playlisturile tale ca să le schimbi ordinea. Ca să adaugi melodii într-un playlist, trage-le peste el în bara laterală.
 - **Coadă**: folosește **Redă după piesa curentă** sau **Adaugă în coadă** pe orice melodie. Deschide coada din bara playerului: vei vedea **Urmează în coadă** (ce ai adăugat tu), **Urmează din** (lista pe care ai pornit-o), **Redare automată** și **Istoric** pentru sesiunea curentă. Trage melodiile ca să le schimbi ordinea. **Amestecă** și **Repetă** sunt în bara playerului.
 - **Se redă din**: coada și vizualizarea Se redă acum arată de unde vine muzica (un playlist, un artist, un mix sau o căutare); fă clic pe sursă ca să revii acolo.
-- **Radio**: când coada se termină, radioul continuă cu recomandări. Îl poți porni și de la o melodie, cu **Pornește radioul**. Preferă piese al căror tempo și a căror tonalitate se leagă firesc de melodia anterioară.
+- **Radio**: când coada se termină, radioul continuă cu recomandări. Îl poți porni și de la o melodie, cu **Pornește radioul**. Preferă piese al căror tempo și a căror tonalitate se leagă firesc de melodia anterioară. Urmează piesele alese de tine, nu propriile alegeri.
 - **Versuri**: apar la melodiile care le au, sincronizate cu muzica acolo unde e posibil. Fă clic pe un vers ca să sari la el. Dacă versurile apar prea devreme sau prea târziu, folosește **Sincronizare** (−0,5 s / +0,5 s sau tastele **[** și **]**) ca să le decalezi pentru melodia respectivă.
 - **Se redă acum**: deschide din bara playerului vizualizarea pe toată fereastra.
 - **Miniplayer**: o fereastră mică, pentru când vrei ca muzica să nu-ți stea în cale; afișează și versul care se cântă în acel moment. Activează **Miniplayerul mereu deasupra** în **Setări → General** ca să rămână peste celelalte ferestre.
@@ -121,7 +121,7 @@ Tot în **Setări → Audio**: **Dispozitiv de ieșire** alege pe unde se aude s
 - **Temă**: **Întunecată**, **Luminoasă** sau **Sistem** (urmează setarea calculatorului; este opțiunea implicită).
 - **Culoare de accent**: opt culori sau **Din copertă**, care preia culoarea copertei melodiei redate.
 - **Liste compacte**: rânduri mai scunde pentru melodii, ca să încapă mai multe pe ecran.
-- **Mișcarea copertei**: cum se mișcă coperta mare în ecranul Se redă acum: **Fixă**, **Puls** sau **Strălucire** (amândouă urmează ritmul muzicii) ori **Vinil** (se rotește ca un disc cât timp cântă muzica). Cu butonul cu sclipire de lângă copertă treci de la una la alta.
+- **Mișcarea copertei**: cum se mișcă coperta mare în ecranul Se redă acum: **Fixă**, **Strălucire** (o lumină în culorile copertei care urmează muzica) ori **Vinil** (se rotește ca un disc cât timp cântă muzica). Cu butonul cu sclipire de lângă copertă treci de la una la alta.
 
 ## Integrări
 

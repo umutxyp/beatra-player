@@ -21,8 +21,8 @@ export function AppearanceSetting() {
   const accent: AccentPref = isAccentPref(s.accent) ? s.accent : DEFAULT_ACCENT
   const themeNames: Record<ThemePref, string> = { dark: t.themeDark, light: t.themeLight, system: t.themeSystem }
   const accentName = accent === "artwork" ? t.accentFromArtwork : t.accents[accent]
-  const motion: CoverMotion = isCoverMotion(s.coverMotion) ? s.coverMotion : "pulse"
-  const motionNames: Record<CoverMotion, string> = { still: t.coverMotionStill, pulse: t.coverMotionPulse, glow: t.coverMotionGlow, vinyl: t.coverMotionVinyl }
+  const motion: CoverMotion = isCoverMotion(s.coverMotion) ? s.coverMotion : "glow"
+  const motionNames: Record<CoverMotion, string> = { still: t.coverMotionStill, glow: t.coverMotionGlow, vinyl: t.coverMotionVinyl }
 
   return (
     <>

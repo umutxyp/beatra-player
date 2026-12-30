@@ -21,7 +21,7 @@ fn write_report(headline: &str) -> Option<PathBuf> {
     let headline = crate::devlog::redact(headline);
     let mut text = format!(
         "Beatra {} on {} ({}): {headline}\nRecent log:\n",
-        env!("CARGO_PKG_VERSION"),
+        crate::interface::version(),
         std::env::consts::OS,
         std::env::consts::ARCH,
     );

@@ -23,6 +23,7 @@ import { EQ_FREQUENCIES, EQ_PRESETS, EQ_Q, LIMITER, db, eqDesign, eqPreampDb, fa
 import { cleanSpeed, BUTTERWORTH_Q_DB, FREEVERB_PRESETS, FX_DEFAULT_AMOUNT, freeverbImpulse, fxFraction, fxParams, isFxMode, panLevelCurve, softClipCurve } from "./dsp-fx"
 import type { FreeverbPresetName, FxMode, FxParams } from "./dsp-fx"
 import { devlog, originOf } from "../lib/devlog"
+import type { Bands } from "../lib/beat-core"
 import type { CaptureMessage, EngineEvent, LoadOptions, PlaybackEngine } from "./output"
 
 export { EQ_FREQUENCIES, EQ_PRESETS, normalizeGainDb, NORMALIZE_MAX_DB, NORMALIZE_MIN_DB } from "./dsp"
@@ -349,7 +350,7 @@ export class AudioEngine implements PlaybackEngine {
       this.analyser = this.ctx.createAnalyser()
       this.analyser.fftSize = 2048
       // Quicker than the default 0.8, so a kick drum shows as a kick.
-      this.analyser.smoothingTimeConstant = 0.55
+      this.analyser.smoothingTimeConstant = 0.3
       this.mix.connect(this.analyser)
       this.probe = new Float32Array(this.analyser.fftSize)
       this.bins = new Uint8Array(this.analyser.frequencyBinCount)
@@ -366,19 +367,25 @@ export class AudioEngine implements PlaybackEngine {
     return peak
   }
   /**
-   * The low end's strength just now, 0–1 (about 20–170 Hz, where the kick and
-   * the bass are; before volume), or -1 with no graph: what the cover's beat
-   * follows in Now Playing.
+   * How strong the low end (the kick and the bass, to 150 Hz), the middle and
+   * the top (from 4 kHz) are just now, 0–1 each, before volume; null with no
+   * graph. What the cover's glow follows in Now Playing.
    */
-  get bass(): number {
+  bands(): Bands | null {
     const tap = this.meterTap()
-    if (!tap || !this.ctx) return -1
-    tap.getByteFrequencyData(this.bins!)
+    if (!tap || !this.ctx) return null
+    const bins = this.bins!
+    tap.getByteFrequencyData(bins)
     const hz = this.ctx.sampleRate / tap.fftSize
-    const last = Math.max(1, Math.min(this.bins!.length - 1, Math.round(170 / hz)))
-    let sum = 0
-    for (let i = 1; i <= last; i++) sum += this.bins![i]
-    return sum / last / 255
+    const mean = (from: number, to: number) => {
+      const a = Math.max(1, Math.round(from / hz))
+      const b = Math.min(bins.length - 1, Math.max(a, Math.round(to / hz)))
+      let sum = 0
+      for (let i = a; i <= b; i++) sum += bins[i]
+      // The bytes are decibels: squared, a strike stands out as it does to the ear.
+      return (sum / (b - a + 1) / 255) ** 2
+    }
+    return [mean(20, 150), mean(150, 4000), mean(4000, 14000)]
   }
 
   /** In a crossfade (the silence guard leaves those alone). */

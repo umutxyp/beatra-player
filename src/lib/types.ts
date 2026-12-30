@@ -137,7 +137,7 @@ export interface Settings {
   /** Shorter song rows. */
   compactLists: boolean
   /** How the big cover in Now Playing moves (src/ui/coverMotion.ts). */
-  coverMotion: "still" | "pulse" | "glow" | "vinyl"
+  coverMotion: "still" | "glow" | "vinyl"
 
   // ── Integrations: ListenBrainz, Last.fm and the now playing file ──
   /** Send listens to ListenBrainz (src-tauri/src/listenbrainz.rs); the token is in the keychain. */
@@ -206,6 +206,9 @@ export interface Mix {
 }
 
 export type TopResult = { type: "artist"; artist: ArtistSummary } | { type: "song"; song: Track } | { type: "playlist"; playlist: PlaylistSummary }
+
+/** The category tiles of the search page: the ids Beatra's server knows them by, in every language. */
+export type SearchCategory = "chill" | "focus" | "workout" | "rainyDay" | "party" | "sleep" | "roadTrip" | "nineties" | "turkishPop" | "rap" | "rock" | "lofi"
 
 export interface SearchResults {
   top: TopResult | null

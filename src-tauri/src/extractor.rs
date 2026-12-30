@@ -280,6 +280,7 @@ impl ExtractorBridge {
                 .await
                 .map_err(|_| {
                     log::error!("resolve {video_id}: resolver window never became ready (timeout)");
+                    crate::interface::resolver_failed(app);
                     AppError::Timeout
                 })?
                 .map_err(|_| AppError::Internal)?;

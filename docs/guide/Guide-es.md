@@ -58,7 +58,7 @@ Para cerrar sesión, abre **Ajustes → Cuenta** y haz clic en **Cerrar sesión*
 - **Playlists**, **Canciones que me gustan** y **Escuchado recientemente** están en tu **Biblioteca**. Para crear una playlist, usa el **+** junto a **Tus playlists** en la barra lateral (o hazlo en beatra.app y en Discord; son las mismas playlists). En una playlist puedes ordenar las canciones haciendo clic en el título de una columna, escribir en **Filtrar**, seleccionar varias canciones (Mayús + clic o Ctrl/⌘ + clic) y arrastrar las canciones de tus propias playlists para cambiar su orden. Para añadir canciones a una playlist, arrástralas sobre ella en la barra lateral.
 - **Cola**: en cualquier canción tienes **Reproducir a continuación** y **Añadir a la cola**. Abre la cola desde la barra de reproducción: muestra **A continuación en la cola** (lo que has añadido tú), **Siguiente de** (la lista que pusiste en marcha), **Reproducción automática** y el **Historial** de esta sesión. Arrastra las canciones para cambiar su orden. **Aleatorio** y **Repetir** están en la barra de reproducción.
 - **Reproduciendo desde**: la cola y la vista Reproduciendo ahora muestran de dónde viene la música (una playlist, un artista, un mix o una búsqueda); haz clic ahí para volver.
-- **Radio**: cuando se acaba la cola, la radio sigue con recomendaciones. También puedes empezarla desde una canción con **Iniciar radio**. Prefiere canciones cuyo tempo y tonalidad encajen bien con la anterior.
+- **Radio**: cuando se acaba la cola, la radio sigue con recomendaciones. También puedes empezarla desde una canción con **Iniciar radio**. Prefiere canciones cuyo tempo y tonalidad encajen bien con la anterior. Sigue las canciones que elegiste tú, no las que eligió ella.
 - **Letra**: aparece en las canciones que la tienen, sincronizada con la música cuando es posible. Haz clic en un verso para saltar a ese momento. Si la letra va adelantada o atrasada, usa **Sincronización** (−0,5 s / +0,5 s, o las teclas **[** y **]**) para ajustarla en esa canción.
 - **Reproduciendo ahora**: abre la vista a pantalla completa desde la barra de reproducción.
 - **Minirreproductor**: una ventana pequeña para cuando quieres la música a mano pero sin estorbar; también muestra el verso que se está cantando. Activa **Mantener el minirreproductor siempre visible** en **Ajustes → General** para que quede por encima de las demás ventanas.
@@ -121,7 +121,7 @@ En **Ajustes → Apariencia**:
 - **Tema**: **Oscuro**, **Claro** o **Sistema** (sigue al de tu ordenador; es el predeterminado).
 - **Color de énfasis**: ocho colores, o **Según la portada**, que toma el color de la portada de la canción que suena.
 - **Listas compactas**: filas de canciones más bajas, para que quepan más en pantalla.
-- **Movimiento de la portada**: cómo se mueve la portada grande en la vista Reproduciendo ahora: **Fija**, **Pulso** o **Brillo** (ambos siguen el ritmo de la música) o **Vinilo** (gira como un disco mientras suena la música). Con el botón del destello junto a la portada puedes pasar de uno a otro.
+- **Movimiento de la portada**: cómo se mueve la portada grande en la vista Reproduciendo ahora: **Fija**, **Brillo** (una luz con los colores de la portada que sigue la música) o **Vinilo** (gira como un disco mientras suena la música). Con el botón del destello junto a la portada puedes pasar de uno a otro.
 
 ## Integraciones
 

@@ -58,7 +58,7 @@ To sign out, open **Settings → Account** and click **Sign out**. If you sign o
 - **Playlists**, **Liked Songs** and **Recently Played** are in your **Library**. Create a playlist with **+** next to **Your playlists** in the sidebar (or on beatra.app and in Discord; they are the same playlists). In a playlist you can sort by clicking a column title, type in **Filter**, select several songs (Shift-click or Ctrl/⌘-click) and drag your own playlist's songs into a new order. Drag songs onto a playlist in the sidebar to add them.
 - **Queue**: use **Play next** or **Add to queue** on any song. Open the queue from the player bar: it shows **Next in queue** (what you added), **Next from** the list you started, **Autoplay** and this session's **History**. Drag songs to reorder them. **Shuffle** and **Repeat** are in the player bar.
 - **Playing from**: the queue and Now Playing show where the music comes from (a playlist, an artist, a mix or a search); click it to go back there.
-- **Radio**: when your queue runs out, the radio keeps going with recommendations. You can also start it from a song with **Start radio**. It prefers songs whose tempo and key follow on smoothly from the one before.
+- **Radio**: when your queue runs out, the radio keeps going with recommendations. You can also start it from a song with **Start radio**. It prefers songs whose tempo and key follow on smoothly from the one before. It follows the songs you chose yourself, not its own picks.
 - **Lyrics**: shown for songs that have them, time-synced where available. Click a line to jump to it. If the lyrics run early or late, use **Timing** (−0.5 s / +0.5 s, or the **[** and **]** keys) to shift them for that song.
 - **Now playing**: open the full-window view from the player bar.
 - **Mini player**: a small window for when you want the music out of the way; it also shows the lyric line being sung. Turn on **Keep the mini player on top** in **Settings → General** to keep it above other windows.
@@ -121,7 +121,7 @@ In **Settings → Appearance**:
 - **Theme**: **Dark**, **Light** or **System** (follows your computer, and is the default).
 - **Accent colour**: eight colours, or **From artwork**, which takes the colour of the cover of the song playing.
 - **Compact lists**: shorter song rows, so more fit on the screen.
-- **Cover motion**: how the big cover moves in the now playing view: **Still**, **Pulse** or **Glow** (both follow the beat of the music) or **Record** (it turns like a vinyl disc while the music plays). The button with the sparkle next to the cover switches between them.
+- **Cover motion**: how the big cover moves in the now playing view: **Still**, **Glow** (a light in the cover's own colours that follows the music) or **Record** (it turns like a vinyl disc while the music plays). The button with the sparkle next to the cover switches between them.
 
 ## Integrations
 

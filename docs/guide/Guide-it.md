@@ -58,7 +58,7 @@ Per uscire, apri **Impostazioni → Account** e fai clic su **Esci**. Se dal sit
 - **Playlist**, **Brani che ti piacciono** e **Ascoltati di recente** si trovano nella tua **Libreria**. Per creare una playlist usa il **+** accanto a **Le tue playlist** nella barra laterale (oppure beatra.app e Discord: le playlist sono le stesse). In una playlist puoi ordinare i brani facendo clic sull'intestazione di una colonna, scrivere in **Filtra**, selezionare più brani (Maiusc-clic o Ctrl/⌘-clic) e trascinare i brani delle tue playlist per cambiarne l'ordine. Per aggiungere brani a una playlist, trascinali sulla playlist nella barra laterale.
 - **Coda**: su qualsiasi brano trovi **Riproduci dopo** e **Aggiungi alla coda**. Apri la coda dalla barra del player: mostra **Prossimi in coda** (quello che hai aggiunto tu), **Prossimi da** (la lista che hai avviato), **Riproduzione automatica** e la **Cronologia** di questa sessione. Trascina i brani per riordinarli. **Riproduzione casuale** e **Ripeti** sono nella barra del player.
 - **In riproduzione da**: la coda e la vista In riproduzione mostrano da dove arriva la musica (una playlist, un artista, un mix o una ricerca); fai clic per tornarci.
-- **Radio**: quando la coda finisce, la radio continua con dei consigli. Puoi anche avviarla da un brano con **Avvia radio**. Preferisce brani il cui tempo e la cui tonalità si collegano bene al precedente.
+- **Radio**: quando la coda finisce, la radio continua con dei consigli. Puoi anche avviarla da un brano con **Avvia radio**. Preferisce brani il cui tempo e la cui tonalità si collegano bene al precedente. Segue i brani che hai scelto tu, non le proprie scelte.
 - **Testo**: compare per i brani che ce l'hanno, sincronizzato con la musica quando disponibile. Fai clic su una riga per saltare a quel punto. Se il testo è in anticipo o in ritardo, usa **Sincronia** (−0,5 s / +0,5 s, oppure i tasti **[** e **]**) per spostarlo per quel brano.
 - **In riproduzione**: apri la vista a tutta finestra dalla barra del player.
 - **Mini player**: una finestrella per quando vuoi la musica a portata di mano senza ingombro; mostra anche la riga del testo che si sta cantando. Attiva **Mantieni il mini player in primo piano** in **Impostazioni → Generali** per tenerlo sopra le altre finestre.
@@ -121,7 +121,7 @@ In **Impostazioni → Aspetto**:
 - **Tema**: **Scuro**, **Chiaro** o **Sistema** (segue l'impostazione del computer; è quello predefinito).
 - **Colore di evidenziazione**: otto colori, oppure **Dalla copertina**, che prende il colore della copertina del brano in riproduzione.
 - **Elenchi compatti**: righe dei brani più basse, così ne entrano di più sullo schermo.
-- **Movimento della copertina**: come si muove la copertina grande nella vista In riproduzione: **Ferma**, **Pulsazione** o **Bagliore** (entrambi seguono il ritmo della musica) oppure **Vinile** (gira come un disco mentre la musica suona). Con il pulsante a scintilla accanto alla copertina passi dall'uno all'altro.
+- **Movimento della copertina**: come si muove la copertina grande nella vista In riproduzione: **Ferma**, **Bagliore** (una luce con i colori della copertina che segue la musica) oppure **Vinile** (gira come un disco mentre la musica suona). Con il pulsante a scintilla accanto alla copertina passi dall'uno all'altro.
 
 ## Integrazioni
 

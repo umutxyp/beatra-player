@@ -5,7 +5,7 @@ import { adRequired } from "../player/ads"
 import { imageUrl, normalizeTrack, normalizeTracks, trackKey } from "./format"
 import { LIKED_MAX_PAGES, LIKED_PAGE, nextLikedPage, type PageCursor } from "./collection-core"
 import { createStore } from "./store"
-import type { UserProfile, ArtistDetail, ArtistSummary, FollowedArtist, HomeData, Lyrics, Mix, MixKind, PlaylistDetail, PlaylistSummary, Release, ReleaseDetail, SearchResults, Track, User } from "./types"
+import type { UserProfile, ArtistDetail, ArtistSummary, FollowedArtist, HomeData, Lyrics, Mix, MixKind, PlaylistDetail, PlaylistSummary, Release, ReleaseDetail, SearchCategory, SearchResults, Track, User } from "./types"
 import { FOLLOWABLE_ID, RELEASE_ID, isoTime, parseRelease, parseReleases } from "./releases-core"
 import { langStore, t as dict } from "./i18n"
 import { ageOf, cached, invalidate, markStale, onStale, peek, DAY, HOUR, MINUTE } from "./cache"
@@ -108,10 +108,16 @@ function parseMix(m: any): Mix | null {
   }
 }
 
-async function loadSearchAll(q: string, retried = false, quick = false): Promise<SearchResults> {
+/** What a search is kept under: the answer follows the app's language, and a tile is not its label. */
+const searchKey = (q: string, category?: SearchCategory) => `${langStore.get()}:${category ?? ""}:${lower(q.trim())}`
+
+async function loadSearchAll(q: string, { category, quick = false, retried = false }: { category?: SearchCategory; quick?: boolean; retried?: boolean } = {}): Promise<SearchResults> {
   const query: Record<string, string> = { q, locale: langStore.get() }
   if (quick) query.quick = "1"
+  if (category) query.category = category
   const res = await send("GET", "/api/desktop/v1/search", { query })
+  // A server that does not know the tiles by their ids yet: it is asked for the label.
+  if (category && res.status === 400) return loadSearchAll(q, { quick, retried })
   if (quick && (res.status < 200 || res.status >= 300)) throw new ApiError(res.status, res.data)
   if (res.status === 404) {
     // Server without the unified search yet: the older catalogue + wide search.
@@ -122,7 +128,7 @@ async function loadSearchAll(q: string, retried = false, quick = false): Promise
   if (res.status === 402 && res.data?.error === "ad_required" && !retried) {
     // Once: if the server still wants an ad after one, it is an error.
     await adRequired()
-    return loadSearchAll(q, true)
+    return loadSearchAll(q, { category, retried: true })
   }
   if (res.status < 200 || res.status >= 300) throw new ApiError(res.status, res.data)
   const d = res.data ?? {}
@@ -335,7 +341,7 @@ export const api = {
   async radio(seeds: Track[], exclude: string[], count = 6): Promise<Track[]> {
     const data = await call("POST", "/api/desktop/v1/radio", {
       body: {
-        seeds: seeds.slice(0, 20).map((t) => ({ title: t.title, artist: t.artist, videoId: t.videoId, songId: t.songId })),
+        seeds: seeds.slice(0, 20).map((t) => ({ title: t.title, artist: t.artist, videoId: t.videoId, songId: t.songId, chosen: !t.radio })),
         exclude: exclude.slice(0, 300),
         count,
         locale: langStore.get(),
@@ -350,10 +356,12 @@ export const api = {
     return cached(`search:${key}`, { fresh: 10 * MINUTE, keep: 10 * MINUTE }, () => loadSearch(q))
   },
 
-  /** Spotify-style search: the best match (an artist when the words name one), songs, artists, playlists. */
-  searchAll: (q: string) => {
-    const key = lower(q.trim())
-    return cached(`search2:${key}`, { fresh: 10 * MINUTE, keep: 10 * MINUTE }, () => loadSearchAll(q.trim()))
+  /**
+   * Spotify-style search: the best match (an artist when the words name one),
+   * songs, artists, playlists. With `category`, music of the pressed tile's kind.
+   */
+  searchAll: (q: string, category?: SearchCategory) => {
+    return cached(`search2:${searchKey(q, category)}`, { fresh: 10 * MINUTE, keep: 10 * MINUTE }, () => loadSearchAll(q.trim(), { category }))
   },
 
   /**
@@ -361,9 +369,8 @@ export const api = {
    * while `searchAll` (which may wait on the outside search) is on its way. Fails
    * quietly on a server that does not know it yet.
    */
-  searchQuick: (q: string) => {
-    const key = lower(q.trim())
-    return cached(`search1:${key}`, { fresh: 2 * MINUTE, keep: 2 * MINUTE }, () => loadSearchAll(q.trim(), true, true))
+  searchQuick: (q: string, category?: SearchCategory) => {
+    return cached(`search1:${searchKey(q, category)}`, { fresh: 2 * MINUTE, keep: 2 * MINUTE }, () => loadSearchAll(q.trim(), { category, quick: true, retried: true }))
   },
 
   /**

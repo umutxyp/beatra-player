@@ -58,7 +58,7 @@ Om uit te loggen open je **Instellingen → Account** en klik je op **Uitloggen*
 - **Afspeellijsten**, **Gelikete nummers** en **Onlangs afgespeeld** staan in je **Bibliotheek**. Maak een afspeellijst met de **+** naast **Jouw afspeellijsten** in de zijbalk (of op beatra.app en in Discord; het zijn dezelfde afspeellijsten). In een afspeellijst kun je sorteren door op een kolomtitel te klikken, iets typen bij **Filteren**, meerdere nummers selecteren (Shift-klik of Ctrl/⌘-klik) en de nummers van je eigen afspeellijsten in een nieuwe volgorde slepen. Sleep nummers naar een afspeellijst in de zijbalk om ze eraan toe te voegen.
 - **Wachtrij**: gebruik **Hierna afspelen** of **Toevoegen aan wachtrij** bij elk nummer. Open de wachtrij vanuit de spelerbalk: je ziet **Hierna in de wachtrij** (wat je hebt toegevoegd), **Hierna uit** de lijst die je hebt gestart, **Automatisch afspelen** en de **Geschiedenis** van deze sessie. Sleep nummers om de volgorde te veranderen. **Shuffle** en **Herhalen** zitten in de spelerbalk.
 - **Afspelen vanuit**: de wachtrij en Speelt nu laten zien waar de muziek vandaan komt (een afspeellijst, een artiest, een mix of een zoekopdracht); klik erop om daar weer naartoe te gaan.
-- **Radio**: als je wachtrij op is, gaat de radio verder met aanbevelingen. Je kunt hem ook vanuit een nummer starten met **Radio starten**. Hij kiest bij voorkeur nummers waarvan tempo en toonsoort soepel aansluiten op het vorige nummer.
+- **Radio**: als je wachtrij op is, gaat de radio verder met aanbevelingen. Je kunt hem ook vanuit een nummer starten met **Radio starten**. Hij kiest bij voorkeur nummers waarvan tempo en toonsoort soepel aansluiten op het vorige nummer. De radio volgt de nummers die je zelf koos, niet zijn eigen keuzes.
 - **Songtekst**: wordt getoond bij nummers die er een hebben, waar mogelijk meelopend met de muziek. Klik op een regel om naar dat punt in het nummer te springen. Loopt de tekst voor of achter, verschuif hem dan voor dat nummer met **Timing** (−0,5 s / +0,5 s, of de toetsen **[** en **]**).
 - **Speelt nu**: open de weergave op volledig venster vanuit de spelerbalk.
 - **Minispeler**: een klein venster als je de muziek uit de weg wilt hebben; hij toont ook de regel die op dat moment gezongen wordt. Zet **Minispeler altijd bovenop** aan in **Instellingen → Algemeen** om hem boven andere vensters te houden.
@@ -121,7 +121,7 @@ In **Instellingen → Weergave**:
 - **Thema**: **Donker**, **Licht** of **Systeem** (volgt je computer; dit is de standaard).
 - **Accentkleur**: acht kleuren, of **Uit de hoes**, dat de kleur overneemt van de hoes van het nummer dat speelt.
 - **Compacte lijsten**: lagere rijen, zodat er meer nummers op het scherm passen.
-- **Hoesbeweging**: hoe de grote hoes beweegt in de weergave Speelt nu: **Stil**, **Puls** of **Gloed** (beide volgen de beat van de muziek) of **Plaat** (de hoes draait als een plaat zolang er muziek speelt). Met de sterretjesknop naast de hoes wissel je ertussen.
+- **Hoesbeweging**: hoe de grote hoes beweegt in de weergave Speelt nu: **Stil**, **Gloed** (een schijnsel in de kleuren van de hoes dat de muziek volgt) of **Plaat** (de hoes draait als een plaat zolang er muziek speelt). Met de sterretjesknop naast de hoes wissel je ertussen.
 
 ## Integraties
 

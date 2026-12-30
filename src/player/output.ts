@@ -12,6 +12,7 @@
  */
 
 import type { FxMode } from "./dsp-fx"
+import type { Bands } from "../lib/beat-core"
 
 export type EngineEvent = "time" | "ended" | "error" | "playing" | "pause" | "waiting" | "loaded"
 
@@ -72,8 +73,8 @@ export interface PlaybackEngine {
   readonly hasSource: boolean
   /** Peak of the mix just now (before volume); 0 = digital silence, -1 = unknown. */
   readonly level: number
-  /** The low end's strength just now, 0–1 (before volume); -1 = unknown (the native engine reports only the peak). */
-  readonly bass: number
+  /** How strong the low end, the middle and the top of what is heard at `now` (performance.now()) are, 0–1 (before volume); null = unknown. */
+  bands(now: number): Bands | null
   /** In a crossfade. */
   readonly fading: boolean
   /** Seconds of the song buffered ahead of the playhead. */

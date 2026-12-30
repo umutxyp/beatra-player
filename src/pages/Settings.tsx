@@ -30,6 +30,7 @@ import { InviteSetting } from "../ui/InviteSetting"
 import { SettingsSearch, focusFirstFound, useSettingsFind } from "../ui/SettingsSearch"
 import { SubscriptionSetting, useSubscriptionSection } from "../ui/SubscriptionSetting"
 import { Art, Segmented, Switch, VSlider } from "../ui/common"
+import { withRevision } from "../lib/interface"
 import { RELEASES_URL, checkForUpdates, restartToUpdate, updateStore, type UpdateStatus } from "../lib/update"
 
 const REPO = "https://github.com/umutxyp/beatra-player"
@@ -50,6 +51,8 @@ export function Settings() {
   const [version, setVersion] = useState("")
   const [repairing, setRepairing] = useState(false)
   const update = useStore(updateStore)
+  /** With the interface's own revision, when it was updated apart from the app: "0.3.26 · r2". */
+  const shownVersion = withRevision(version, update?.revision)
   const discord = useDiscordStatus(!!s?.discordPresence)
   const radio = useStore(playerStore, (p) => p.radio)
   // Settings → Premium subscription: only for a real subscription the account pays for, or Premium paid ahead (the server decides).
@@ -388,7 +391,7 @@ export function Settings() {
             )}
             <div className="setting">
               <div className="s-text">
-                <div>{fill(t.updateCurrent, { version })}</div>
+                <div>{fill(t.updateCurrent, { version: shownVersion })}</div>
                 <div className="s-hint" aria-live="polite">{updateLine(update, t)}</div>
               </div>
               {update?.managed ? null : update?.phase === "ready" ? (
@@ -420,7 +423,7 @@ export function Settings() {
               <button className="btn" onClick={() => void copyDiagnostics(t)}>
                 {t.copyDiagnostics}
               </button>
-              <button className="btn" onClick={() => void reportProblem(version)}>
+              <button className="btn" onClick={() => void reportProblem(shownVersion)}>
                 {t.reportOpen}
               </button>
             </div>
@@ -459,7 +462,7 @@ export function Settings() {
               <div className="s-text">
                 <div style={{ fontWeight: 650 }}>Beatra</div>
                 <div className="s-hint">
-                  {t.version} {version} · {t.openSource}
+                  {t.version} {shownVersion} · {t.openSource}
                 </div>
               </div>
               <button className="btn" onClick={() => openLink(REPO)}>

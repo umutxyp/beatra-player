@@ -1,6 +1,6 @@
 [package]
 name = "beatra-player"
-version = "0.3.25"
+version = "0.3.26"
 description = "Beatra for Windows, macOS and Linux"
 authors = ["Beatra"]
 license = "MIT"
@@ -49,6 +49,10 @@ keyring = { version = "3", features = ["apple-native", "windows-native", "sync-s
 souvlaki = "0.9"
 gethostname = "1.1"
 tauri-plugin-updater = "2"
+# Updates of the interface alone (interface.rs): the signature check the
+# updater uses, and gzip. Both already in the tree, same versions.
+minisign-verify = "0.3"
+flate2 = "1"
 sys-locale = "0.3"
 # The native audio engine (src/audio): output through the system's audio API,
 # AAC/MP4 and Opus/WebM decoding, resampling to the device rate, and the

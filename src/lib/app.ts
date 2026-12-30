@@ -6,7 +6,7 @@ import { invoke } from "@tauri-apps/api/core"
 import { imageUrl } from "./format"
 import { devlog } from "./devlog"
 import { clearCache, markStale, setCacheOwner, setDiskStore } from "./cache"
-import type { AuthStatus, Settings } from "./types"
+import type { AuthStatus, SearchCategory, Settings } from "./types"
 
 /** App-wide state that isn't the player: who is signed in, settings, toasts, navigation. */
 
@@ -306,7 +306,8 @@ export function holdToasts(hold: boolean) {
 
 export type Route =
   | { name: "home" }
-  | { name: "search"; q?: string }
+  /** `category`: the tile that was pressed; `q` is then its label. Gone as soon as the words are changed. */
+  | { name: "search"; q?: string; category?: SearchCategory }
   | { name: "liked" }
   | { name: "playlists" }
   | { name: "local" }

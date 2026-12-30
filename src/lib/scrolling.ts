@@ -6,7 +6,7 @@
  * cards passing under the still pointer go without hover: no highlight, no
  * button fading in and out, no `mouseenter` (which would start looking up the
  * song under it, see `warm` in player.ts) for every row that slides by. The
- * cover's beat in Now Playing rests meanwhile too (coverMotion.ts). It ends
+ * cover's glow in Now Playing rests meanwhile too (coverMotion.ts). It ends
  * 150 ms after the last scroll, or at once when the pointer really moves, so a
  * click right after scrolling still lands.
  *

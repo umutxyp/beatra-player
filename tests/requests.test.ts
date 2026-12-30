@@ -111,3 +111,28 @@ test("pictures: https, the site's own paths and the covers of own files", () => 
   assert.equal(imageUrl("/images/yt/x"), "https://beatra.app/images/yt/x")
   for (const other of ["localcover://localhost/x", "http://example.com/a.jpg", "file:///a.jpg", "javascript:alert(1)", 1, null]) assert.equal(imageUrl(other), null)
 })
+
+test("a category tile sends its id, typed words do not", async () => {
+  const sent: any[] = []
+  answer = (r: any) => (sent.push(r), { songs: [] })
+  await api.searchAll("Yağmurlu gün", "rainyDay")
+  await api.searchQuick("Yağmurlu gün", "rainyDay")
+  await api.searchAll("Yağmurlu gün")
+  const queries = sent.filter((r) => r.path === "/api/desktop/v1/search").map((r) => r.query)
+  assert.deepEqual(queries.map((q) => [q.q, q.category, q.quick]), [
+    ["Yağmurlu gün", "rainyDay", undefined],
+    ["Yağmurlu gün", "rainyDay", "1"],
+    ["Yağmurlu gün", undefined, undefined], // its own answer, not the tile's kept one
+  ])
+})
+
+test("a server that does not know the tiles is asked for the label", async () => {
+  const sent: any[] = []
+  rust.on("api_request", async (r: any) => {
+    sent.push(r.query)
+    return r.query.category ? { status: 400, data: { error: "invalid_query" } } : { status: 200, data: { songs: [] } }
+  })
+  const got = await api.searchAll("Odaklanma", "focus")
+  assert.deepEqual(got.songs, [])
+  assert.deepEqual(sent.map((q) => q.category), ["focus", undefined])
+})

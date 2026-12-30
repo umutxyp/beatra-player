@@ -8,6 +8,7 @@ import { onStale, peek, subscribe } from "../lib/cache"
 import { appVisibility } from "../lib/visibility"
 import { radioStep } from "../lib/select-core"
 import { onBackOnline } from "../lib/app"
+import { interfaceStage } from "../lib/interface"
 
 /**
  * Remote artwork. While it loads, or when there is none, a quiet tile of the
@@ -618,6 +619,7 @@ export class ErrorBoundary extends Component<
 
   componentDidCatch(error: unknown, info: ErrorInfo) {
     devlog.error(`interface (${this.props.where}) failed:`, error, info.componentStack ?? "")
+    if (this.props.where === "window") interfaceStage("failed")
   }
 
   private retry = () => this.setState({ failed: false })

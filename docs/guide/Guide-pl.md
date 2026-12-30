@@ -58,7 +58,7 @@ Aby się wylogować, otwórz **Ustawienia → Konto** i kliknij **Wyloguj się**
 - **Playlisty**, **Polubione utwory** i **Ostatnio odtwarzane** są w sekcji **Biblioteka**. Playlistę utworzysz przyciskiem **+** obok **Twoje playlisty** na pasku bocznym (albo na beatra.app i na Discordzie — to te same playlisty). W playliście możesz sortować utwory, klikając nagłówek kolumny, wpisywać tekst w polu **Filtruj**, zaznaczać kilka utworów (Shift+klik lub Ctrl/⌘+klik) i przeciągać utwory we własnych playlistach, żeby zmienić ich kolejność. Aby dodać utwory do playlisty, przeciągnij je na nią na pasku bocznym.
 - **Kolejka**: przy każdym utworze jest **Odtwórz jako następny** i **Dodaj do kolejki**. Kolejkę otwierasz z paska odtwarzacza: widać w niej **Następne w kolejce** (to, co dodałeś), **Następne z** (lista, którą włączyłeś), **Autoodtwarzanie** i **Historia** bieżącej sesji. Utwory możesz przeciągać, żeby zmienić ich kolejność. **Odtwarzaj losowo** i **Powtarzaj** znajdziesz na pasku odtwarzacza.
 - **Odtwarzane z**: kolejka i widok Teraz odtwarzane pokazują, skąd pochodzi muzyka (playlista, wykonawca, mix albo wyszukiwanie); kliknij źródło, żeby do niego wrócić.
-- **Radio**: gdy kolejka się skończy, radio gra dalej polecane utwory. Możesz je też włączyć od konkretnego utworu przez **Włącz radio**. Radio wybiera chętniej utwory, których tempo i tonacja płynnie nawiązują do poprzedniego.
+- **Radio**: gdy kolejka się skończy, radio gra dalej polecane utwory. Możesz je też włączyć od konkretnego utworu przez **Włącz radio**. Radio wybiera chętniej utwory, których tempo i tonacja płynnie nawiązują do poprzedniego. Podąża za utworami wybranymi przez ciebie, a nie za własnymi propozycjami.
 - **Tekst** jest wyświetlany dla utworów, które go mają, a tam, gdzie to możliwe, jest zsynchronizowany z muzyką. Kliknij wers, żeby do niego przeskoczyć. Jeśli tekst wyprzedza muzykę albo się spóźnia, użyj opcji **Synchronizacja** (−0,5 s / +0,5 s albo klawisze **[** i **]**), żeby przesunąć go dla tego utworu.
 - **Teraz odtwarzane**: widok na całe okno otwierasz z paska odtwarzacza.
 - **Miniodtwarzacz**: małe okno, gdy muzyka ma nie zajmować miejsca; pokazuje też aktualnie śpiewany wers. Włącz **Miniodtwarzacz zawsze na wierzchu** w **Ustawienia → Ogólne**, żeby był nad innymi oknami.
@@ -121,7 +121,7 @@ W **Ustawienia → Wygląd**:
 - **Motyw**: **Ciemny**, **Jasny** albo **Systemowy** (zgodny z ustawieniem komputera; to ustawienie domyślne).
 - **Kolor akcentu**: osiem kolorów albo **Z okładki**, czyli kolor okładki odtwarzanego utworu.
 - **Kompaktowe listy**: niższe wiersze utworów, więc na ekranie mieści się ich więcej.
-- **Ruch okładki**: jak porusza się duża okładka w widoku Teraz odtwarzane: **Bez ruchu**, **Puls** lub **Poświata** (oba podążają za rytmem muzyki) albo **Winyl** (okładka kręci się jak płyta, gdy gra muzyka). Przyciskiem z iskrą obok okładki przełączasz się między nimi.
+- **Ruch okładki**: jak porusza się duża okładka w widoku Teraz odtwarzane: **Bez ruchu**, **Poświata** (blask w kolorach okładki, który podąża za muzyką) albo **Winyl** (okładka kręci się jak płyta, gdy gra muzyka). Przyciskiem z iskrą obok okładki przełączasz się między nimi.
 
 ## Integracje
 

@@ -114,6 +114,7 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let theme = window_theme(&app.state::<AppState>().settings.get().theme);
     let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("Beatra")
+        .on_page_load(|w, p| crate::interface::page_loaded(&w, &p))
         // Files dropped on the window go to the page (Import playlist's drop
         // area); the app's own song dragging uses pointer events (src/ui/drag.ts).
         .disable_drag_drop_handler()
@@ -161,7 +162,7 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         use webkit2gtk::{SettingsExt, WebViewExt};
         if let Some(settings) = webview.inner().settings() {
             settings.set_enable_smooth_scrolling(true);
-            render_at_display_rate(&settings);
+            turn_off_features(&settings, &[NEAR_60_FPS, DAMAGE_COMPOSITING, DAMAGE_PROPAGATION]);
         }
     });
     // macOS: the same for WKWebView, which holds requestAnimationFrame (and
@@ -226,17 +227,30 @@ fn render_at_display_rate_macos(webview: *mut std::ffi::c_void) {
 }
 
 /// WebKitGTK 2.42 and newer can hold a page near 60 frames a second even on
-/// a faster display ("PreferPageRenderingUpdatesNear60FPS", on by default in
-/// some versions): scrolling then stops at 60 on a 144 or 240 Hz monitor.
-/// Turned off on the main window. The feature calls are looked up at run
-/// time, so an older WebKitGTK, which has none of them, simply skips this
-/// (linking them would stop the app from starting there).
+/// a faster display (on by default in some versions): scrolling then stops at
+/// 60 on a 144 or 240 Hz monitor. Off in the main window.
 #[cfg(target_os = "linux")]
-fn render_at_display_rate(settings: &webkit2gtk::Settings) {
+const NEAR_60_FPS: &std::ffi::CStr = c"PreferPageRenderingUpdatesNear60FPS";
+/// WebKitGTK redrawing only the parts of a frame it believes have changed (the
+/// "damage"; for its own drawing on by default since 2.54, for what it hands
+/// to the desktop since 2.50). A part it misses is left undrawn, and over an
+/// opaque background that can show as black; WebKit has had several such bugs,
+/// around scrolling and resizing. Off in the main window and the mini player:
+/// each frame is drawn whole.
+#[cfg(target_os = "linux")]
+const DAMAGE_COMPOSITING: &std::ffi::CStr = c"UseDamagingInformationForCompositing";
+#[cfg(target_os = "linux")]
+const DAMAGE_PROPAGATION: &std::ffi::CStr = c"PropagateDamagingInformation";
+
+/// Turns WebKitGTK features off, by identifier. The feature calls are looked
+/// up at run time, so an older WebKitGTK, which has none of them (or not one
+/// of the features), simply skips this (linking them would stop the app from
+/// starting there).
+#[cfg(target_os = "linux")]
+fn turn_off_features(settings: &webkit2gtk::Settings, features: &[&std::ffi::CStr]) {
     use std::ffi::{c_char, c_void, CStr};
     use webkit2gtk::glib::translate::ToGlibPtr;
 
-    const FEATURE: &CStr = c"PreferPageRenderingUpdatesNear60FPS";
     type GetAll = unsafe extern "C" fn() -> *mut c_void;
     type Length = unsafe extern "C" fn(*mut c_void) -> usize;
     type Get = unsafe extern "C" fn(*mut c_void, usize) -> *mut c_void;
@@ -276,10 +290,13 @@ fn render_at_display_rate(settings: &webkit2gtk::Settings) {
         for i in 0..length(list) {
             let feature = get(list, i);
             let id = if feature.is_null() { std::ptr::null() } else { identifier(feature) };
-            if !id.is_null() && CStr::from_ptr(id) == FEATURE {
+            if id.is_null() {
+                continue;
+            }
+            let id = CStr::from_ptr(id);
+            if features.contains(&id) {
                 set_enabled(settings.to_glib_none().0, feature, 0);
-                log::info!("webkit: {} off", FEATURE.to_string_lossy());
-                break;
+                log::info!("webkit: {} off", id.to_string_lossy());
             }
         }
         unref(list);
@@ -484,6 +501,14 @@ pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
     let builder = builder.background_color(solid(theme.unwrap_or(tauri::Theme::Dark)));
 
     let mini = builder.build()?;
+    // As in the main window (see DAMAGE_COMPOSITING).
+    #[cfg(target_os = "linux")]
+    let _ = mini.with_webview(|webview| {
+        use webkit2gtk::WebViewExt;
+        if let Some(settings) = webview.inner().settings() {
+            turn_off_features(&settings, &[DAMAGE_COMPOSITING, DAMAGE_PROPAGATION]);
+        }
+    });
     paint_solid(&mini);
     follow_system_theme(&mini);
     place_mini(app, &mini);

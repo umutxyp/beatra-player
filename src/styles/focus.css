@@ -445,7 +445,9 @@ html[dir="rtl"] .fb-photo-shade {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  margin-top: 14px;
+  margin-top: 8px;
+  /* Left to right in every language, as the player bar. */
+  direction: ltr;
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
@@ -454,24 +456,34 @@ html[dir="rtl"] .fb-photo-shade {
   text-align: end;
   min-width: 3.2em;
 }
-.focus-line {
-  height: 3px;
-  border-radius: 2px;
-  overflow: hidden;
+/* The player bar's slider, white on the picture in either theme. */
+.focus-progress .slider {
+  --ink-rgb: 255, 255, 255;
+  --slider-fill: rgba(255, 255, 255, 0.9);
+  --slider-fill-hot: #fff;
+  height: 22px;
+  cursor: pointer;
+}
+.focus-progress .slider .track {
   background: rgba(255, 255, 255, 0.2);
+  transition: height 0.2s ease;
 }
-.focus-line > div {
-  height: 100%;
-  border-radius: inherit;
-  background: rgba(255, 255, 255, 0.9);
-  transform-origin: left center;
-  will-change: transform;
+/* While the controls show, it is plain that it can be moved. */
+.focus-view:not(.idle) .focus-progress .slider .track {
+  height: 5px;
+  border-radius: 3px;
 }
-html[dir="rtl"] .focus-line > div {
-  transform-origin: right center;
+.focus-view:not(.idle) .focus-progress .slider .knob {
+  opacity: 1;
 }
-.focus-line > div.glide {
+.focus-progress .slider.glide:not(.dragging) .fill,
+.focus-progress .slider.glide:not(.dragging) .knob-rail {
   transition: transform 1s linear;
+}
+/* In the control bar (the Minimal theme). */
+.focus-bar .focus-progress {
+  width: clamp(180px, 26vw, 340px);
+  margin: 0 8px 0 10px;
 }
 
 /* The big cover (the Cover theme): sharp, with the soft shadow of a print lying on a surface. */
@@ -600,7 +612,7 @@ html[dir="rtl"] .focus-line > div {
   width: auto;
 }
 .layout-photo .focus-progress {
-  margin-top: 12px;
+  margin-top: 6px;
 }
 
 /* Minimal: pure black, the clock thin and dim, one line of song. */
@@ -1356,7 +1368,8 @@ html[data-power="lite"] .focus-custom {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
-  .focus-line > div.glide,
+  .focus-progress .slider.glide:not(.dragging) .fill,
+  .focus-progress .slider.glide:not(.dragging) .knob-rail,
   .focus-stage {
     transition: none;
   }

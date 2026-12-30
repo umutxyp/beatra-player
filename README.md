@@ -68,7 +68,9 @@ idles at a fraction of the memory of an Electron app.
   Premium paid in advance (bank transfer, crypto or a one-time payment) shows
   the day it ends and a button to add more time on beatra.app. Premium from a
   gift code or Discord has nothing to manage and shows no such section.
-- **Radio** – keeps going with recommendations once the queue ends. Songs whose
+- **Radio** – keeps going with recommendations once the queue ends. It follows
+  the songs you chose yourself, not its own picks, so it stays with what you
+  started: the genre, the years, the scene and the language. Songs whose
   tempo and key follow the current one move up a little, so transitions feel
   natural.
 - **Tempo and key** – measured on your computer from about 30 seconds of a song
@@ -92,12 +94,12 @@ idles at a fraction of the memory of an Electron app.
 - **Focus mode** – the whole screen becomes a big clock with the date and the
   song playing, over the blurred cover, a photo (mountain dawn, city at night,
   Milky Way), a flip clock, plain black or a picture of your own, with six clock
-  fonts. Press F to open it; the display stays awake while it is open, and the
-  computer still sleeps when you close the lid. Part of Premium where beatra.app
-  offers it.
+  fonts, and a slider for the song's time. Press F to open it; the display stays
+  awake while it is open, and the computer still sleeps when you close the lid.
+  Part of Premium where beatra.app offers it.
 - **Lyrics** – time-synced where available, in a full-window Now Playing view;
   click a line to jump there, and shift the timing per song if it is off. Its
-  big cover can stay still, pulse or glow with the beat, or spin like a record.
+  big cover can stay still, glow with the music, or spin like a record.
 - **Offline cache** – 1 to 50 GB (the largest sizes depend on your plan), always
   leaving at least 2 GB of the disk free; oldest songs go first; clear it any time.
   Without a connection the app still opens, plays what is stored and shows your
@@ -112,6 +114,8 @@ idles at a fraction of the memory of an Electron app.
   colours or one taken from the cover of the song playing, compact lists, and
   frosted-glass menus and bars. On modest computers Beatra picks lighter
   effects by itself, and while its window is hidden it draws nothing.
+- **Search by mood** – chill, workout, rainy day, 90s Turkish pop: type a mood, a
+  genre or an activity in any of the 30 languages and get songs of that kind.
 - **Search in Settings** – type a word (⌘F or Ctrl+F) and the option is there.
 - **Integrations** – ListenBrainz listens, a now playing file for OBS and other
   streaming apps, Discord status, a sleep timer.
@@ -119,7 +123,9 @@ idles at a fraction of the memory of an Electron app.
   Persian and Urdu.
 - **Updates** – automatic and signed; turned off in Settings, Beatra only tells
   you when a new version is out. Copies installed through Flatpak, the AUR or
-  Scoop are updated by that package manager instead.
+  Scoop are updated by that package manager instead. Small fixes to the
+  interface alone can arrive between releases, signed the same way
+  ([docs/ota.md](docs/ota.md)).
 
 | | |
 | --- | --- |
@@ -205,7 +211,7 @@ What the app sends, and to whom:
 | A random install ID, app version, OS family – once a minute | beatra.app | Counting installs and how many are online. Not linked to your account; the server keeps only a hash |
 | App version, OS family, language | beatra.app | Fetching service announcements (outages, important notices) |
 | Your time zone's offset from UTC (e.g. +180 minutes) | beatra.app | Showing your recap's favourite hour in your own time |
-| Update check | github.com | Automatic updates, or a notice of a new version when they are off (none for Flatpak, AUR and Scoop copies) |
+| Update check | github.com | Automatic updates (of the app, and of its interface between releases), or a notice of a new version when they are off (none for Flatpak, AUR and Scoop copies) |
 | Audio requests | YouTube | Songs are fetched by the app itself, on your computer |
 | The video id of a YouTube link you paste into Search | YouTube (oEmbed) | Showing the song's title and channel before it plays |
 | The song you are playing (title, artist, cover) | The Discord app on your computer | Settings → Show on Discord (on by default; turn it off there). For your own files only that you are listening to your own music, unless you turn on Show my own files too |

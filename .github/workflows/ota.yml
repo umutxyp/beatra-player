@@ -1,0 +1,189 @@
+# An update of the interface alone (html, js, css, languages) for a version of
+# Beatra that is already out, or its withdrawal. How and when: docs/ota.md.
+# What the app does with it: src-tauri/src/interface.rs.
+#
+# Published to a prerelease of its own, interface-v<version>, which is never
+# "latest": the version's release and the update feed are not touched. The app
+# asks for interface.json there.
+#
+# As in release.yml, building and signing never share a machine:
+#   build   – the packages' code runs here, with no secret: tests, the check
+#             that nothing but the interface changed since the version's tag,
+#             and the build.
+#   sign    – a fresh machine with the update key, given to one command: packs
+#             the built files (scripts/interface-bundle.mjs of the main branch,
+#             no packages) and signs the manifest with the Tauri CLI, installed
+#             from the lockfile with install scripts off.
+#   publish – may write releases, and has no key.
+name: ota
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "publish: a new interface. withdraw: back to the one of the release"
+        type: choice
+        options: [publish, withdraw]
+        default: publish
+      version:
+        description: "The version of Beatra it is for, e.g. 0.3.26"
+        type: string
+        required: true
+      ref:
+        description: "Branch or tag to build (its src-tauri must be that of the version's tag)"
+        type: string
+        default: main
+      notes:
+        description: "One line for the diagnostic log and the release page"
+        type: string
+        default: ""
+      dry_run:
+        description: "Dry run: build and sign, keep the files as artifacts, publish nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Serials are handed out one at a time.
+concurrency:
+  group: ota
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: From the main branch, for a published version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "$REF" != "refs/heads/main" ]; then echo "Run this workflow from main (got $REF); the branch to build is its own input."; exit 1; fi
+          if ! [[ "$VERSION" =~ ^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$ ]]; then echo "Not a version."; exit 1; fi
+          draft=$(gh release view "v$VERSION" -R "$REPOSITORY" --json isDraft --jq .isDraft)
+          if [ "$draft" != "false" ]; then echo "v$VERSION is not published."; exit 1; fi
+
+  build:
+    needs: check
+    if: inputs.action == 'publish'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: A commit of this repository's own branches
+        run: |
+          set -euo pipefail
+          git log -1 --format='%H %s'
+          if [ -z "$(git branch -r --contains HEAD)" ]; then echo "This commit is on no branch of this repository."; exit 1; fi
+      # No cache: what is built here is what people run.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - name: Only the interface changed since the version's tag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node scripts/interface-bundle.mjs check --app "$VERSION"
+      - run: npm test
+      - run: npm run check:locales
+      - run: npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 3
+
+  sign:
+    needs: [check, build]
+    if: ${{ !cancelled() && needs.check.result == 'success' && (needs.build.result == 'success' || (needs.build.result == 'skipped' && inputs.action == 'withdraw')) }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cache: nothing the build job wrote is read here but its artifact.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: inputs.action == 'publish'
+        with:
+          name: dist
+          path: ${{ runner.temp }}/dist
+      - name: Pack
+        env:
+          ACTION: ${{ inputs.action }}
+          VERSION: ${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+          FEED: https://github.com/${{ github.repository }}/releases/download/interface-v${{ inputs.version }}/interface.json
+        run: |
+          set -euo pipefail
+          published="$RUNNER_TEMP/published.json"
+          status=$(curl -sSL --proto '=https' --retry 3 --max-time 60 -o "$published" -w '%{http_code}' "$FEED")
+          case "$status" in
+            200) ;;
+            404) rm -f "$published" ;;
+            *) echo "The published manifest could not be read ($status)."; exit 1 ;;
+          esac
+          serial=$(node scripts/interface-bundle.mjs next --app "$VERSION" --published "$published")
+          if [ "$ACTION" = withdraw ]; then
+            node scripts/interface-bundle.mjs withdraw --app "$VERSION" --serial "$serial" --out out --notes "$NOTES"
+          else
+            node scripts/interface-bundle.mjs pack --app "$VERSION" --serial "$serial" --dist "$RUNNER_TEMP/dist" --out out --notes "$NOTES"
+          fi
+      - name: Sign the manifest
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npx --no-install tauri signer sign out/manifest.json > /dev/null
+      # Checked against the public key the app has, as the app does it.
+      - run: node scripts/interface-bundle.mjs seal --out out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: interface
+          path: |
+            out/interface.json
+            out/interface-*.bin
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: sign
+    if: ${{ !cancelled() && needs.sign.result == 'success' && !inputs.dry_run }}
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: interface
+          path: out
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          tag="interface-v$VERSION"
+          if ! gh release view "$tag" -R "$REPOSITORY" > /dev/null 2>&1; then
+            gh release create "$tag" -R "$REPOSITORY" --target "$SHA" --prerelease --latest=false \
+              --title "Interface updates for $VERSION" \
+              --notes "Small fixes to the interface of Beatra $VERSION, which the app fetches by itself. There is nothing to download here: the app itself is at https://github.com/$REPOSITORY/releases/tag/v$VERSION"
+          fi
+          # The archive first, under a name never used before; then the manifest
+          # that points to it, the one file that is replaced.
+          for f in out/interface-*.bin; do
+            if [ -e "$f" ]; then gh release upload "$tag" "$f" -R "$REPOSITORY"; fi
+          done
+          gh release upload "$tag" out/interface.json -R "$REPOSITORY" --clobber

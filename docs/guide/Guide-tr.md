@@ -58,7 +58,7 @@ Tarayıcı sekmesini kapatırsan ya da web sitesinde İptal'e basarsan Beatra be
 - **Çalma listeleri**, **Beğenilen şarkılar** ve **Son çalınanlar** **Kitaplık** içinde. Yeni bir çalma listesini kenar çubuğunda **Çalma listelerin** başlığının yanındaki **+** ile oluşturursun (beatra.app'te ve Discord'da da oluşturabilirsin; hepsi aynı çalma listeleridir). Bir çalma listesinde sütun başlığına tıklayarak sıralayabilir, **Filtrele** alanına yazarak listeyi daraltabilir, birden fazla şarkı seçebilir (Shift ya da Ctrl/⌘ ile tıklayarak) ve kendi çalma listendeki şarkıları sürükleyerek yeniden dizebilirsin. Şarkıları bir çalma listesine eklemek için kenar çubuğundaki listenin üzerine sürükle.
 - **Sıra**: herhangi bir şarkıda **Sıradaki olarak çal** ya da **Sıraya ekle**'yi kullan. Sırayı oynatıcı çubuğundan açtığında **Sıraya eklediklerin** (senin eklediğin şarkılar), başlattığın listede sırada olanlar (**Ardından**), **Otomatik çalma** ve bu oturumun **Geçmiş**'i görünür. Şarkıların yerini sürükleyerek değiştirebilirsin. **Karıştır** ve **Tekrarla** oynatıcı çubuğunda.
 - **Çalma kaynağı**: sıra ve "Şu an çalıyor" görünümü, müziğin nereden çaldığını (bir çalma listesi, sanatçı, mix ya da arama) gösterir; oraya geri dönmek için üzerine tıkla.
-- **Radyo**: sıran bittiğinde radyo önerilerle çalmaya devam eder. Bir şarkıdan **Radyoyu başlat** ile de açabilirsin. Radyo, temposu ve tonu bir öncekinden pürüzsüzce devam eden şarkıları tercih eder.
+- **Radyo**: sıran bittiğinde radyo önerilerle çalmaya devam eder. Bir şarkıdan **Radyoyu başlat** ile de açabilirsin. Radyo, temposu ve tonu bir öncekinden pürüzsüzce devam eden şarkıları tercih eder. Kendi seçtiklerini değil, senin seçtiğin şarkıları takip eder.
 - **Sözler**: sözü olan şarkılarda gösterilir, mümkün olduğunda müzikle eş zamanlı akar. Bir satıra tıklarsan şarkı o yere atlar. Sözler müziğin önünde ya da gerisinde kalıyorsa **Zamanlama** ile (−0,5 sn / +0,5 sn ya da **[** ve **]** tuşları) o şarkı için kaydırabilirsin.
 - **Şu an çalıyor**: tam pencere görünümünü oynatıcı çubuğundan açarsın.
 - **Mini oynatıcı**: müziğin göz önünde durmasını istemediğinde küçük bir pencere; o an söylenen söz satırını da gösterir. Diğer pencerelerin üstünde kalması için **Ayarlar → Genel** altında **Mini oynatıcıyı her zaman üstte tut**'u aç.
@@ -121,7 +121,7 @@ Yine **Ayarlar → Ses** altında: **Çıkış aygıtı**, sesin nereden çıkac
 - **Tema**: **Koyu**, **Açık** ya da **Sistem** (bilgisayarının ayarını izler; varsayılan budur).
 - **Vurgu rengi**: sekiz renkten biri ya da çalan şarkının kapağından rengini alan **Kapak rengi**.
 - **Kompakt listeler**: şarkı satırları daha ince olur, ekrana daha çok şarkı sığar.
-- **Kapak hareketi**: tam ekran oynatıcıdaki büyük kapağın nasıl hareket edeceği: **Sabit**, **Nabız** ya da **Işıltı** (ikisi de müziğin ritmine uyar) veya **Plak** (müzik çalarken plak gibi döner). Kapağın yanındaki ışıltılı düğmeyle de bunlar arasında geçebilirsin.
+- **Kapak hareketi**: tam ekran oynatıcıdaki büyük kapağın nasıl hareket edeceği: **Sabit**, **Işıltı** (kapağın kendi renklerinde, müziği takip eden bir ışık) veya **Plak** (müzik çalarken plak gibi döner). Kapağın yanındaki ışıltılı düğmeyle de bunlar arasında geçebilirsin.
 
 ## Entegrasyonlar
 

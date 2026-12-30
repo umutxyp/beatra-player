@@ -5,6 +5,7 @@ import "./compat"
 import "@fontsource-variable/inter"
 import "./styles/app.css"
 import { applyStoredAppearance, installAppearance } from "./lib/theme"
+import { interfaceStage, reportDrawn } from "./lib/interface"
 
 // The theme and accent last drawn, before anything is painted (src/lib/theme.ts).
 applyStoredAppearance()
@@ -74,6 +75,8 @@ async function start() {
       if (!(e.target instanceof Element && e.target.closest("input, textarea, [contenteditable]"))) e.preventDefault()
     })
 
+  // Everything is there and ran; from here on it waits for the settings and the sign-in.
+  interfaceStage("running")
   void Promise.allSettled([loadSettings().then(applyAudioSettings), refreshAuth()]).then(async () => {
     // Settings decide the appearance from here on (with "From artwork", the playing song's cover).
     const [{ playerStore }, { settingsStore }] = await Promise.all([import("./player/player"), import("./lib/app")])
@@ -91,11 +94,19 @@ async function start() {
       if (s && q.get("compact")) s.compactLists = true
     }
     installAppearance(settingsStore, { get: cover, subscribe: playerStore.subscribe })
-    createRoot(document.getElementById("root")!).render(<App />)
+    const root = document.getElementById("root")!
+    createRoot(root).render(<App />)
+    reportDrawn(root)
     void import("./lib/deeplink").then((d) => d.installDeepLinks())
     // ListenBrainz, Last.fm and the now playing file: they report only while turned on.
     void import("./lib/integrations").then((m) => m.startIntegrations())
-  })
+  }).catch(failed)
 }
 
-void start()
+/** An updated interface that cannot start is taken back at once (src/lib/interface.ts). */
+function failed(error: unknown) {
+  interfaceStage("failed")
+  throw error
+}
+
+start().catch(failed)

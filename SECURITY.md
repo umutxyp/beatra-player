@@ -61,6 +61,17 @@ beatra.app, or degrade the service for others.
   running no dependency code but the Tauri CLI (installed from the lockfile,
   install scripts off) and reading no cache. Releases are published as drafts
   and reach the update feed only when published by hand.
+- Interface updates (`interface.rs`, [docs/ota.md](docs/ota.md)): the app's own
+  pages can be replaced between releases by a bundle for exactly the version
+  that runs. Its manifest is signed with the update key and checked in Rust, on
+  arrival and on every start, before anything in it is used; it binds the
+  version, a serial that only goes up, and the archive's SHA-256. Https from
+  this repository's releases only, sizes capped, nothing unpacked to disk. The
+  pages must carry the compiled-in Content-Security-Policy, and what a window
+  may call stays decided by the program. A bundle whose page does not report
+  that it works is dropped for good. The program itself is never changed this
+  way, and copies updated by a package manager never fetch one. Like the
+  releases, bundles are built in a job without secrets and signed in another.
 - Announcements (`/api/desktop/v1/announcements`): re-validated in Rust before
   the UI sees them (plain text, length limits, direction-override characters
   removed; links only to `beatra.app` or this repository) and rendered as text,

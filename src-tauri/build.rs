@@ -70,6 +70,7 @@ fn main() {
             "update_status",
             "update_check",
             "update_restart",
+            "interface_stage",
             "controls_update",
             "notify_track",
             // one notification for new releases of followed artists

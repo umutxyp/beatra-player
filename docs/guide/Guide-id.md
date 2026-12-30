@@ -58,7 +58,7 @@ Untuk keluar, buka **Pengaturan → Akun** lalu klik **Keluar**. Jika Anda kelua
 - **Playlist**, **Lagu yang Disukai**, dan **Baru Diputar** ada di **Koleksi**. Buat playlist dengan tombol **+** di samping **Playlist kamu** di bilah samping (atau di beatra.app dan di Discord; playlist-nya tetap sama). Di dalam playlist, Anda bisa mengurutkan lagu dengan mengklik judul kolom, mengetik di **Filter**, memilih beberapa lagu sekaligus (Shift-klik atau Ctrl/⌘-klik), dan menyeret lagu di playlist Anda sendiri untuk mengubah urutannya. Seret lagu ke sebuah playlist di bilah samping untuk menambahkannya.
 - **Antrean**: gunakan **Putar berikutnya** atau **Tambahkan ke antrean** pada lagu mana pun. Buka antrean dari bilah pemutar: di sana ada **Berikutnya di antrean** (lagu yang Anda tambahkan), **Berikutnya dari** daftar yang Anda putar, **Putar otomatis**, dan **Riwayat** sesi ini. Seret lagu untuk mengubah urutannya. **Acak** dan **Ulangi** ada di bilah pemutar.
 - **Diputar dari**: antrean dan tampilan sedang diputar menunjukkan asal musik yang sedang diputar (playlist, artis, mix, atau pencarian); klik untuk kembali ke sana.
-- **Radio**: saat antrean habis, radio melanjutkan dengan lagu rekomendasi. Anda juga bisa memulainya dari sebuah lagu dengan **Mulai radio**. Radio mengutamakan lagu yang tempo dan nadanya menyambung dengan lagu sebelumnya.
+- **Radio**: saat antrean habis, radio melanjutkan dengan lagu rekomendasi. Anda juga bisa memulainya dari sebuah lagu dengan **Mulai radio**. Radio mengutamakan lagu yang tempo dan nadanya menyambung dengan lagu sebelumnya. Radio mengikuti lagu yang Anda pilih sendiri, bukan pilihannya sendiri.
 - **Lirik**: tampil untuk lagu yang memilikinya, dan tersinkron dengan waktu jika tersedia. Klik sebuah baris untuk melompat ke bagian itu. Jika lirik muncul terlalu cepat atau terlambat, gunakan **Sinkronisasi** (−0,5 dtk / +0,5 dtk, atau tombol **[** dan **]**) untuk menggesernya khusus untuk lagu itu.
 - **Sedang diputar**: buka tampilan satu jendela penuh dari bilah pemutar.
 - **Pemutar mini**: jendela kecil saat Anda ingin musik tidak menghalangi; jendela ini juga menampilkan baris lirik yang sedang dinyanyikan. Aktifkan **Pemutar mini selalu di atas** di **Pengaturan → Umum** agar jendela itu tetap di atas jendela lain.
@@ -121,7 +121,7 @@ Di **Pengaturan → Tampilan**:
 - **Tema**: **Gelap**, **Terang**, atau **Sistem** (mengikuti komputer Anda; ini pilihan bawaan).
 - **Warna aksen**: delapan warna, atau **Dari sampul**, yang mengambil warna dari sampul lagu yang sedang diputar.
 - **Daftar ringkas**: baris lagu lebih pendek, sehingga lebih banyak lagu muat di layar.
-- **Gerakan sampul**: cara sampul besar bergerak di tampilan Sedang diputar: **Diam**, **Denyut**, atau **Pendar** (keduanya mengikuti ketukan musik), atau **Piringan hitam** (sampul berputar seperti piringan hitam selama musik diputar). Tombol kilau di samping sampul juga bisa berpindah di antara pilihan itu.
+- **Gerakan sampul**: cara sampul besar bergerak di tampilan Sedang diputar: **Diam**, **Pendar** (cahaya dengan warna sampul yang mengikuti musik), atau **Piringan hitam** (sampul berputar seperti piringan hitam selama musik diputar). Tombol kilau di samping sampul juga bisa berpindah di antara pilihan itu.
 
 ## Integrasi
 

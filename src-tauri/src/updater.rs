@@ -20,6 +20,9 @@
 //! updated by that manager: Beatra then never checks, downloads or installs
 //! anything itself, and Settings says where updates come from (`managed`).
 //!
+//! Between releases the interface alone can be updated: interface.rs, asked
+//! after each check here.
+//!
 //! Status changes reach the UI as "update:status" events.
 
 use std::sync::OnceLock;
@@ -65,6 +68,8 @@ pub enum Phase {
 pub struct UpdateStatus {
     pub phase: Phase,
     pub current: String,
+    /// The interface bundle shown, if any (interface.rs): "0.3.26 · r2".
+    pub revision: Option<u64>,
     pub version: Option<String>,
     pub notes: Option<String>,
     /// 0..=1 while downloading, when the size is known.
@@ -221,6 +226,7 @@ async fn set(app: &AppHandle, change: impl FnOnce(&mut UpdateStatus)) {
     let mut inner = state.updater.inner.lock().await;
     change(&mut inner.status);
     inner.status.current = env!("CARGO_PKG_VERSION").into();
+    inner.status.revision = crate::interface::revision();
     inner.status.managed = managed().map(Into::into);
     let _ = app.emit("update:status", inner.status.clone());
 }
@@ -236,6 +242,7 @@ async fn set_progress(app: &AppHandle, fraction: f32) {
     }
     inner.status.progress = Some(fraction);
     inner.status.current = env!("CARGO_PKG_VERSION").into();
+    inner.status.revision = crate::interface::revision();
     inner.status.managed = managed().map(Into::into);
     let _ = app.emit("update:status", inner.status.clone());
 }
@@ -292,6 +299,10 @@ async fn run(app: &AppHandle, manual: bool) -> AppResult<()> {
             s.progress = None;
         })
         .await;
+    }
+    // The version is settled: a fix of the interface alone for it, if there is one.
+    if result.is_ok() {
+        crate::interface::check(app, manual).await;
     }
     result.map_err(|e| if e == "network" { AppError::Network } else { AppError::Unavailable })
 }
@@ -473,6 +484,7 @@ pub fn install_on_exit(app: &AppHandle) {
 pub async fn update_status(state: State<'_, AppState>) -> AppResult<UpdateStatus> {
     let mut status = state.updater.inner.lock().await.status.clone();
     status.current = env!("CARGO_PKG_VERSION").into();
+    status.revision = crate::interface::revision();
     status.managed = managed().map(Into::into);
     Ok(status)
 }

@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
-import { fill, useT, type Dict } from "../lib/i18n"
+import { fill, useT } from "../lib/i18n"
 import { api, ApiError, cacheKeys } from "../lib/api"
 import { peek } from "../lib/cache"
 import { authStore, navigate } from "../lib/app"
@@ -12,7 +12,7 @@ import { lower } from "../lib/text"
 import { linkService } from "../lib/import/services"
 import { clearRecentSearches, forgetSearch, recentSearchesStore, rememberSearch } from "../lib/recent"
 import { mergeSuggestions, popularFor, suggestKey, type Suggestion } from "../lib/suggest-core"
-import type { SearchResults, TopResult, Track } from "../lib/types"
+import type { SearchCategory, SearchResults, TopResult, Track } from "../lib/types"
 import { playTracks } from "../player/player"
 import { ArtistCard, PlaylistCard, openArtist, playArtist } from "../ui/Cards"
 import { Page } from "../ui/Shell"
@@ -26,7 +26,7 @@ import { loadLocalTracks, localTracksStore } from "../lib/local"
 
 type Filter = "all" | "songs" | "artists" | "playlists" | "library"
 
-export function Search({ q = "" }: { q?: string }) {
+export function Search({ q = "", category }: { q?: string; category?: SearchCategory }) {
   const t = useT()
   const [input, setInput] = useState(q)
   const [results, setResults] = useState<(SearchResults & { q: string }) | null>(null)
@@ -48,6 +48,8 @@ export function Search({ q = "" }: { q?: string }) {
   const link = pastedLink(input)
 
   useEffect(() => setInput(q), [q])
+  // The pressed tile, while its label is what the field says.
+  const kind = input.trim() === q ? category : undefined
   useEffect(() => {
     inputRef.current?.focus()
   }, [])
@@ -67,7 +69,7 @@ export function Search({ q = "" }: { q?: string }) {
     let fullDone = false
     setLoading(true)
     const timer = setTimeout(() => {
-      api.searchQuick(query).then(
+      api.searchQuick(query, kind).then(
         (r) => {
           if (!alive || fullDone) return
           setResults({ q: query, ...r })
@@ -75,7 +77,7 @@ export function Search({ q = "" }: { q?: string }) {
         },
         () => {}, // the full search answers for both
       )
-      api.searchAll(query).then(
+      api.searchAll(query, kind).then(
         (r) => {
           fullDone = true
           if (!alive) return
@@ -95,7 +97,7 @@ export function Search({ q = "" }: { q?: string }) {
       alive = false
       clearTimeout(timer)
     }
-  }, [input, t, attempt, offline])
+  }, [input, kind, t, attempt, offline])
 
   // Popular searches while typing: asked after a short pause (one request per
   // typed text, kept ten minutes), shown only for the text they were asked for.
@@ -117,12 +119,13 @@ export function Search({ q = "" }: { q?: string }) {
   // What is opened or played from the results teaches the search (counted on the server, once a day per result).
   const picked = (type: "artist" | "song" | "playlist" | "video", id: string | null | undefined, position: number) => {
     if (!results) return
-    api.searchPicked(results.q, { type, id, position })
+    // What a tile led to says nothing about the words on it.
+    if (!kind) api.searchPicked(results.q, { type, id, position })
     rememberSearch(results.q)
   }
-  const runSearch = (query: string) => {
+  const runSearch = (query: string, category?: SearchCategory) => {
     setInput(query)
-    navigate({ name: "search", q: query.trim() }, true)
+    navigate({ name: "search", q: query.trim(), category }, true)
     rememberSearch(query)
     inputRef.current?.focus()
   }
@@ -389,8 +392,8 @@ export function Search({ q = "" }: { q?: string }) {
   )
 }
 
-/** Moods and genres to start from, each a search. Colours drawn here: no artwork of anyone's. */
-const MOODS: { id: keyof Dict["moods"]; from: string; to: string }[] = [
+/** Moods and genres to start from, each a search for music of that kind (its id says which, in every language). Colours drawn here: no artwork of anyone's. */
+const MOODS: { id: SearchCategory; from: string; to: string }[] = [
   { id: "chill", from: "#2f80ed", to: "#56ccf2" },
   { id: "focus", from: "#4b6cb7", to: "#182848" },
   { id: "workout", from: "#f12711", to: "#f5af19" },
@@ -405,7 +408,7 @@ const MOODS: { id: keyof Dict["moods"]; from: string; to: string }[] = [
   { id: "lofi", from: "#c471f5", to: "#7f53ac" },
 ]
 
-function BrowseMoods({ onPick }: { onPick: (query: string) => void }) {
+function BrowseMoods({ onPick }: { onPick: (query: string, category: SearchCategory) => void }) {
   const t = useT()
   return (
     <section className="section">
@@ -417,7 +420,7 @@ function BrowseMoods({ onPick }: { onPick: (query: string) => void }) {
       </div>
       <div className="mood-grid">
         {MOODS.map((m) => (
-          <button key={m.id} type="button" className="mood-tile" style={{ backgroundImage: `linear-gradient(135deg, ${m.from}, ${m.to})` }} onClick={() => onPick(t.moods[m.id])}>
+          <button key={m.id} type="button" className="mood-tile" style={{ backgroundImage: `linear-gradient(135deg, ${m.from}, ${m.to})` }} onClick={() => onPick(t.moods[m.id], m.id)}>
             <span>{t.moods[m.id]}</span>
           </button>
         ))}

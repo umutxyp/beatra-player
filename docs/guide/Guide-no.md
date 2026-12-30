@@ -58,7 +58,7 @@ For å logge ut åpner du **Innstillinger → Konto** og klikker på **Logg ut**
 - **Spillelister**, **Likte sanger** og **Nylig spilt** ligger i **Bibliotek**. Lag en spilleliste med **+** ved siden av **Spillelistene dine** i sidepanelet (eller på beatra.app og i Discord – det er de samme spillelistene). I en spilleliste kan du sortere ved å klikke på en kolonneoverskrift, skrive i **Filtrer**, merke flere låter (Shift-klikk eller Ctrl/⌘-klikk) og dra låtene i dine egne spillelister i en ny rekkefølge. Dra låter til en spilleliste i sidepanelet for å legge dem til der.
 - **Kø**: bruk **Spill neste** eller **Legg til i kø** på hvilken som helst låt. Åpne køen fra spillerlinjen: den viser **Neste i køen** (det du har lagt til), **Neste fra** listen du startet, **Autoavspilling** og **Historikk** for denne økten. Dra låtene for å endre rekkefølgen. **Bland** og **Gjenta** finner du i spillerlinjen.
 - **Spilles fra**: køen og Spilles nå viser hvor musikken kommer fra (en spilleliste, en artist, en miks eller et søk); klikk på det for å gå tilbake dit.
-- **Radio**: når køen er tom, fortsetter radioen med anbefalinger. Du kan også starte den fra en låt med **Start radio**. Den foretrekker låter der tempo og toneart glir naturlig videre fra forrige låt.
+- **Radio**: når køen er tom, fortsetter radioen med anbefalinger. Du kan også starte den fra en låt med **Start radio**. Den foretrekker låter der tempo og toneart glir naturlig videre fra forrige låt. Den følger låtene du selv har valgt, ikke sine egne valg.
 - **Sangtekst**: vises for låter som har det, tidssynkronisert der det finnes. Klikk på en linje for å hoppe dit i låten. Hvis teksten kommer for tidlig eller for sent, kan du forskyve den for akkurat den låten med **Synkronisering** (−0,5 s / +0,5 s, eller tastene **[** og **]**).
 - **Spilles nå**: åpne visningen i hele vinduet fra spillerlinjen.
 - **Minispiller**: et lite vindu for når du vil ha musikken ut av veien; den viser også linjen som synges akkurat nå. Slå på **Hold minispilleren øverst** under **Innstillinger → Generelt** for å holde den over andre vinduer.
@@ -121,7 +121,7 @@ Under **Innstillinger → Utseende**:
 - **Tema**: **Mørkt**, **Lyst** eller **System** (følger datamaskinen din; dette er standard).
 - **Aksentfarge**: åtte farger, eller **Fra omslaget**, som henter fargen fra omslaget til låten som spilles.
 - **Kompakte lister**: lavere låtrader, så flere får plass på skjermen.
-- **Omslagsbevegelse**: hvordan det store omslaget beveger seg i visningen Spilles nå: **Stille**, **Puls** eller **Glød** (begge følger takten i musikken) eller **Plate** (det snurrer som en vinylplate mens musikken spiller). Med gnistknappen ved siden av omslaget bytter du mellom dem.
+- **Omslagsbevegelse**: hvordan det store omslaget beveger seg i visningen Spilles nå: **Stille**, **Glød** (et skjær i omslagets farger som følger musikken) eller **Plate** (det snurrer som en vinylplate mens musikken spiller). Med gnistknappen ved siden av omslaget bytter du mellom dem.
 
 ## Integrasjoner
 

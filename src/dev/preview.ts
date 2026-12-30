@@ -279,7 +279,7 @@ const settings = {
   developerMode: false,
   discordPresence: true,
   discordOwnFiles: false,
-  coverMotion: "pulse",
+  coverMotion: "glow",
 }
 
 const user = { id: "1", name: "Alex Morgan", avatar: null, plan: { tier: "free", isPremium: false }, links: { premium: "", account: "" } }
@@ -388,6 +388,8 @@ export function installPreview() {
           return "0.1.0"
         case "announcements_fetch":
           return []
+        case "interface_stage":
+          return null
         case "update_status": {
           // #preview/settings?update=ready|error|available|managed shows those states.
           const phase = new URLSearchParams(location.hash.split("?")[1] ?? "").get("update")

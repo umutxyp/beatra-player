@@ -621,8 +621,8 @@ fn the_thread_rests_when_nothing_plays_and_looks_closer_at_the_moments_that_need
 }
 
 #[test]
-fn the_low_end_follows_the_kick_not_the_cymbals() {
-    use super::mixer::low_end;
+fn the_bands_tell_the_kick_from_the_voice_and_the_cymbals() {
+    use super::mixer::Bands;
     let rate = 48_000u32;
     let tone = |hz: f32, amp: f32| -> Vec<f32> {
         (0..4096).flat_map(|i| {
@@ -631,19 +631,96 @@ fn the_low_end_follows_the_kick_not_the_cymbals() {
         }).collect()
     };
     let measure = |block: &[f32]| {
-        let mut lp = 0.0;
-        // The filter settles over the first block; the second is what counts.
-        low_end(&block[..2048], &mut lp, rate);
-        low_end(&block[2048..], &mut lp, rate)
+        let mut bands = Bands::default();
+        // The filters settle over the first half; the second is what counts.
+        bands.read(&block[..4096], rate);
+        bands.read(&block[4096..], rate)
     };
-    let kick = measure(&tone(60.0, 0.5));
-    let cymbal = measure(&tone(5000.0, 0.5));
-    assert!(kick > 0.6, "60 Hz at half scale: {kick}");
-    assert!(cymbal < 0.05, "5 kHz at half scale: {cymbal}");
-    assert_eq!(measure(&vec![0.0; 8192]), 0.0);
+    let [low, mid, top] = measure(&tone(60.0, 0.5));
+    assert!(low > 0.6 && low > mid * 1.5 && top < 0.1, "60 Hz: {low} {mid} {top}");
+    let [low, mid, top] = measure(&tone(1000.0, 0.5));
+    assert!(mid > 0.6 && mid > low * 3.0, "1 kHz: {low} {mid} {top}");
+    let [low, mid, top] = measure(&tone(10_000.0, 0.5));
+    assert!(top > 0.6 && low < 0.05 && top > mid, "10 kHz: {low} {mid} {top}");
+    assert_eq!(measure(&vec![0.0; 8192]), [0.0; 3]);
     // Never above 1.
-    let loud = measure(&tone(40.0, 1.0));
-    assert!((0.0..=1.0).contains(&loud));
+    assert!(measure(&tone(40.0, 1.0)).iter().all(|v| (0.0..=1.0).contains(v)));
+}
+
+/// Silence, then a loud tone from `at` seconds on.
+struct Knock {
+    at: f64,
+    pos: u64,
+}
+
+impl PcmSource for Knock {
+    fn rate(&self) -> u32 {
+        RATE
+    }
+    fn duration(&self) -> Option<f64> {
+        Some(6.0)
+    }
+    fn describe(&self) -> String {
+        "knock".into()
+    }
+    fn seek(&mut self, sec: f64) -> Result<(), SourceError> {
+        self.pos = (sec * RATE as f64) as u64;
+        Ok(())
+    }
+    fn next(&mut self, out: &mut Vec<f32>) -> Result<bool, SourceError> {
+        out.clear();
+        if self.pos >= 6 * RATE as u64 {
+            return Ok(false);
+        }
+        for i in self.pos..self.pos + 1024 {
+            let t = i as f64 / RATE as f64;
+            let v = if t < self.at { 0.0 } else { 0.5 * (t * 1000.0 * std::f64::consts::TAU).sin() as f32 };
+            out.extend([v, v]);
+        }
+        self.pos += 1024;
+        Ok(true)
+    }
+}
+
+#[test]
+fn a_beat_is_told_with_the_time_it_is_heard() {
+    let mut h = harness();
+    h.mixer.test_meter();
+    h.load(song(Knock { at: 1.0, pos: 0 }));
+    // What the callback played so far, and what each report said would be heard when.
+    let mut told: Vec<(f64, f32)> = Vec::new();
+    let mut heard_at = None;
+    let mut played = 0usize;
+    while played < RATE as usize * 2 {
+        let out = h.run(256);
+        if heard_at.is_none() {
+            heard_at = out.chunks_exact(2).position(|f| f[0].abs() > 0.05).map(|i| (played + i) as f64 / RATE as f64 * 1000.0);
+        }
+        played += 256;
+        let now = played as f64 / RATE as f64 * 1000.0;
+        // What the mixer reported by itself meanwhile, and what is left.
+        let mut reports: Vec<StateEvent> = std::mem::take(&mut *h.rec.states.lock().unwrap());
+        reports.push(h.mixer.snapshot_event());
+        for r in reports.iter().flat_map(|e| e.beat.chunks_exact(4)) {
+            told.push((now + r[0] as f64, r[2]));
+        }
+    }
+    let heard_at = heard_at.expect("the sound came out");
+    let said = told.iter().find(|(_, mid)| *mid > 0.3).expect("the reading came").0;
+    assert!((said - heard_at).abs() < 20.0, "heard at {heard_at} ms, told {said} ms");
+    // Told in order, about one every 11 ms.
+    assert!(told.windows(2).all(|w| w[1].0 >= w[0].0 - 2.0));
+    assert!(told.len() > 150, "{}", told.len());
+}
+
+#[test]
+fn nobody_watching_nothing_is_read() {
+    let mut h = harness();
+    h.load(song(Synth::new(RATE, 5.0, 0.4, false)));
+    h.run(RATE / 4);
+    if !super::METER_WANTED.load(Ordering::Relaxed) {
+        assert!(h.mixer.snapshot_event().beat.is_empty());
+    }
 }
 
 #[test]

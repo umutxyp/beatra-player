@@ -16,7 +16,7 @@ import { KEY_NAMES } from "../analysis/analyze"
 import { fill } from "../lib/i18n"
 import { artworkLargest } from "../lib/artwork-core"
 import { settingsStore, toast, updateSettings } from "../lib/app"
-import { COVER_MOTIONS, isCoverMotion, useCoverBeat, type CoverMotion } from "./coverMotion"
+import { COVER_MOTIONS, isCoverMotion, useCoverGlow, type CoverMotion } from "./coverMotion"
 
 /** Full-window now playing: big artwork over its own blurred colours, lyrics alongside. */
 export function NowPlaying() {
@@ -32,7 +32,7 @@ export function NowPlaying() {
   })
   const features = useStore(featuresStore, (all) => (track?.videoId ? all[track.videoId] ?? null : null))
   const motionPref = useStore(settingsStore, (st) => st?.coverMotion)
-  const motion: CoverMotion = isCoverMotion(motionPref) ? motionPref : "pulse"
+  const motion: CoverMotion = isCoverMotion(motionPref) ? motionPref : "glow"
 
   useEffect(() => {
     if (!open) return
@@ -74,7 +74,7 @@ export function NowPlaying() {
   }, [visible])
   if (!mounted || !track) return null
   const art = artworkAt(track.artwork, "lg")
-  const motionNames: Record<CoverMotion, string> = { still: t.coverMotionStill, pulse: t.coverMotionPulse, glow: t.coverMotionGlow, vinyl: t.coverMotionVinyl }
+  const motionNames: Record<CoverMotion, string> = { still: t.coverMotionStill, glow: t.coverMotionGlow, vinyl: t.coverMotionVinyl }
   const nextMotion = COVER_MOTIONS[(COVER_MOTIONS.indexOf(motion) + 1) % COVER_MOTIONS.length]
   return (
     <section ref={view} className={`now-view ${shown ? "open" : ""}`} aria-hidden={!open} aria-label={t.nowPlaying}>
@@ -164,8 +164,8 @@ export function NowPlaying() {
  * The big cover: always a square of one size (the frame sets it; the picture
  * fills it, whatever its own shape), with YouTube's sharpest thumbnail laid
  * over the usual one once it has loaded, and the chosen motion
- * (ui/coverMotion.ts): the beat scales the frame, the glow is a blurred copy
- * behind it, the record turns the picture.
+ * (ui/coverMotion.ts): the glow is two blurred copies behind it that follow the
+ * music, the record turns the picture.
  */
 function BigCover({ track, art, motion }: { track: Track; art: string | null; motion: CoverMotion }) {
   // Playing or paused only moves the cover: read here, so pressing play does
@@ -175,17 +175,22 @@ function BigCover({ track, art, motion }: { track: Track; art: string | null; mo
   // The sharper picture's state: loading, shown, or not there (then never asked again for this song).
   const [sharpState, setSharpState] = useState<"loading" | "ready" | "none">("loading")
   useEffect(() => setSharpState("loading"), [sharp])
-  const beat = useRef<HTMLDivElement>(null)
-  const glow = useRef<HTMLDivElement>(null)
-  useCoverBeat(motion, playing, beat, glow)
+  const halo = useRef<HTMLDivElement>(null)
+  const rim = useRef<HTMLDivElement>(null)
+  useCoverGlow(motion, playing, trackKey(track), halo, rim)
   const glowSrc = sharpState === "ready" && sharp ? sharp : art
   return (
-    <div ref={beat} className={`big-art-wrap motion-${motion} ${playing ? "" : "paused"}`}>
-      {/* The beat moves the frame; the picture in it is the blurred one (app.css). */}
+    <div className={`big-art-wrap motion-${motion} ${playing ? "" : "paused"}`}>
+      {/* The music moves the frames; the pictures in them are the blurred ones (app.css). */}
       {motion === "glow" && glowSrc && (
-        <div ref={glow} className="art-glow" aria-hidden="true">
-          <img src={cachedImage(glowSrc) ?? glowSrc} alt="" referrerPolicy="no-referrer" draggable={false} />
-        </div>
+        <>
+          <div ref={halo} className="art-glow" aria-hidden="true">
+            <img src={cachedImage(glowSrc) ?? glowSrc} alt="" referrerPolicy="no-referrer" draggable={false} />
+          </div>
+          <div ref={rim} className="art-glow rim" aria-hidden="true">
+            <img src={cachedImage(glowSrc) ?? glowSrc} alt="" referrerPolicy="no-referrer" draggable={false} />
+          </div>
+        </>
       )}
       <div className="cover-disc">
         <div className="cover-spin">

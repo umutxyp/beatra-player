@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react"
-import { BeatFollower } from "../lib/beat-core"
+import { GlowFollower, type Glow } from "../lib/beat-core"
 import { meter } from "../player/player"
 import { ipc } from "../lib/ipc"
 import { appVisibility } from "../lib/visibility"
@@ -8,7 +8,7 @@ import { isScrolling, onScrolling } from "../lib/scrolling"
 import type { Settings } from "../lib/types"
 
 export type CoverMotion = Settings["coverMotion"]
-export const COVER_MOTIONS: readonly CoverMotion[] = ["still", "pulse", "glow", "vinyl"]
+export const COVER_MOTIONS: readonly CoverMotion[] = ["still", "glow", "vinyl"]
 
 export function isCoverMotion(v: unknown): v is CoverMotion {
   return typeof v === "string" && (COVER_MOTIONS as readonly string[]).includes(v)
@@ -22,9 +22,8 @@ export function prefersLessMotion(): boolean {
 let meterOn = false
 const meterUsers = new Set<object>()
 /**
- * The native engine reports quicker, with the low end, only while a beat is
- * drawn: here, and focus mode's glow (ui/FocusMode.tsx), each as `user`. On
- * while either wants it, so one closing does not stop the other's.
+ * The native engine measures the bands, and reports quicker, only while a glow
+ * is drawn, each as `user`: on while any wants it.
  */
 export function wantMeter(user: object, on: boolean) {
   if (on) meterUsers.add(user)
@@ -36,45 +35,44 @@ export function wantMeter(user: object, on: boolean) {
 }
 
 /**
- * The big cover's beat in Now Playing ("pulse" and "glow"): on each frame the
- * low end of the music (the peak, on the native engine) goes through a
- * BeatFollower and the result goes straight to the elements' style, without
- * React. The loop runs only while the view is open, the music plays and the
- * window is in view; it then eases the cover back to rest and stops. While the
- * listener scrolls (the lyrics, the songs up next) the cover rests too, so
- * every frame goes to the scrolling, and it picks the beat up again after.
- * "still" and "vinyl" (a CSS animation) run nothing here.
+ * The big cover's glow in Now Playing: on each frame the bands heard at that
+ * moment (player.ts `meter`) go through a GlowFollower, and the result straight
+ * to the elements' style, without React. Two layers behind the cover, both the
+ * cover's own colours, blurred (app.css):
+ * - `halo`, wide and soft: swells on the kick, wider and stronger the fuller
+ *   the music is, and turns slowly, so its colours wander;
+ * - `rim`, close to the edge: lights up with the kick and glints with the
+ *   hi-hats.
+ *
+ * The loop runs only while the view is open, the music plays and the window is
+ * in view; it then eases the glow back to rest and stops. While the listener
+ * scrolls (the lyrics, the songs up next) it rests too, so every frame goes to
+ * the scrolling, and it picks the music up again after. "still" and "vinyl" (a
+ * CSS animation) run nothing here. `song`: another one is measured afresh.
  */
-export function useCoverBeat(motion: CoverMotion, playing: boolean, beat: RefObject<HTMLElement | null>, glow: RefObject<HTMLElement | null>) {
-  const follower = useRef(new BeatFollower())
+export function useCoverGlow(motion: CoverMotion, playing: boolean, song: string, halo: RefObject<HTMLElement | null>, rim: RefObject<HTMLElement | null>) {
+  const follower = useRef(new GlowFollower())
+  useEffect(() => follower.current.reset(), [song])
   useEffect(() => {
-    const beatEl = beat.current
-    const clear = () => {
-      if (beatEl) beatEl.style.transform = ""
-      if (glow.current) {
-        glow.current.style.opacity = ""
-        glow.current.style.transform = ""
-      }
-    }
-    if ((motion !== "pulse" && motion !== "glow") || prefersLessMotion() || !beatEl) {
-      clear()
-      return
-    }
+    if (motion !== "glow" || prefersLessMotion()) return
     const f = follower.current
     let frame = 0
     let last = performance.now()
-    let running = playing && !appVisibility.hidden && !isScrolling()
-    if (running) f.reset()
+    let turn = 0
+    const canRun = () => playing && !appVisibility.hidden && !isScrolling()
+    let running = canRun()
 
-    const draw = (v: number) => {
-      if (motion === "pulse") {
-        beatEl.style.transform = v > 0 ? `scale(${(1 + v * 0.06).toFixed(4)})` : ""
-      } else if (glow.current) {
-        glow.current.style.opacity = (0.3 + v * 0.7).toFixed(3)
-        glow.current.style.transform = `scale(${(0.9 + v * 0.22).toFixed(4)})`
+    const draw = (g: Glow) => {
+      if (halo.current) {
+        halo.current.style.opacity = (0.24 + g.body * 0.42 + g.kick * 0.34).toFixed(3)
+        halo.current.style.transform = `scale(${(0.95 + g.body * 0.12 + g.kick * 0.1).toFixed(4)}) rotate(${turn.toFixed(2)}deg)`
+      }
+      if (rim.current) {
+        rim.current.style.opacity = Math.min(1, g.body * 0.26 + g.kick * 0.58 + g.air * 0.26).toFixed(3)
+        rim.current.style.transform = `scale(${(0.985 + g.kick * 0.03 + g.air * 0.008).toFixed(4)})`
       }
     }
-    // A modest device draws the beat at 30 frames a second.
+    // A modest device draws the glow at 30 frames a second.
     const minDt = powerStore.get() === "lite" ? 30 : 0
     const tick = (now: number) => {
       frame = 0
@@ -85,16 +83,11 @@ export function useCoverBeat(motion: CoverMotion, playing: boolean, beat: RefObj
       }
       last = now
       if (running && !minDt) watchFrame(dt)
-      let v: number
-      if (running) {
-        const bass = meter.bass
-        v = f.step(bass >= 0 ? bass : meter.level, dt)
-      } else {
-        v = f.decay(dt)
-      }
-      draw(v)
-      // On while playing; once stopped, only until the cover is back at rest.
-      if (running || v > 0) frame = requestAnimationFrame(tick)
+      const g = running ? f.step(meter.bands(performance.now()), dt) : f.decay(dt)
+      turn = (turn + (Math.min(dt, 250) / 1000) * (2 + g.body * 7)) % 360
+      draw(g)
+      // On while playing; once stopped, only until the glow is back at rest.
+      if (running || g.kick + g.body + g.air > 0) frame = requestAnimationFrame(tick)
     }
     const start = () => {
       if (!frame) {
@@ -105,22 +98,19 @@ export function useCoverBeat(motion: CoverMotion, playing: boolean, beat: RefObj
     // Out of view (minimized, hidden in the tray, another tab of the system):
     // no frames at all; back in view, it picks up where the music is.
     const onVisibility = () => {
-      running = playing && !appVisibility.hidden && !isScrolling()
+      running = canRun()
       wantMeter(f, playing && !appVisibility.hidden)
       if (appVisibility.hidden) {
         cancelAnimationFrame(frame)
         frame = 0
-        f.reset()
-        draw(0)
-      } else if (running) {
-        f.reset()
+      } else {
         start()
       }
     }
-    // Scrolling: the cover eases to rest (the loop stops once it is there);
-    // afterwards the beat goes on from the music as it is then.
+    // Scrolling: the glow eases to rest (the loop stops once it is there);
+    // afterwards it goes on from the music as it is then.
     const offScrolling = onScrolling(() => {
-      running = playing && !appVisibility.hidden && !isScrolling()
+      running = canRun()
       if (running) start()
     })
     appVisibility.addEventListener("visibilitychange", onVisibility)
@@ -131,7 +121,6 @@ export function useCoverBeat(motion: CoverMotion, playing: boolean, beat: RefObj
       appVisibility.removeEventListener("visibilitychange", onVisibility)
       wantMeter(f, false)
       cancelAnimationFrame(frame)
-      clear()
     }
-  }, [motion, playing, beat, glow])
+  }, [motion, playing, halo, rim])
 }

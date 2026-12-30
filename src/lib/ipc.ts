@@ -171,7 +171,7 @@ export const ipc = {
 
   /** Settings → Audio → Output: the devices the music can come out of (audio/mod.rs). */
   audioDevices: () => invoke<AudioDevices>("audio_devices"),
-  /** Quick reports with the low end, while the cover's beat is drawn (src/ui/coverMotion.ts). */
+  /** Quick reports with the bands of the music, while the cover's glow is drawn (src/ui/coverMotion.ts). */
   audioMeter: (on: boolean) => invoke<void>("audio_meter", { on }),
   /** A device's id from audioDevices, or null for the system's default. Music moves at once. */
   setOutputDevice: (id: string | null) => invoke<Settings & PlatformSettings>("settings_set", { patch: { outputDevice: id } }),

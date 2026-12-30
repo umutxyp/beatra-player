@@ -525,11 +525,12 @@ pub async fn audio_load(
 /// mini player; windows.rs memory_follow): the mixer reports once a second,
 /// except near a song's end, where the crossfade and the next song are timed.
 pub static MAIN_HIDDEN: AtomicBool = AtomicBool::new(false);
-/// Now Playing shows the cover's beat (src/ui/coverMotion.ts): the mixer
-/// reports 25 times a second, with the low end of what it played.
+/// Now Playing shows the cover's glow (src/ui/coverMotion.ts): the mixer
+/// reports 25 times a second, with the strength of three bands and when each
+/// reading is heard.
 pub static METER_WANTED: AtomicBool = AtomicBool::new(false);
 
-/// The page wants the quick reports for the cover's beat, or no longer does.
+/// The page wants the quick reports for the cover's glow, or no longer does.
 #[tauri::command]
 pub fn audio_meter(on: bool) -> AppResult<()> {
     METER_WANTED.store(on, Ordering::Relaxed);

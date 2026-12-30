@@ -576,7 +576,7 @@ pub fn recent(n: usize) -> Vec<String> {
 pub fn log_environment() {
     log::info!(
         "Beatra {} on {} {} ({}), webview {}",
-        env!("CARGO_PKG_VERSION"),
+        crate::interface::version(),
         std::env::consts::OS,
         os_version(),
         std::env::consts::ARCH,
@@ -606,7 +606,7 @@ fn log_text(app: &tauri::AppHandle) -> String {
          equalizer {eq}, volume {volume:.2}, cache limit {cache} MB, language {language}\n\
          Lines: {count}\n\
          ────────────────────────────────────────\n",
-        version = env!("CARGO_PKG_VERSION"),
+        version = crate::interface::version(),
         now = clock(now_millis()),
         os = std::env::consts::OS,
         os_version = os_version(),

@@ -86,9 +86,9 @@ pub struct Settings {
     pub accent: String,
     /// Shorter song rows.
     pub compact_lists: bool,
-    /// How the big cover in Now Playing moves: "still", "pulse" (with the
-    /// beat; the default), "glow" (a halo in its colours, with the beat) or
-    /// "vinyl" (turns like a record while playing). src/ui/coverMotion.ts.
+    /// How the big cover in Now Playing moves: "still", "glow" (a halo
+    /// in its colours that follows the music; the default) or "vinyl" (turns
+    /// like a record while playing). src/ui/coverMotion.ts.
     pub cover_motion: String,
 
     // ── Integrations: ListenBrainz and the now playing file ──
@@ -122,7 +122,7 @@ fn theme_before_choice() -> String {
 }
 pub const ACCENTS: &[&str] = &["beatra", "purple", "pink", "red", "orange", "yellow", "green", "teal", "artwork"];
 /// The ways the big cover in Now Playing can move (src/ui/coverMotion.ts).
-pub const COVER_MOTIONS: &[&str] = &["still", "pulse", "glow", "vinyl"];
+pub const COVER_MOTIONS: &[&str] = &["still", "glow", "vinyl"];
 /// The sound effects (src/player/dsp-fx.ts FX_MODES).
 pub const FX_MODES: &[&str] = &["off", "8d", "hall", "wide", "karaoke", "lofi", "nextroom"];
 /// The effect amount of new installs (and of a file with a broken one).
@@ -173,7 +173,7 @@ impl Default for Settings {
             theme: "system".into(),
             accent: "beatra".into(),
             compact_lists: false,
-            cover_motion: "pulse".into(),
+            cover_motion: "glow".into(),
             listenbrainz_enabled: false,
             lastfm_enabled: true,
             now_playing_file_enabled: false,
@@ -270,7 +270,8 @@ impl Settings {
             self.accent = "beatra".into();
         }
         if !COVER_MOTIONS.contains(&self.cover_motion.as_str()) {
-            self.cover_motion = "pulse".into();
+            // "pulse" (until 0.3.25) among them.
+            self.cover_motion = "glow".into();
         }
         // Integrations: a template on one line, of at most 200 characters; an absolute folder.
         if !crate::nowplaying_file::format_ok(&self.now_playing_format) || self.now_playing_format.trim().is_empty() {
@@ -564,17 +565,17 @@ mod crossfade_default {
 
     #[test]
     fn cover_motion_is_one_of_the_known_ways() {
-        // A file from before the option, and a new install: the beat.
+        // A file from before the option, and a new install: the glow.
         let old: Settings = serde_json::from_str(r#"{"volume":0.5,"settingsVersion":3}"#).unwrap();
-        assert_eq!(old.sanitized().cover_motion, "pulse");
-        assert_eq!(Settings::default().cover_motion, "pulse");
+        assert_eq!(old.sanitized().cover_motion, "glow");
+        assert_eq!(Settings::default().cover_motion, "glow");
         for way in super::COVER_MOTIONS {
             let s: Settings = serde_json::from_str(&format!(r#"{{"coverMotion":"{way}"}}"#)).unwrap();
             assert_eq!(s.sanitized().cover_motion, *way);
         }
-        for bad in ["", "Pulse", "spin", "pulse ", "url(x)"] {
+        for bad in ["", "Glow", "spin", "glow ", "url(x)", "pulse"] {
             let s = Settings { cover_motion: bad.into(), ..Settings::default() }.sanitized();
-            assert_eq!(s.cover_motion, "pulse", "{bad:?}");
+            assert_eq!(s.cover_motion, "glow", "{bad:?}");
         }
     }
 

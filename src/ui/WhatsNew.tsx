@@ -5,7 +5,7 @@ import { openLink } from "../lib/app"
 import { RELEASES_URL } from "../lib/update"
 import { versionsToShow } from "../lib/versions"
 import { Dialog } from "./Dialog"
-import { Chart, Clock, CloudOff, Discord, Download, LinkIcon, ListMusic, Mic, Note, Palette, Search, Sliders, Sparkle } from "./icons"
+import { Chart, Clock, CloudOff, Discord, Download, Focus, LinkIcon, ListMusic, Mic, Note, Palette, Radio, Search, Sliders, Sparkle } from "./icons"
 import { SpeedFast } from "./fx-icons"
 import { Keyboard } from "./states"
 import { FolderIcon } from "../pages/LocalFiles"
@@ -28,6 +28,15 @@ interface Highlight {
 }
 
 const RELEASES: { version: string; highlights: (t: Dict) => Highlight[] }[] = [
+  {
+    version: "0.3.26",
+    highlights: (t) => [
+      { icon: <Radio size={22} />, title: t.news.steadyTitle, text: t.news.steadyText },
+      { icon: <Search size={22} />, title: t.news.moodTitle, text: t.news.moodText },
+      { icon: <Sparkle size={22} />, title: t.news.lightTitle, text: t.news.lightText },
+      { icon: <Focus size={22} />, title: t.news.seekTitle, text: t.news.seekText },
+    ],
+  },
   {
     version: "0.3.25",
     highlights: (t) => [

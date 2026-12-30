@@ -93,7 +93,7 @@ function pageFor(route: Route) {
     case "home":
       return <Home />
     case "search":
-      return <Search q={route.q} />
+      return <Search q={route.q} category={route.category} />
     case "liked":
       return <Liked />
     case "recent":

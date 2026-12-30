@@ -9,10 +9,10 @@ import { navigate, toast } from "../lib/app"
 import { planStore, showPremium } from "../lib/plan"
 import { powerStore } from "../lib/power"
 import { appVisibility } from "../lib/visibility"
-import { next, playerStore, previous, timeStore, toggle } from "../player/player"
+import { next, playerStore, previous, seek, timeStore, toggle } from "../player/player"
 import { adStore } from "../player/ads"
 import { setNowPlaying } from "./ui"
-import { Art, usePresence } from "./common"
+import { Art, Slider, usePresence } from "./common"
 import { prefersLessMotion } from "./coverMotion"
 import { Close, Next, Pause, Play, Prev, Sliders } from "./icons"
 import { FOCUS_THEMES, coverPalette, focusPicture, focusPrefs, loadFocusPicture, setFocusPrefs, type FocusBackdrop } from "./focus/prefs"
@@ -192,6 +192,8 @@ function FocusView({ open }: { open: boolean }) {
         </div>
       </div>
       <div className="focus-bar">
+        {/* The Minimal theme shows no progress of its own: it comes with the controls. */}
+        {layout === "minimal" && track && !ad && <Progress />}
         {(track || ad) && <Transport playing={playing} ad={ad} />}
         <button
           type="button"
@@ -304,13 +306,16 @@ const Transport = memo(function Transport({ playing, ad }: { playing: boolean; a
   )
 })
 
-/** The song's progress: a thin line and the times, drawn once a second (not while hidden). */
+/**
+ * The song's time, to drag or click for another spot (as in the player bar): a
+ * thin line that stands out while the controls show. Drawn once a second (not
+ * while hidden).
+ */
 const Progress = memo(function Progress() {
   const t = useT()
   const position = useVisibleStore(timeStore, (s) => Math.floor(s.position))
   const duration = useVisibleStore(timeStore, (s) => Math.floor(s.duration))
   const playing = useStore(playerStore, (s) => s.playing)
-  const fraction = duration > 0 ? Math.min(1, position / duration) : 0
   // A step of a second glides over that second; a seek or a new song jumps.
   const last = useRef(position)
   const glide = playing && position - last.current > 0 && position - last.current <= 1.5
@@ -318,9 +323,7 @@ const Progress = memo(function Progress() {
   return (
     <div className="focus-progress">
       <span>{formatTime(position)}</span>
-      <div className="focus-line" role="progressbar" aria-label={t.seekBar} aria-valuemin={0} aria-valuemax={duration} aria-valuenow={position}>
-        <div className={glide ? "glide" : ""} style={{ transform: `scaleX(${fraction})` }} />
-      </div>
+      <Slider className={glide ? "glide" : ""} label={t.seekBar} value={Math.min(position, duration)} max={duration} onCommit={seek} tip={formatTime} valueText={(v) => `${formatTime(v)} / ${formatTime(duration)}`} />
       <span>{formatTime(duration)}</span>
     </div>
   )
@@ -458,7 +461,7 @@ function useFocusKeys(open: boolean, root: RefObject<HTMLDivElement | null>, wak
         if (!e.repeat) toggle()
       } else if (e.key === "Tab" && root.current) {
         const scope = root.current.querySelector<HTMLElement>(".focus-custom") ?? root.current
-        const items = [...scope.querySelectorAll<HTMLElement>("button:not([disabled])")]
+        const items = [...scope.querySelectorAll<HTMLElement>("button:not([disabled]), [role=slider]")]
         if (!items.length) return
         e.preventDefault()
         const i = items.indexOf(document.activeElement as HTMLElement)

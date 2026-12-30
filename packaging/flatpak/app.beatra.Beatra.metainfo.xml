@@ -108,6 +108,20 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.26" date="2026-12-30">
+      <description>
+        <p>A radio that stays with the songs you chose, a search that understands moods in any language, and a fix for black areas on Linux.</p>
+        <ul>
+          <li>The radio follows the songs you chose yourself, not its own picks</li>
+          <li>Moods, genres and activities can be searched for in your own language</li>
+          <li>The glow around the big cover follows the drums, the cymbals and the loudness of the song</li>
+          <li>Focus mode has a slider for the song's time, and Previous goes straight to the song before</li>
+          <li>Long titles no longer push the lyrics out of the window</li>
+          <li>A fix for black areas after resizing or scrolling</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.26</url>
+    </release>
     <release version="0.3.25" date="2026-12-29">
       <description>
         <p>Slowed, slow motion, sped up and nightcore, a search in Settings, and an equalizer and effects that sound right.</p>

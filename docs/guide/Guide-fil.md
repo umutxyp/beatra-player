@@ -58,7 +58,7 @@ Para mag-log out, buksan ang **Mga Setting → Account** at i-click ang **Mag-lo
 - Nasa **Library** ang **Mga Playlist**, **Mga Nagustuhang Kanta** at **Kamakailang Pinatugtog**. Gumawa ng playlist gamit ang **+** sa tabi ng **Mga playlist mo** sa sidebar (o sa beatra.app at sa Discord; iisa lang ang mga playlist na ito). Sa loob ng playlist, puwede kang mag-sort sa pag-click ng pamagat ng column, mag-type sa **I-filter**, pumili ng ilang kanta (Shift-click o Ctrl/⌘-click) at i-drag ang mga kanta ng sarili mong playlist para ayusin ang pagkakasunod-sunod. I-drag ang mga kanta sa isang playlist sa sidebar para idagdag ang mga ito.
 - **Queue**: gamitin ang **I-play sa susunod** o **Idagdag sa queue** sa kahit anong kanta. Buksan ang queue mula sa player bar: makikita roon ang **Susunod sa queue** (ang mga idinagdag mo), **Susunod mula sa** listahang sinimulan mo, **Autoplay** at ang **History** ng session na ito. I-drag ang mga kanta para ayusin ang pagkakasunod-sunod. Nasa player bar ang **I-shuffle** at **Ulitin**.
 - **Tumutugtog mula sa**: ipinapakita ng queue at ng view na Tumutugtog ngayon kung saan galing ang musika (isang playlist, artist, mix o paghahanap); i-click ito para bumalik doon.
-- **Radio**: kapag naubos ang queue mo, magtutuloy ang radio gamit ang mga rekomendasyon. Puwede mo rin itong simulan mula sa isang kanta gamit ang **Simulan ang radio**. Mas pinipili nito ang mga kantang ang tempo at key ay maayos na sumusunod sa naunang kanta.
+- **Radio**: kapag naubos ang queue mo, magtutuloy ang radio gamit ang mga rekomendasyon. Puwede mo rin itong simulan mula sa isang kanta gamit ang **Simulan ang radio**. Mas pinipili nito ang mga kantang ang tempo at key ay maayos na sumusunod sa naunang kanta. Sinusundan nito ang mga kantang ikaw ang pumili, hindi ang sarili nitong mga pinili.
 - **Liriko**: lumalabas para sa mga kantang mayroon nito, at naka-sync sa oras kung available. Mag-click ng isang linya para tumalon doon. Kung nauuna o nahuhuli ang liriko, gamitin ang **Timing** (−0.5 s / +0.5 s, o ang mga key na **[** at **]**) para i-adjust ito para sa kantang iyon.
 - **Tumutugtog ngayon**: buksan ang full-window view mula sa player bar.
 - **Mini player**: maliit na window para hindi nakaharang ang musika; ipinapakita rin nito ang linya ng liriko na kinakanta. I-on ang **Panatilihing nasa ibabaw ang mini player** sa **Mga Setting → Pangkalahatan** para manatili ito sa ibabaw ng ibang window.
@@ -121,7 +121,7 @@ Sa **Mga Setting → Itsura**:
 - **Tema**: **Madilim**, **Maliwanag** o **System** (sinusunod ang computer mo; ito ang default).
 - **Kulay ng accent**: walong kulay, o **Mula sa cover**, na kumukuha ng kulay mula sa cover ng tumutugtog na kanta.
 - **Siksik na listahan**: mas maiikling row ng kanta, kaya mas marami ang kasya sa screen.
-- **Galaw ng cover**: kung paano gagalaw ang malaking cover sa Tumutugtog ngayon: **Nakatigil**, **Pintig** o **Liwanag** (parehong sumusunod sa beat ng musika) o **Plaka** (umiikot ito na parang plaka habang tumutugtog ang musika). Mapapalitan mo rin ang mga ito gamit ang kumikislap na button sa tabi ng cover.
+- **Galaw ng cover**: kung paano gagalaw ang malaking cover sa Tumutugtog ngayon: **Nakatigil**, **Liwanag** (ilaw sa mga kulay ng cover na sumusunod sa musika) o **Plaka** (umiikot ito na parang plaka habang tumutugtog ang musika). Mapapalitan mo rin ang mga ito gamit ang kumikislap na button sa tabi ng cover.
 
 ## Mga integration
 

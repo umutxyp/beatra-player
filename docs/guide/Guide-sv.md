@@ -58,7 +58,7 @@ För att logga ut öppnar du **Inställningar → Konto** och klickar på **Logg
 - **Spellistor**, **Gillade låtar** och **Nyligen spelat** finns i ditt **Bibliotek**. Skapa en spellista med **+** bredvid **Dina spellistor** i sidofältet (eller på beatra.app och i Discord – det är samma spellistor). I en spellista kan du sortera genom att klicka på en kolumnrubrik, skriva i **Filtrera**, markera flera låtar (Skift-klicka eller Ctrl/⌘-klicka) och dra låtarna i dina egna spellistor till en ny ordning. Dra låtar till en spellista i sidofältet för att lägga till dem där.
 - **Kö**: använd **Spela härnäst** eller **Lägg till i kön** på valfri låt. Öppna kön från spelarfältet: där ser du **Näst på tur i kön** (det du har lagt till), **Näst på tur från** listan du startade, **Autouppspelning** och **Historik** för den här sessionen. Dra i låtarna för att ändra ordningen. **Blanda** och **Upprepa** finns i spelarfältet.
 - **Spelas från**: kön och Spelas nu visar var musiken kommer ifrån (en spellista, en artist, en mix eller en sökning); klicka på det för att gå tillbaka dit.
-- **Radio**: när kön tar slut fortsätter radion med rekommendationer. Du kan också starta den från en låt med **Starta radio**. Den föredrar låtar vars tempo och tonart följer naturligt på den föregående.
+- **Radio**: när kön tar slut fortsätter radion med rekommendationer. Du kan också starta den från en låt med **Starta radio**. Den föredrar låtar vars tempo och tonart följer naturligt på den föregående. Den följer låtarna du själv valt, inte sina egna val.
 - **Låttext**: visas för låtar som har det, tidssynkad där det finns. Klicka på en rad för att hoppa dit i låten. Om texten ligger före eller efter kan du flytta den för just den låten med **Synk** (−0,5 s / +0,5 s, eller tangenterna **[** och **]**).
 - **Spelas nu**: öppna helfönstervyn från spelarfältet.
 - **Minispelare**: ett litet fönster för när du vill ha musiken ur vägen; den visar också raden som sjungs just nu. Slå på **Håll minispelaren överst** under **Inställningar → Allmänt** så ligger den ovanför andra fönster.
@@ -121,7 +121,7 @@ Under **Inställningar → Utseende**:
 - **Tema**: **Mörkt**, **Ljust** eller **System** (följer datorn; det är standard).
 - **Accentfärg**: åtta färger, eller **Från omslaget**, som tar färgen från omslaget till låten som spelas.
 - **Kompakta listor**: lägre låtrader, så att fler får plats på skärmen.
-- **Omslagsrörelse**: hur det stora omslaget rör sig i vyn Spelas nu: **Stilla**, **Puls** eller **Glöd** (båda följer musikens takt) eller **Skiva** (det snurrar som en vinylskiva medan musiken spelas). Med gnistknappen bredvid omslaget växlar du mellan dem.
+- **Omslagsrörelse**: hur det stora omslaget rör sig i vyn Spelas nu: **Stilla**, **Glöd** (ett sken i omslagets färger som följer musiken) eller **Skiva** (det snurrar som en vinylskiva medan musiken spelas). Med gnistknappen bredvid omslaget växlar du mellan dem.
 
 ## Integrationer
 

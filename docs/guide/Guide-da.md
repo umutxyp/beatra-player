@@ -58,7 +58,7 @@ For at logge ud åbner du **Indstillinger → Konto** og klikker på **Log ud**.
 - **Playlister**, **Synes godt om-sange** og **Senest afspillet** ligger i dit **Bibliotek**. Opret en playliste med **+** ud for **Dine playlister** i sidepanelet (eller på beatra.app og i Discord – det er de samme playlister). I en playliste kan du sortere ved at klikke på en kolonneoverskrift, skrive i **Filtrér**, markere flere sange (Shift-klik eller Ctrl/⌘-klik) og trække sangene i dine egne playlister i en ny rækkefølge. Træk sange hen på en playliste i sidepanelet for at føje dem til den.
 - **Kø**: brug **Afspil som det næste** eller **Føj til kø** på en hvilken som helst sang. Åbn køen fra afspillerlinjen: den viser **Næste i køen** (det, du selv har tilføjet), **Næste fra** den liste, du startede, **Autoafspilning** og **Historik** for denne session. Træk i sangene for at ændre rækkefølgen. **Bland** og **Gentag** sidder i afspillerlinjen.
 - **Afspilles fra**: køen og Afspilles nu viser, hvor musikken kommer fra (en playliste, en kunstner, et mix eller en søgning); klik på det for at komme tilbage dertil.
-- **Radio**: når køen løber tør, fortsætter radioen med anbefalinger. Du kan også starte den fra en sang med **Start radio**. Den foretrækker sange, hvis tempo og toneart følger naturligt efter den forrige.
+- **Radio**: når køen løber tør, fortsætter radioen med anbefalinger. Du kan også starte den fra en sang med **Start radio**. Den foretrækker sange, hvis tempo og toneart følger naturligt efter den forrige. Den følger de sange, du selv har valgt, ikke sine egne valg.
 - **Sangtekst**: vises for sange, der har en, tidssynkroniseret hvor det findes. Klik på en linje for at springe derhen i sangen. Hvis teksten kommer for tidligt eller for sent, kan du forskyde den for den pågældende sang med **Synkronisering** (−0,5 s / +0,5 s eller tasterne **[** og **]**).
 - **Afspilles nu**: åbn visningen i hele vinduet fra afspillerlinjen.
 - **Miniafspiller**: et lille vindue, når du vil have musikken af vejen; den viser også den tekstlinje, der synges lige nu. Slå **Hold miniafspilleren øverst** til under **Indstillinger → Generelt** for at holde den over andre vinduer.
@@ -121,7 +121,7 @@ Under **Indstillinger → Udseende**:
 - **Tema**: **Mørkt**, **Lyst** eller **System** (følger din computer; det er standard).
 - **Accentfarve**: otte farver eller **Fra coveret**, som henter farven fra coveret på den sang, der spiller.
 - **Kompakte lister**: lavere sangrækker, så der er plads til flere på skærmen.
-- **Coverbevægelse**: hvordan det store cover bevæger sig i visningen Afspilles nu: **Stille**, **Puls** eller **Glød** (begge følger musikkens beat) eller **Vinyl** (det drejer rundt som en plade, mens musikken spiller). Med gnistknappen ved siden af coveret skifter du mellem dem.
+- **Coverbevægelse**: hvordan det store cover bevæger sig i visningen Afspilles nu: **Stille**, **Glød** (et skær i coverets farver, der følger musikken) eller **Vinyl** (det drejer rundt som en plade, mens musikken spiller). Med gnistknappen ved siden af coveret skifter du mellem dem.
 
 ## Integrationer
 

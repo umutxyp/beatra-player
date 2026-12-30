@@ -58,7 +58,7 @@ Untuk log keluar, buka **Tetapan → Akaun** dan klik **Log keluar**. Jika anda 
 - **Senarai Main**, **Lagu yang Disukai** dan **Baru Dimainkan** terletak dalam **Pustaka**. Cipta senarai main dengan **+** di sebelah **Senarai main anda** pada bar sisi (atau di beatra.app dan dalam Discord; senarai mainnya tetap sama). Dalam senarai main, anda boleh mengisih dengan mengklik tajuk lajur, menaip dalam **Tapis**, memilih beberapa lagu (Shift-klik atau Ctrl/⌘-klik) dan menyeret lagu dalam senarai main anda sendiri untuk menyusunnya semula. Seret lagu ke senarai main pada bar sisi untuk menambahkannya.
 - **Baris gilir**: gunakan **Main seterusnya** atau **Tambah ke baris gilir** pada mana-mana lagu. Buka baris gilir daripada bar pemain: ia menunjukkan **Seterusnya dalam baris gilir** (lagu yang anda tambah), **Seterusnya daripada** senarai yang anda mulakan, **Main automatik** dan **Sejarah** sesi ini. Seret lagu untuk menyusunnya semula. **Rawak** dan **Ulang** ada pada bar pemain.
 - **Dimainkan daripada**: baris gilir dan paparan sedang dimainkan menunjukkan dari mana muzik itu datang (senarai main, artis, campuran atau carian); klik untuk kembali ke situ.
-- **Radio**: apabila baris gilir habis, radio meneruskan dengan lagu cadangan. Anda juga boleh memulakannya daripada sebuah lagu dengan **Mulakan radio**. Radio mengutamakan lagu yang tempo dan kuncinya bersambung lancar daripada lagu sebelumnya.
+- **Radio**: apabila baris gilir habis, radio meneruskan dengan lagu cadangan. Anda juga boleh memulakannya daripada sebuah lagu dengan **Mulakan radio**. Radio mengutamakan lagu yang tempo dan kuncinya bersambung lancar daripada lagu sebelumnya. Radio mengikut lagu yang anda pilih sendiri, bukan pilihannya sendiri.
 - **Lirik**: dipaparkan untuk lagu yang mempunyainya, dan disegerakkan mengikut masa jika ada. Klik satu baris untuk melompat ke situ. Jika lirik terlalu awal atau terlalu lewat, gunakan **Pemasaan** (−0.5 s / +0.5 s, atau kekunci **[** dan **]**) untuk melaraskannya bagi lagu itu.
 - **Sedang dimainkan**: buka paparan skrin penuh tetingkap daripada bar pemain.
 - **Pemain mini**: tetingkap kecil apabila anda mahu muzik tidak mengganggu kerja; ia juga menunjukkan baris lirik yang sedang dinyanyikan. Hidupkan **Kekalkan pemain mini di atas** dalam **Tetapan → Umum** supaya ia sentiasa berada di atas tetingkap lain.
@@ -121,7 +121,7 @@ Dalam **Tetapan → Penampilan**:
 - **Tema**: **Gelap**, **Cerah** atau **Sistem** (mengikut komputer anda; ini pilihan lalai).
 - **Warna aksen**: lapan warna, atau **Daripada kulit album**, yang mengambil warna kulit album lagu yang sedang dimainkan.
 - **Senarai padat**: baris lagu lebih rendah, jadi lebih banyak lagu muat pada skrin.
-- **Gerakan kulit album**: cara kulit album besar bergerak dalam paparan Sedang dimainkan: **Pegun**, **Denyut** atau **Cahaya** (kedua-duanya mengikut rentak muzik) atau **Piring hitam** (ia berputar seperti piring hitam semasa muzik dimainkan). Butang kilauan di sebelah kulit album juga menukar antara pilihan ini.
+- **Gerakan kulit album**: cara kulit album besar bergerak dalam paparan Sedang dimainkan: **Pegun**, **Cahaya** (sinaran dalam warna kulit album yang mengikut muzik) atau **Piring hitam** (ia berputar seperti piring hitam semasa muzik dimainkan). Butang kilauan di sebelah kulit album juga menukar antara pilihan ini.
 
 ## Integrasi
 

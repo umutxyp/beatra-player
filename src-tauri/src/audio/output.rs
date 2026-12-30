@@ -59,6 +59,8 @@ pub struct OutShared {
     pub max_request: AtomicU32,
     pub callbacks: AtomicU64,
     pub panicked: AtomicBool,
+    /// From taking a sample out of the ring to hearing it, as the device says (microseconds).
+    pub device_delay_us: AtomicU32,
 }
 
 impl OutShared {
@@ -75,6 +77,7 @@ impl OutShared {
             max_request: AtomicU32::new(0),
             callbacks: AtomicU64::new(0),
             panicked: AtomicBool::new(false),
+            device_delay_us: AtomicU32::new(0),
         }
     }
 
@@ -249,7 +252,8 @@ where
     let cb_shared = shared.clone();
     device.build_output_stream::<T, _, _>(
         config,
-        move |data: &mut [T], _: &cpal::OutputCallbackInfo| {
+        move |data: &mut [T], info: &cpal::OutputCallbackInfo| {
+            note_device_delay(&cb_shared, info);
             let ok = std::panic::catch_unwind(AssertUnwindSafe(|| {
                 for chunk in data.chunks_mut(scratch.len()) {
                     let tmp = &mut scratch[..chunk.len()];
@@ -272,6 +276,16 @@ where
         },
         None,
     )
+}
+
+/// The device's own delay, eased (each report wobbles a little); half a second at most.
+fn note_device_delay(shared: &OutShared, info: &cpal::OutputCallbackInfo) {
+    let time = info.timestamp();
+    let Some(delay) = time.playback.checked_duration_since(time.callback) else { return };
+    let new = delay.as_micros().min(500_000) as i64;
+    let old = i64::from(shared.device_delay_us.load(Ordering::Relaxed));
+    let eased = if old == 0 { new } else { old + (new - old) / 16 };
+    shared.device_delay_us.store(eased as u32, Ordering::Relaxed);
 }
 
 fn device_name(device: &cpal::Device) -> String {
