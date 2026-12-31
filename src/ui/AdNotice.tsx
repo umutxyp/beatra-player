@@ -6,6 +6,7 @@ import { currentRoute, navigate, navStore } from "../lib/app"
 import { planMoney, planStore, showPremium } from "../lib/plan"
 import { adDoneStore, adStore, hideAdDone } from "../player/ads"
 import { Close, Note } from "./icons"
+import { uiStore } from "./ui"
 
 /**
  * While an ad plays, a card above the player bar says so where it can be
@@ -22,44 +23,48 @@ export const AdNotice = memo(function AdNotice() {
   const pkg = useStore(planStore, (p) => (showPremium(p) ? p.package : null))
   // On the Premium page itself there is nothing to lead to.
   const there = useStore(navStore, () => currentRoute().name === "premium")
+  const nowPlaying = useStore(uiStore, (u) => u.nowPlaying)
   if (!ad && !(over && !there)) return null
   return (
-    <aside className={`ad-notice${pkg ? " offer" : ""}${over ? " over" : ""}`} aria-label={over ? undefined : t.adLabel}>
-      {over ? (
-        <span className="ad-notice-done" aria-hidden="true">
-          {CONFETTI.map((style, i) => (
-            <i key={i} style={style} />
-          ))}
-          <span>
-            <Note size={24} />
+    // In the middle of the page's column, not of the window (Now Playing has the whole window).
+    <div className={`ad-notice-place${nowPlaying ? " whole" : ""}`}>
+      <aside className={`ad-notice${pkg ? " offer" : ""}${over ? " over" : ""}`} aria-label={over ? undefined : t.adLabel}>
+        {over ? (
+          <span className="ad-notice-done" aria-hidden="true">
+            {CONFETTI.map((style, i) => (
+              <i key={i} style={style} />
+            ))}
+            <span>
+              <Note size={24} />
+            </span>
           </span>
-        </span>
-      ) : (
-        <Countdown />
-      )}
-      <div className="ad-notice-text">
-        <b>
-          {!over && <span className="ad-badge">{t.adLabel}</span>}
-          {over ? t.adDone : t.adPlaying}
-        </b>
-        <span>{pkg ? `${t.premium}: ${[t.perkNoAds, t.perkQuality, t.perkEffects].join(" · ")}` : t.adThanks}</span>
-      </div>
-      {pkg && !there && (
-        <div className="ad-notice-buy">
-          <button type="button" onClick={() => navigate({ name: "premium" })}>
-            {t.getPremium}
-          </button>
-          <span>
-            {planMoney(pkg.monthly, pkg.currency)} {t.perMonth}
-          </span>
+        ) : (
+          <Countdown />
+        )}
+        <div className="ad-notice-text">
+          <b>
+            {!over && <span className="ad-badge">{t.adLabel}</span>}
+            {over ? t.adDone : t.adPlaying}
+          </b>
+          <span>{pkg ? `${t.premium}: ${[t.perkNoAds, t.perkQuality, t.perkEffects].join(" · ")}` : t.adThanks}</span>
         </div>
-      )}
-      {over && (
-        <button type="button" className="icon-btn ad-notice-close" aria-label={t.close} title={t.close} onClick={hideAdDone}>
-          <Close size={14} />
-        </button>
-      )}
-    </aside>
+        {pkg && !there && (
+          <div className="ad-notice-buy">
+            <button type="button" onClick={() => navigate({ name: "premium" })}>
+              {t.getPremium}
+            </button>
+            <span>
+              {planMoney(pkg.monthly, pkg.currency)} {t.perMonth}
+            </span>
+          </div>
+        )}
+        {over && (
+          <button type="button" className="icon-btn ad-notice-close" aria-label={t.close} title={t.close} onClick={hideAdDone}>
+            <Close size={14} />
+          </button>
+        )}
+      </aside>
+    </div>
   )
 })
 

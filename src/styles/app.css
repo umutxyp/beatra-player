@@ -5358,17 +5358,30 @@ html[data-platform="macos"] .welcome {
 }
 /* The ad, said above the player bar (ui/AdNotice.tsx), with the way to Premium
    where it is on sale (.offer). Toasts stay above it. */
-.ad-notice {
-  position: fixed;
-  left: 50%;
-  bottom: calc(var(--bar-h) + 16px);
-  transform: translateX(-50%);
+/* The page's own column of .shell: the sidebar and an open side panel do not
+   count, so the card is in the middle of what it lies over. */
+.ad-notice-place {
+  position: absolute;
+  grid-column: 2 / 3;
+  grid-row: 1 / 2;
+  inset: auto 0 16px;
   z-index: 390;
   display: flex;
+  justify-content: center;
+  padding: 0 24px;
+  pointer-events: none;
+}
+.ad-notice-place.whole {
+  grid-column: 1 / -1;
+}
+.ad-notice {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  width: max-content;
-  max-width: min(560px, calc(100vw - 48px));
+  gap: 12px 16px;
+  max-width: min(560px, 100%);
   padding: 14px 18px 14px 14px;
   border-radius: 16px;
   background: var(--sheet-solid);
@@ -5377,13 +5390,18 @@ html[data-platform="macos"] .welcome {
   animation: ad-notice-in 0.25s ease-out;
 }
 .ad-notice.offer {
-  width: min(760px, calc(100vw - 48px));
+  width: min(760px, 100%);
   max-width: none;
   background: radial-gradient(90% 200% at 0 0, rgba(245, 196, 81, 0.2), rgba(245, 196, 81, 0) 70%), var(--sheet-solid);
   border-color: rgba(245, 196, 81, 0.42);
 }
+/* Room for the close button, in the corner. */
+.ad-notice.over {
+  padding-inline-end: 40px;
+}
 .ad-notice-text {
-  flex: 1;
+  /* In a narrow column (a side panel is open) the button goes below. */
+  flex: 1 1 180px;
   display: grid;
   gap: 4px;
   min-width: 0;
@@ -5409,7 +5427,7 @@ html[data-platform="macos"] .welcome {
   display: grid;
   justify-items: center;
   gap: 5px;
-  max-width: 45%;
+  margin-inline-start: auto;
 }
 .ad-notice-buy button {
   height: 38px;
@@ -5433,11 +5451,11 @@ html[data-platform="macos"] .welcome {
   color: var(--text-2);
 }
 .ad-notice-close {
-  flex: none;
-  align-self: flex-start;
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
   width: 24px;
   height: 24px;
-  margin: -4px -8px 0 -6px;
 }
 /* The countdown: a ring that empties around the time left. */
 .ad-notice-count,
@@ -5502,10 +5520,10 @@ html[data-platform="macos"] .welcome {
   border-radius: 50%;
 }
 @keyframes ad-notice-in {
-  from { opacity: 0; transform: translate(-50%, 8px); }
+  from { opacity: 0; transform: translateY(8px); }
 }
 @keyframes ad-notice-out {
-  to { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 0; transform: translateY(8px); }
 }
 @keyframes ad-done-pop {
   from { opacity: 0; transform: scale(0.2) rotate(-30deg); }
