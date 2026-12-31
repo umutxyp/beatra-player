@@ -5237,18 +5237,21 @@ html[data-platform="macos"] .welcome {
   list-style: none;
   margin: 0;
   padding: 0;
-  /* Rows that wrap, not a grid: a last row of one or two boxes fills the width. */
+  /* Rows that wrap, not a grid: a last row with one box fills the width. */
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 .premium-perks li {
   /* --per-row: held by ui/reflow.ts while a side panel opens or closes. */
-  flex: 1 1 var(--per-row, 240px);
+  /* Two in a row at the page's full width: most texts then take one line, and
+     the boxes of a row, equally high, have next to nothing empty in them. */
+  flex: 1 1 var(--per-row, 280px);
   min-width: 0;
   display: flex;
   gap: 12px;
-  align-items: flex-start;
+  /* A shorter text sits in the middle of its box, not above an empty strip. */
+  align-items: center;
   padding: 14px 16px;
   border-radius: var(--r-lg);
   background: var(--fill);
@@ -5262,6 +5265,8 @@ html[data-platform="macos"] .welcome {
 .premium-perks li span:last-child {
   color: var(--text-2);
   font-size: var(--fs-sm);
+  /* Two lines of about the same length, not one word left alone below. */
+  text-wrap: balance;
 }
 .perk-check {
   flex: none;
