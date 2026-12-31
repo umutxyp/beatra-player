@@ -342,7 +342,7 @@ export function installPreview() {
   // ?ad=1 shows a 15-second ad (the card, the player bar), then the song again.
   if (new URLSearchParams(location.hash.split("?")[1] ?? "").get("ad")) {
     setTimeout(async () => {
-      const { adStore } = await import("../player/ads")
+      const { adStore, showAdDone } = await import("../player/ads")
       const duration = 15
       let left = duration
       adStore.set({ remaining: left, duration, paused: false })
@@ -351,6 +351,7 @@ export function installPreview() {
         if (left < 0) {
           clearInterval(tick)
           adStore.set(null)
+          showAdDone()
         } else adStore.set({ remaining: left, duration, paused: false })
       }, 1000)
     }, 1500)

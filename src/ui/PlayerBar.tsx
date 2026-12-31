@@ -19,7 +19,7 @@ import {
   toggleRadio,
 } from "../player/player"
 import { uiStore, togglePanel, setNowPlaying, openTrackMenu } from "./ui"
-import { adStore } from "../player/ads"
+import { adDoneStore, adStore } from "../player/ads"
 import { planStore, showPremium } from "../lib/plan"
 import { navigate } from "../lib/app"
 import { Art, Slider, useExit } from "./common"
@@ -29,7 +29,7 @@ import { SleepTimer } from "./SleepTimer"
 import { QuickEq } from "./QuickEq"
 import { contextName, contextRoute } from "./Panels"
 import { MoreButton } from "./NowPlaying"
-import { BeatraMark, Focus, Heart, Mini, Next, Pause, Play, Prev, Quote, QueueIcon, Radio, Repeat, Shuffle, Volume } from "./icons"
+import { BeatraMark, Focus, Heart, Mini, Next, Note, Pause, Play, Prev, Quote, QueueIcon, Radio, Repeat, Shuffle, Volume } from "./icons"
 import { openFocusMode } from "./FocusMode"
 
 /** The keyboard shortcuts, as the tooltips name them (the keys themselves are App's). */
@@ -356,19 +356,22 @@ const Quality = memo(function Quality() {
  * While an ad plays, a card above the player bar says so where it can be
  * seen: what is playing, how long until the music comes back, and the way to
  * Premium where it is on sale. Every line is one the player bar already
- * uses, so it reads the same in every language.
+ * uses, so it reads the same in every language. When the ad is over the card
+ * stays ten seconds more (ads.ts): the countdown gives way to a note and a
+ * little confetti, while the player bar already shows the song again.
  */
 export const AdNotice = memo(function AdNotice() {
   const t = useT()
   const ad = useStore(adStore, (a) => !!a)
   const remaining = useStore(adStore, (a) => a?.remaining ?? 0)
+  const over = useStore(adDoneStore) && !ad
   const upsell = useStore(planStore, (p) => showPremium(p))
-  if (!ad) return null
+  if (!ad && !over) return null
   return (
-    <aside className="ad-notice" aria-label={t.adLabel}>
-      <span className="ad-badge">{t.adLabel}</span>
+    <aside className={`ad-notice${over ? " over" : ""}`} aria-label={over ? undefined : t.adLabel}>
+      {!over && <span className="ad-badge">{t.adLabel}</span>}
       <div className="ad-notice-text">
-        <b>{t.adPlaying}</b>
+        <b>{over ? t.adDone : t.adPlaying}</b>
         {upsell ? (
           <button className="link-btn" onClick={() => navigate({ name: "premium" })}>
             {t.adUpsell}
@@ -377,11 +380,35 @@ export const AdNotice = memo(function AdNotice() {
           <span>{t.adThanks}</span>
         )}
       </div>
-      <span className="ad-notice-count" aria-hidden="true">
-        {formatTime(remaining)}
-      </span>
+      {over ? (
+        <span className="ad-notice-done" aria-hidden="true">
+          {CONFETTI.map((style, i) => (
+            <i key={i} style={style} />
+          ))}
+          <span>
+            <Note size={16} />
+          </span>
+        </span>
+      ) : (
+        <span className="ad-notice-count" aria-hidden="true">
+          {formatTime(remaining)}
+        </span>
+      )}
     </aside>
   )
+})
+
+/** The confetti's pieces: where each flies (mostly up), how it turns, its colour. app.css moves them. */
+const CONFETTI = Array.from({ length: 26 }, (_, i) => {
+  const angle = -Math.PI / 2 + ((i / 25) * 2 - 1) * 1.9
+  const reach = 46 + ((i * 37) % 50)
+  return {
+    "--x": `${Math.round(Math.cos(angle) * reach)}px`,
+    "--y": `${Math.round(Math.sin(angle) * reach)}px`,
+    "--turn": `${((i * 97) % 540) - 270}deg`,
+    background: ["#f5c451", "#ff5f6d", "#3d8bff", "#34c77b", "#b06cff"][i % 5],
+    animationDelay: `${(i * 13) % 90}ms`,
+  } as React.CSSProperties
 })
 
 /** The ad's progress: it cannot be skipped or seeked. */

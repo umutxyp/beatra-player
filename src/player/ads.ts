@@ -24,6 +24,22 @@ export interface AdState {
 
 export const adStore = createStore<AdState | null>(null)
 
+/** For ten seconds after an ad was heard to its end: the card stays and says the music is back (PlayerBar.tsx, AdNotice). */
+export const AD_DONE_MS = 10_000
+export const adDoneStore = createStore(false)
+let doneTimer: ReturnType<typeof setTimeout> | undefined
+export function showAdDone() {
+  clearTimeout(doneTimer)
+  adDoneStore.set(true)
+  doneTimer = setTimeout(() => adDoneStore.set(false), AD_DONE_MS)
+}
+// Another ad: its own card.
+adStore.subscribe(() => {
+  if (!adStore.get() || !adDoneStore.get()) return
+  clearTimeout(doneTimer)
+  adDoneStore.set(false)
+})
+
 const AUDIO_PREFIX = "https://beatra.app/api/desktop/v1/ad/audio/"
 let lastAdAt = 0
 let sessionStarted = false
@@ -81,6 +97,8 @@ let cancelAd: (() => void) | null = null
 /** Ends a playing ad at once, unheard (the listener signed out, say). */
 export function stopAd() {
   cancelAd?.()
+  clearTimeout(doneTimer)
+  adDoneStore.set(false)
 }
 
 export function toggleAd() {
@@ -142,6 +160,7 @@ function listen(url: string, duration: number): Promise<boolean> {
       audio = null
       cancelAd = null
       adStore.set(null)
+      if (heard) showAdDone()
       resolve(heard)
     }
     cancelAd = () => finish(false)
