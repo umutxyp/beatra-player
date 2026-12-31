@@ -5356,63 +5356,123 @@ html[data-platform="macos"] .welcome {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-/* The ad, said above the player bar (PlayerBar.tsx AdNotice). Toasts stay above it. */
+/* The ad, said above the player bar (ui/AdNotice.tsx), with the way to Premium
+   where it is on sale (.offer). Toasts stay above it. */
 .ad-notice {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--bar-h) + 14px);
+  bottom: calc(var(--bar-h) + 16px);
   transform: translateX(-50%);
   z-index: 390;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  width: max-content;
   max-width: min(560px, calc(100vw - 48px));
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: var(--toast);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--toast-ring), var(--shadow-toast);
+  padding: 14px 18px 14px 14px;
+  border-radius: 16px;
+  background: var(--sheet-solid);
+  border: 1px solid var(--hair-strong);
+  box-shadow: var(--shadow-toast);
   animation: ad-notice-in 0.25s ease-out;
 }
+.ad-notice.offer {
+  width: min(760px, calc(100vw - 48px));
+  max-width: none;
+  background: radial-gradient(90% 200% at 0 0, rgba(245, 196, 81, 0.2), rgba(245, 196, 81, 0) 70%), var(--sheet-solid);
+  border-color: rgba(245, 196, 81, 0.42);
+}
 .ad-notice-text {
+  flex: 1;
   display: grid;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 .ad-notice-text b {
-  font-weight: 600;
+  font-size: calc(var(--fs) + 2px);
+  font-weight: 650;
+  line-height: 1.3;
 }
-.ad-notice-text span,
-.ad-notice-text .link-btn {
+.ad-notice-text b .ad-badge {
+  display: inline-block;
+  margin-inline-end: 8px;
+  padding: 1px 6px;
+  font-size: 10px;
+  vertical-align: 2px;
+}
+.ad-notice-text > span {
   font-size: var(--fs-sm);
   color: var(--text-2);
-  padding: 0;
-  text-align: start;
 }
-.ad-notice-text .link-btn {
-  color: var(--accent);
-}
-.ad-notice-count {
+.ad-notice-buy {
   flex: none;
-  min-width: 3.2em;
-  padding: 4px 8px;
-  border-radius: var(--r-sm);
-  background: var(--fill-2);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  max-width: 45%;
 }
-/* The ad is over (ten seconds, ads.ts AD_DONE_MS): the countdown's place takes
-   a note with confetti around it, and the card fades away at the end. */
-.ad-notice.over {
-  animation: ad-notice-out 0.3s ease-in 9.7s forwards;
+.ad-notice-buy button {
+  height: 38px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: linear-gradient(#ffd976, #f0b52f);
+  color: #1e1e1e;
+  font-size: calc(var(--fs) + 1px);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: filter 0.15s;
 }
+.ad-notice-buy button:hover {
+  filter: brightness(1.08);
+}
+.ad-notice-buy button:active {
+  filter: brightness(0.94);
+}
+.ad-notice-buy span {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.ad-notice-close {
+  flex: none;
+  align-self: flex-start;
+  width: 24px;
+  height: 24px;
+  margin: -4px -8px 0 -6px;
+}
+/* The countdown: a ring that empties around the time left. */
+.ad-notice-count,
 .ad-notice-done {
   flex: none;
   position: relative;
-  width: 32px;
-  height: 32px;
+  width: 56px;
+  height: 56px;
+}
+.ad-notice-count svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+.ad-notice-count circle {
+  fill: none;
+  stroke: var(--fill-3);
+  stroke-width: 4;
+}
+.ad-notice-count circle + circle {
+  stroke: #f5c451;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+.ad-notice-count b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+/* The ad is over (twenty seconds, ads.ts AD_DONE_MS): the countdown's place
+   takes a note with confetti around it, and the card fades away at the end. */
+.ad-notice.over {
+  animation: ad-notice-out 0.3s ease-in 19.7s forwards;
 }
 .ad-notice-done > span {
   position: absolute;
@@ -5420,7 +5480,7 @@ html[data-platform="macos"] .welcome {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #f5c451;
+  background: linear-gradient(#ffd976, #f0b52f);
   color: #1e1e1e;
   animation: ad-done-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 }
@@ -5428,17 +5488,17 @@ html[data-platform="macos"] .welcome {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 6px;
-  height: 9px;
-  margin: -4.5px 0 0 -3px;
+  width: 7px;
+  height: 10px;
+  margin: -5px 0 0 -3.5px;
   border-radius: 1.5px;
   opacity: 0;
   pointer-events: none;
-  animation: ad-done-confetti 1.5s linear;
+  animation: ad-done-confetti 1.7s linear;
 }
 .ad-notice-done i:nth-child(3n) {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
 }
 @keyframes ad-notice-in {

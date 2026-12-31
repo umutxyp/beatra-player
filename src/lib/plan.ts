@@ -67,6 +67,15 @@ export async function refreshPlan(force = false): Promise<Plan> {
 export const showPremium = (p: Plan = planStore.get()) =>
   p.monetized && !p.premium && !authStore.get().user?.plan.isPremium && !!p.package && !!p.checkoutUrl
 
+/** A price as the package names it ("1.49", "USD"), written in the app's language, not the system's. */
+export function planMoney(value: string, currency: string): string {
+  try {
+    return new Intl.NumberFormat(langStore.get(), { style: "currency", currency }).format(Number(value))
+  } catch {
+    return `${value} ${currency}`
+  }
+}
+
 // Back online: a purchase made meanwhile shows at once.
 onBackOnline(() => void refreshPlan(true))
 

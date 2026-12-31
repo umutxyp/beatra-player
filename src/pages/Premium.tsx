@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react"
 import { useStore } from "../lib/store"
-import { fill, formatPercent, langStore, useT } from "../lib/i18n"
+import { fill, formatPercent, useT } from "../lib/i18n"
 import { navigate, toast, openLink } from "../lib/app"
-import { planStore, refreshPlan, safeCheckoutUrl, showPremium } from "../lib/plan"
+import { planMoney, planStore, refreshPlan, safeCheckoutUrl, showPremium } from "../lib/plan"
 import { Page } from "../ui/Shell"
 import { Segmented } from "../ui/common"
 
@@ -71,14 +71,6 @@ export function Premium() {
   const hasYearly = !!pkg.yearly
   const chosen = hasYearly ? period : "monthly"
   const amount = chosen === "yearly" ? pkg.yearly : pkg.monthly
-  const money = (v: string) => {
-    try {
-      // In the app's language, not the system's.
-      return new Intl.NumberFormat(langStore.get(), { style: "currency", currency: pkg.currency }).format(Number(v))
-    } catch {
-      return `${v} ${pkg.currency}`
-    }
-  }
   const saving = hasYearly ? Math.round((1 - Number(pkg.yearly) / (Number(pkg.monthly) * 12)) * 100) : 0
 
   const perks: [string, string][] = [
@@ -122,7 +114,7 @@ export function Premium() {
             />
           )}
           <div className="premium-price">
-            <b>{money(amount)}</b>
+            <b>{planMoney(amount, pkg.currency)}</b>
             <span>{chosen === "yearly" ? t.perYear : t.perMonth}</span>
           </div>
           <button className="btn primary big" onClick={buy} disabled={waiting}>
