@@ -110,18 +110,6 @@ export function Premium() {
           <p>{t.premiumSubtitle}</p>
         </header>
 
-        <ul className="premium-perks">
-          {perks.map(([title, text]) => (
-            <li key={title}>
-              <span className="perk-check" aria-hidden="true">✓</span>
-              <div>
-                <b>{title}</b>
-                <span>{text}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-
         <div className="premium-buy">
           {hasYearly && (
             <Segmented
@@ -147,6 +135,18 @@ export function Premium() {
             </button>
           )}
         </div>
+
+        <ul className="premium-perks">
+          {perks.map(([title, text]) => (
+            <li key={title}>
+              <span className="perk-check" aria-hidden="true">✓</span>
+              <div>
+                <b>{title}</b>
+                <span>{text}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
     </Page>
   )
