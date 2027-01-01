@@ -657,7 +657,7 @@ mod tests {
             }
         }
         for t in &told {
-            assert!(told.iter().filter(|o| (*t..*t + 20).contains(o)).count() <= PER_WINDOW, "{told:?}");
+            assert!(told.iter().filter(|o| (*t..*t + 20).contains(*o)).count() <= PER_WINDOW, "{told:?}");
         }
         // One song after another: every five seconds.
         let mut sends = Sends::default();
