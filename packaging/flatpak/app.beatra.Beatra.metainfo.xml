@@ -108,6 +108,17 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.28" date="2027-01-01">
+      <description>
+        <p>Your Discord status is there only while the music plays.</p>
+        <ul>
+          <li>Pause, and the song disappears from your Discord profile; press play, and it is back</li>
+          <li>The Premium page shows the price first, and the card during ads is clearer</li>
+          <li>Another fix for black areas on Linux after making the window larger or while scrolling</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.28</url>
+    </release>
     <release version="0.3.27" date="2026-12-30">
       <description>
         <p>A softer light around the cover, and a Discord status that links only what has a page.</p>
