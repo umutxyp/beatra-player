@@ -120,9 +120,6 @@ pub struct NowPlaying {
     /// files plays and Settings → Show my own files is off.
     #[serde(default)]
     own_music_label: Option<String>,
-    /// "Paused" in the listener's language, for Discord while paused.
-    #[serde(default)]
-    paused_label: Option<String>,
     /// How fast the song plays (audio/speed.rs), 1 when not said.
     #[serde(default)]
     speed: Option<f64>,
@@ -155,7 +152,6 @@ fn discord_song(now: &NowPlaying, own_files: bool) -> Option<crate::discord::Son
             artist_page: false,
             listen_label: now.listen_label.clone(),
             get_label: now.get_label.clone(),
-            paused_label: now.paused_label.clone(),
             local: true,
         });
     }
@@ -172,7 +168,6 @@ fn discord_song(now: &NowPlaying, own_files: bool) -> Option<crate::discord::Son
         artist_page: now.artist_page,
         listen_label: now.listen_label.clone(),
         get_label: now.get_label.clone(),
-        paused_label: now.paused_label.clone(),
         local: now.local,
     })
 }
@@ -182,7 +177,7 @@ pub fn controls_update(app: AppHandle, now: NowPlaying) {
     if now.title.len() > 500
         || now.key.len() > 200
         || now.artwork.as_ref().is_some_and(|a| a.len() > 2048)
-        || [&now.track_id, &now.listen_label, &now.get_label, &now.own_music_label, &now.paused_label].iter().any(|v| v.as_ref().is_some_and(|s| s.len() > 200))
+        || [&now.track_id, &now.listen_label, &now.get_label, &now.own_music_label].iter().any(|v| v.as_ref().is_some_and(|s| s.len() > 200))
         || now.artist.as_ref().is_some_and(|a| a.len() > 500)
         || now.repeat.as_ref().is_some_and(|r| r.len() > 8)
     {

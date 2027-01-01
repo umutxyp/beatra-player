@@ -7,9 +7,11 @@
 //! All of it runs on one thread of its own: a Discord that is closed, slow or
 //! gone never holds up the interface or the player. What the player reports
 //! (controls::controls_update) is handed over through a channel; the thread
-//! sends Discord at most one change every 5 s, clears the status 30 s into a
-//! pause and on quit, and connects again by itself when Discord starts later.
+//! shows Discord at most one change every 5 s, takes the status away as soon as
+//! the music stops (and on quit), and connects again by itself when Discord
+//! starts later.
 
+use std::collections::VecDeque;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -34,12 +36,15 @@ pub const DISCORD_APP_ID: &str = "774043716797071371";
 /// new `v`: the old picture stays in Discord's cache under the old address.
 const LOGO: &str = "https://beatra.app/logo.png?v=2";
 
-/// At most one change sent to Discord per this long.
+/// At most one change shown on Discord per this long.
 const MIN_INTERVAL: Duration = Duration::from_secs(5);
-/// While paused the status says so (⏸ and the word in the listener's
-/// language) and stays; a pause longer than this clears it, so a song left
-/// paused overnight is not shown as if it were still on.
-const PAUSE_CLEAR: Duration = Duration::from_secs(15 * 60);
+/// Discord takes five updates in twenty seconds. The last of them is kept for
+/// taking the status away, which never waits behind songs skipped quickly.
+const WINDOW: Duration = Duration::from_secs(20);
+const PER_WINDOW: usize = 5;
+/// The music stopped: the status goes away, nothing is shown while paused. Only
+/// this moment is waited, so a stop between two songs does not make it blink.
+const HIDE_AFTER: Duration = Duration::from_secs(1);
 /// While Discord is not reachable, how often to look for it again.
 const RETRY: Duration = Duration::from_secs(20);
 /// A seek (or a drifting clock) moves the shown start by more than this: resend.
@@ -77,8 +82,6 @@ pub struct Song {
     /// The buttons' labels in the listener's language: "Play this song on Beatra", "Listen with Beatra too".
     pub listen_label: Option<String>,
     pub get_label: Option<String>,
-    /// "Paused" in the listener's language, shown before the artist while paused.
-    pub paused_label: Option<String>,
     /// One of the listener's own files (local.rs): shown without Beatra's
     /// links and buttons (it is not a song anyone else can open).
     pub local: bool,
@@ -226,7 +229,6 @@ struct Shown {
     artist_link: Option<String>,
     listen_label: String,
     get_label: String,
-    playing: bool,
     /// Unix milliseconds when the song (as it plays now) started, and ends.
     start_ms: i64,
     end_ms: Option<i64>,
@@ -242,20 +244,19 @@ impl Shown {
         Self {
             key: song.key.clone(),
             details: field(&song.title, "Beatra"),
-            state: state_line(song),
+            state: field(song.artist.as_deref().unwrap_or(""), "Beatra"),
             image: song.artwork.as_deref().and_then(crate::images::cover_source).filter(|u| u.len() <= 256).unwrap_or_else(|| LOGO.into()),
             link: song_link(song.track_id.as_deref()).filter(|_| song.song_page && !song.local),
             artist_link: song.artist.as_deref().filter(|a| a.trim().chars().count() >= 2 && song.artist_page && !song.local).and(artist_link(song.track_id.as_deref())),
             listen_label: label(song.listen_label.as_deref(), "Play this song on Beatra"),
             get_label: label(song.get_label.as_deref(), "Listen with Beatra too"),
-            playing: song.playing,
             start_ms,
             end_ms,
             local: song.local,
         }
     }
 
-    /// Worth telling Discord: another song, play/pause, or a jump in time.
+    /// Worth telling Discord: another song, or a jump in time.
     fn differs(&self, sent: &Shown) -> bool {
         self.key != sent.key
             || self.details != sent.details
@@ -265,9 +266,8 @@ impl Shown {
             || self.artist_link != sent.artist_link
             || self.listen_label != sent.listen_label
             || self.get_label != sent.get_label
-            || self.playing != sent.playing
             || self.local != sent.local
-            || (self.playing && (self.start_ms - sent.start_ms).abs() > DRIFT_MS)
+            || (self.start_ms - sent.start_ms).abs() > DRIFT_MS
     }
 
     fn activity(&self) -> Activity<'_> {
@@ -306,33 +306,16 @@ impl Shown {
         self.with_clock(activity)
     }
 
-    fn with_clock<'a>(&self, mut activity: Activity<'a>) -> Activity<'a> {
-        // Paused: no running clock.
-        if self.playing {
-            let mut ts = Timestamps::new().start(self.start_ms);
-            if let Some(end) = self.end_ms {
-                ts = ts.end(end);
-            }
-            activity = activity.timestamps(ts);
+    fn with_clock<'a>(&self, activity: Activity<'a>) -> Activity<'a> {
+        let mut ts = Timestamps::new().start(self.start_ms);
+        if let Some(end) = self.end_ms {
+            ts = ts.end(end);
         }
-        activity
+        activity.timestamps(ts)
     }
 }
 
 /// Discord takes 2 to 128 characters per line.
-/// The second line: the artist, and while paused "⏸ Paused · Artist".
-fn state_line(song: &Song) -> String {
-    let artist = song.artist.as_deref().map(str::trim).filter(|a| a.chars().count() >= 2);
-    if song.playing {
-        return field(artist.unwrap_or(""), "Beatra");
-    }
-    let paused = label(song.paused_label.as_deref(), "Paused");
-    match artist {
-        Some(artist) => field(&format!("⏸ {paused} · {artist}"), "Beatra"),
-        None => field(&format!("⏸ {paused}"), "Beatra"),
-    }
-}
-
 fn field(text: &str, fallback: &str) -> String {
     let clean: String = text.chars().filter(|c| !c.is_control()).collect();
     let clean = clean.trim();
@@ -408,21 +391,54 @@ impl Conn {
     }
 }
 
+/// What was sent to Discord lately: when the next change may go.
+#[derive(Default)]
+struct Sends {
+    last: VecDeque<Instant>,
+    shown: Option<Instant>,
+}
+
+impl Sends {
+    fn allowed(&mut self, show: bool, now: Instant) -> bool {
+        while self.last.front().is_some_and(|t| now.duration_since(*t) >= WINDOW) {
+            self.last.pop_front();
+        }
+        if show {
+            self.last.len() < PER_WINDOW - 1 && self.shown.is_none_or(|t| now.duration_since(t) >= MIN_INTERVAL)
+        } else {
+            self.last.len() < PER_WINDOW
+        }
+    }
+
+    fn sent(&mut self, show: bool, now: Instant) {
+        self.last.push_back(now);
+        if show {
+            self.shown = Some(now);
+        }
+    }
+}
+
 fn run(rx: Receiver<Msg>, connected: Arc<Mutex<bool>>) {
     let mut conn = Conn { client: None, next_try: Instant::now(), connected };
     let mut enabled = false;
     let mut song: Option<Song> = None;
     // When the latest report arrived: its position is as of then.
     let mut song_at = Instant::now();
-    let mut paused_since: Option<Instant> = None;
-    // What Discord shows (None: nothing), and when it was last told.
+    // When the music stopped, if it played before.
+    let mut stopped_at: Option<Instant> = None;
+    // What Discord shows (None: nothing), and when it was told what.
     let mut sent: Option<Shown> = None;
-    let mut last_sent: Option<Instant> = None;
+    let mut sends = Sends::default();
 
     loop {
         // Turned off, nothing happens by itself: the thread sleeps until told
         // something (no wake-up every second for nothing).
-        let wait = if enabled { Duration::from_secs(1) } else { Duration::from_secs(3600) };
+        let wait = match stopped_at {
+            _ if !enabled => Duration::from_secs(3600),
+            // Just stopped: awake when it is time to take the status away.
+            Some(at) if sent.is_some() => HIDE_AFTER.saturating_sub(at.elapsed()).clamp(Duration::from_millis(20), HIDE_AFTER),
+            _ => Duration::from_secs(1),
+        };
         match rx.recv_timeout(wait) {
             Ok(Msg::Enabled(on)) => {
                 enabled = on;
@@ -437,9 +453,12 @@ fn run(rx: Receiver<Msg>, connected: Arc<Mutex<bool>>) {
             Ok(Msg::Now(next)) => {
                 let was_playing = song.as_ref().is_some_and(|s| s.playing);
                 match &next {
-                    Some(s) if !s.playing && (was_playing || paused_since.is_none()) => paused_since = Some(Instant::now()),
-                    Some(s) if s.playing => paused_since = None,
-                    _ => {}
+                    Some(s) if !s.playing => {
+                        if was_playing {
+                            stopped_at = Some(Instant::now());
+                        }
+                    }
+                    _ => stopped_at = None,
                 }
                 song = next;
                 song_at = Instant::now();
@@ -459,20 +478,17 @@ fn run(rx: Receiver<Msg>, connected: Arc<Mutex<bool>>) {
             continue;
         }
 
-        // What should be shown now.
-        let want = song.as_ref().and_then(|s| {
-            // Paused: what is shown stays a while; a song that has not played
-            // (the last session, restored paused) is not shown at all.
-            if !s.playing && (sent.is_none() || paused_since.is_some_and(|p| p.elapsed() >= PAUSE_CLEAR)) {
-                return None;
-            }
-            // The position as of now, not as of the report.
-            let mut s = s.clone();
-            if s.playing {
+        // What should be shown now: the song while it plays, else nothing.
+        let want = match &song {
+            Some(s) if s.playing => {
+                // The position as of now, not as of the report.
+                let mut s = s.clone();
                 s.position += song_at.elapsed().as_secs_f64();
+                Some(Shown::from_song(&s, now_ms()))
             }
-            Some(Shown::from_song(&s, now_ms()))
-        });
+            Some(_) if stopped_at.is_some_and(|t| t.elapsed() < HIDE_AFTER) => sent.clone(),
+            _ => None,
+        };
         let needed = match (&want, &sent) {
             (None, None) => false,
             (Some(w), Some(s)) => w.differs(s),
@@ -483,15 +499,15 @@ fn run(rx: Receiver<Msg>, connected: Arc<Mutex<bool>>) {
         if !needed && !reconnect {
             continue;
         }
-        if last_sent.is_some_and(|t| t.elapsed() < MIN_INTERVAL) {
+        if !sends.allowed(want.is_some(), Instant::now()) {
             continue;
         }
         if conn.client.is_none() && Instant::now() < conn.next_try {
             continue;
         }
         if conn.send(want.as_ref()) {
+            sends.sent(want.is_some(), Instant::now());
             sent = want;
-            last_sent = Some(Instant::now());
         } else {
             sent = None;
         }
@@ -516,7 +532,6 @@ mod tests {
             artist_page: true,
             listen_label: Some("Dinle".into()),
             get_label: None,
-            paused_label: Some("Duraklatıldı".into()),
             local: false,
         }
     }
@@ -617,17 +632,45 @@ mod tests {
         // A seek: sent.
         let c = Shown::from_song(&song(true, 60.0), 105_200);
         assert!(c.differs(&a));
-        // Paused: sent, and it says so.
-        let d = Shown::from_song(&song(false, 15.0), 105_000);
-        assert!(d.differs(&a));
-        assert_eq!(d.state, "⏸ Duraklatıldı · Artist");
         assert_eq!(a.state, "Artist");
-        // No artist (one's own music), no label from the page.
-        let mut bare = song(false, 15.0);
+        // No artist (one's own music).
+        let mut bare = song(true, 15.0);
         bare.artist = None;
-        bare.paused_label = None;
-        assert_eq!(Shown::from_song(&bare, 105_000).state, "⏸ Paused");
+        assert_eq!(Shown::from_song(&bare, 105_000).state, "Beatra");
     }
+
+    #[test]
+    fn taking_the_status_away_never_waits() {
+        let start = Instant::now();
+        let at = |s: u64| start + Duration::from_secs(s);
+        let mut sends = Sends::default();
+        // Play and pause over and over: songs wait their turn, the clearing does not.
+        let mut told = Vec::new();
+        for s in 0..60 {
+            let show = s % 2 == 0;
+            if show && sends.allowed(true, at(s)) {
+                sends.sent(true, at(s));
+                told.push(s);
+                assert!(sends.allowed(false, at(s + 1)), "second {s}");
+                sends.sent(false, at(s + 1));
+                told.push(s + 1);
+            }
+        }
+        for t in &told {
+            assert!(told.iter().filter(|o| (*t..*t + 20).contains(o)).count() <= PER_WINDOW, "{told:?}");
+        }
+        // One song after another: every five seconds.
+        let mut sends = Sends::default();
+        for s in (0..60).step_by(5) {
+            assert!(sends.allowed(true, at(s)), "second {s}");
+            sends.sent(true, at(s));
+            assert!(!sends.allowed(true, at(s + 4)));
+        }
+    }
+
+    /// The tests with a stand-in for Discord's socket, one at a time: where it is looked for is the process's.
+    #[cfg(unix)]
+    static SOCKET: Mutex<()> = Mutex::new(());
 
     /// The whole exchange with a stand-in for Discord's local socket: the
     /// handshake, a "Listening" activity, clearing it, and a Discord that went away.
@@ -637,6 +680,7 @@ mod tests {
         use std::io::{Read, Write};
         use std::os::unix::net::UnixListener;
 
+        let _one = SOCKET.lock().unwrap_or_else(|e| e.into_inner());
         let dir = std::env::temp_dir().join(format!("beatra-discord-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
@@ -706,5 +750,79 @@ mod tests {
         assert!(!conn.send(None));
         assert!(!*connected.lock().unwrap());
         assert!(conn.client.is_none());
+    }
+
+    /// The whole thread: shown while playing, gone about a second after a
+    /// pause (no "paused" of any kind), back with the music, and steady over a
+    /// stop shorter than that, between two songs.
+    #[cfg(unix)]
+    #[test]
+    fn nothing_is_shown_while_paused() {
+        use std::io::{Read, Write};
+        use std::os::unix::net::UnixListener;
+
+        let _one = SOCKET.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("beatra-discord-run-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let listener = UnixListener::bind(dir.join("discord-ipc-0")).unwrap();
+        std::env::set_var("XDG_RUNTIME_DIR", &dir);
+        let (seen_tx, seen) = mpsc::channel();
+        std::thread::spawn(move || {
+            let (mut sock, _) = listener.accept().unwrap();
+            loop {
+                let mut head = [0u8; 8];
+                if sock.read_exact(&mut head).is_err() {
+                    return;
+                }
+                let mut body = vec![0u8; u32::from_le_bytes(head[4..].try_into().unwrap()) as usize];
+                if sock.read_exact(&mut body).is_err() {
+                    return;
+                }
+                let answer = br#"{"cmd":"DISPATCH","evt":"READY","data":{}}"#;
+                let mut out = 1u32.to_le_bytes().to_vec();
+                out.extend((answer.len() as u32).to_le_bytes());
+                out.extend(answer);
+                let _ = sock.write_all(&out);
+                let frame: serde_json::Value = serde_json::from_slice(&body).unwrap();
+                if frame["cmd"] == "SET_ACTIVITY" {
+                    let _ = seen_tx.send(frame["args"]["activity"].clone());
+                }
+            }
+        });
+
+        let (tx, rx) = mpsc::channel();
+        let worker = std::thread::spawn(move || run(rx, Arc::new(Mutex::new(false))));
+        let now = |s: Song| tx.send(Msg::Now(Some(s))).unwrap();
+        let next = |secs: f64| seen.recv_timeout(Duration::from_secs_f64(secs));
+        tx.send(Msg::Enabled(true)).unwrap();
+        // The last session's song, paused: nothing.
+        now(song(false, 10.0));
+        assert!(next(1.3).is_err());
+        now(song(true, 10.0));
+        assert_eq!(next(2.0).unwrap()["details"], "Song");
+        // A stop shorter than the moment waited: nothing changes.
+        now(song(false, 11.0));
+        std::thread::sleep(Duration::from_millis(300));
+        now(song(true, 11.0));
+        assert!(next(1.3).is_err());
+        // Paused: gone, and nothing else is ever sent.
+        let paused = Instant::now();
+        now(song(false, 13.0));
+        assert!(next(2.5).unwrap().is_null());
+        assert!(paused.elapsed() >= Duration::from_millis(900) && paused.elapsed() < Duration::from_secs(2), "{:?}", paused.elapsed());
+        assert!(next(1.3).is_err());
+        // The music goes on: shown again, with its clock.
+        now(song(true, 13.0));
+        let back = next(6.0).unwrap();
+        assert_eq!((back["state"].as_str(), back["timestamps"]["start"].is_i64()), (Some("Artist"), true));
+        // Nothing in the player any more: gone at once.
+        tx.send(Msg::Now(None)).unwrap();
+        assert!(next(0.5).unwrap().is_null());
+        let (done, quit) = mpsc::channel();
+        tx.send(Msg::Quit(done)).unwrap();
+        quit.recv_timeout(Duration::from_secs(1)).unwrap();
+        worker.join().unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
