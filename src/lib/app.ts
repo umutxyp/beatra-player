@@ -5,7 +5,7 @@ import { langStore, setLanguage, t } from "./i18n"
 import { invoke } from "@tauri-apps/api/core"
 import { imageUrl } from "./format"
 import { devlog } from "./devlog"
-import { clearCache, markStale, setCacheOwner, setDiskStore } from "./cache"
+import { clearCache, markStale, onWipe, setCacheOwner, setDiskStore } from "./cache"
 import type { AuthStatus, SearchCategory, Settings } from "./types"
 
 /** App-wide state that isn't the player: who is signed in, settings, toasts, navigation. */
@@ -413,6 +413,13 @@ export function closeSettings() {
 }
 
 addLayer({ isOpen: () => settingsWindowStore.get().open, close: closeSettings })
+
+// Signed out, or in as someone else: the pages gone through were the last
+// account's (a playlist of theirs, say). The next one starts at Home.
+onWipe(() => {
+  closeLayers()
+  navStore.set({ stack: [{ name: "home" }], index: 0 })
+})
 
 export function navigate(route: Route, replace = false) {
   closeLayers()

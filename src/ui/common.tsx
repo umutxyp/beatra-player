@@ -220,12 +220,15 @@ export function VSlider({
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : 0}
       onPointerDown={(e) => {
+        if (disabled || e.button !== 0) return
         ;(e.target as Element).setPointerCapture(e.pointerId)
         dragging.current = true
         onChange(at(e.clientY))
       }}
       onPointerMove={(e) => dragging.current && onChange(at(e.clientY))}
       onPointerUp={() => (dragging.current = false)}
+      // Taken away mid-drag (the system's own gesture, say): a pointer passing later moves nothing.
+      onPointerCancel={() => (dragging.current = false)}
       onDoubleClick={() => onChange(0)}
       onKeyDown={(e) => {
         // The keys of a slider (WAI-ARIA): half a decibel, 3 dB a page, the ends.

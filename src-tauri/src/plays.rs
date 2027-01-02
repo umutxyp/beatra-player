@@ -337,7 +337,10 @@ pub struct Plays {
 
 impl Plays {
     fn new(app: &AppHandle) -> Self {
-        let dir = app.path().app_data_dir().ok();
+        Self::in_dir(app.path().app_data_dir().ok())
+    }
+
+    fn in_dir(dir: Option<PathBuf>) -> Self {
         Self {
             queue: Mutex::new(Queue::load(dir.as_deref(), QUEUE_FILE)),
             progress: Mutex::new(None),
@@ -399,17 +402,27 @@ impl Plays {
     }
 
     /// The play was reported: its progress note is done with, and a later one is ignored.
+    /// Noted first and only then taken off the progress, which `set_progress`
+    /// checks the other way round: whichever comes first, a reported play is
+    /// not kept for the quit as well.
     fn reported(&self, id: &str) {
-        if let Ok(mut p) = self.progress.lock() {
-            if p.as_ref().is_some_and(|p| p.play.id == id) {
-                *p = None;
-            }
-        }
         if let Ok(mut r) = self.reported.lock() {
             r.push_back(id.to_string());
             while r.len() > REPORTED_MAX {
                 r.pop_front();
             }
+        }
+        if let Ok(mut p) = self.progress.lock() {
+            if p.as_ref().is_some_and(|p| p.play.id == id) {
+                *p = None;
+            }
+        }
+    }
+
+    /// What a quit would report, unless it was reported meanwhile.
+    fn set_progress(&self, next: Option<Progress>) {
+        if let Ok(mut p) = self.progress.lock() {
+            *p = next.filter(|n| !self.was_reported(&n.play.id));
         }
     }
 
@@ -673,9 +686,8 @@ pub async fn plays_progress(app: AppHandle, play: Option<PlayIn>, playing: bool)
         Some(_) => state.auth.user_id().await,
         None => None,
     };
-    if let Ok(mut p) = plays.progress.lock() {
-        *p = play.map(|play| Progress { play, playing, at: Instant::now(), owner });
-    }
+    // (Asked again there: it may have been reported while the account was looked up.)
+    plays.set_progress(play.map(|play| Progress { play, playing, at: Instant::now(), owner }));
     Ok(())
 }
 
@@ -768,6 +780,22 @@ mod tests {
         assert!(p.keep(NOW, None) && !p.sendable(None));
         assert!(p.sendable(Some("u1")) && !p.sendable(Some("u2")));
         assert!(play("b", NOW, None).sendable(None));
+    }
+
+    #[test]
+    fn a_reported_play_is_not_kept_for_the_quit() {
+        let plays = Plays::in_dir(None);
+        let progress = |id: &str| Some(Progress { play: input(id), playing: true, at: Instant::now(), owner: None });
+        let kept = || plays.progress.lock().unwrap().as_ref().map(|p| p.play.id.clone());
+        plays.set_progress(progress("a"));
+        assert_eq!(kept().as_deref(), Some("a"));
+        plays.reported("a");
+        assert_eq!(kept(), None);
+        // The note on where it had got comes after the report: old news.
+        plays.set_progress(progress("a"));
+        assert_eq!(kept(), None);
+        plays.set_progress(progress("b"));
+        assert_eq!(kept().as_deref(), Some("b"));
     }
 
     #[test]

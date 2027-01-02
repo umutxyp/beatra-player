@@ -28,6 +28,8 @@ const FAILURE_PAUSE: Duration = Duration::from_secs(10 * 60);
 const PARALLEL: usize = 6;
 /// A file's "last used" time is refreshed at most this often.
 const TOUCH_AFTER: Duration = Duration::from_secs(24 * 3600);
+/// A half-written picture older than this was left by a crash, not by a download still running.
+const STALE_PART: Duration = Duration::from_secs(10 * 60);
 
 /// A cover picture's address as the system's media widget may load it:
 /// https on one of the image hosts the app uses, no port or credentials.
@@ -283,13 +285,16 @@ impl ImageCache {
         let name: String = hash.iter().take(8).map(|b| format!("{b:02x}")).collect();
         let path = self.dir.join(format!("now-{name}.{ext}"));
         if !path.exists() {
-            let tmp = self.dir.join(format!("now-{name}.tmp"));
-            tokio::fs::write(&tmp, &bytes).await.ok()?;
-            tokio::fs::rename(&tmp, &path).await.ok()?;
-            // Only the last few stay; the rest of the folder is the cache's.
-            let keep = path.clone();
-            let dir = self.dir.clone();
-            tokio::task::spawn_blocking(move || prune_now_playing(&dir, &keep));
+            // The widget and the now playing files (nowplaying_file.rs) ask for
+            // the same cover at once: each writes a temporary file of its own.
+            let (dir, keep) = (self.dir.clone(), path.clone());
+            let written = tauri::async_runtime::spawn_blocking(move || {
+                crate::retry_queue::write_atomic(&keep, &bytes)?;
+                // Only the last few stay; the rest of the folder is the cache's.
+                prune_now_playing(&dir, &keep);
+                std::io::Result::Ok(())
+            });
+            written.await.ok()?.ok()?;
         }
         Some(path)
     }
@@ -339,10 +344,11 @@ fn trim(dir: &PathBuf, limit: u64) {
             meta.is_file().then(|| (e.path(), meta.len(), meta.modified().unwrap_or(SystemTime::UNIX_EPOCH)))
         })
         .collect();
-    // Leftovers of an interrupted write.
-    files.retain(|(path, _, _)| {
-        let part = path.extension().is_some_and(|x| x == "part");
-        if part {
+    // Half-written pictures are not pictures to drop: one left over by a crash
+    // (older than any download takes) goes, a young one is being written now.
+    files.retain(|(path, _, modified)| {
+        let part = path.extension().is_some_and(|x| x == "part" || x == "tmp");
+        if part && modified.elapsed().is_ok_and(|age| age > STALE_PART) {
             let _ = std::fs::remove_file(path);
         }
         !part
@@ -434,6 +440,28 @@ mod tests {
         assert!(source_url(&enc("file:///etc/passwd")).is_none());
         assert!(source_url("/not base64!").is_none());
         assert!(source_url("/").is_none());
+    }
+
+    #[test]
+    fn trimming_leaves_a_picture_being_written() {
+        let dir = std::env::temp_dir().join(format!("beatra-images-trim-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let put = |name: &str, age: u64| {
+            let path = dir.join(name);
+            std::fs::write(&path, vec![b'x'; 100]).unwrap();
+            std::fs::File::options().write(true).open(&path).unwrap().set_modified(SystemTime::now() - Duration::from_secs(age)).unwrap();
+            path
+        };
+        let (old, new) = (put("a", 7200), put("b", 3600));
+        let (left, writing, cover) = (put("c.part", 3600), put("d.part", 1), put("now-e.jpg.1-2.tmp", 1));
+        trim(&dir, 1000);
+        // Left by a crash: gone. Being written: neither dropped nor counted.
+        assert!(!left.exists() && writing.exists() && cover.exists());
+        assert!(old.exists() && new.exists());
+        trim(&dir, 150);
+        assert!(!old.exists() && new.exists() && writing.exists() && cover.exists());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

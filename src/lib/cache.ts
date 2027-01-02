@@ -104,7 +104,11 @@ function diskSave(key: string, entry: Entry) {
   disk!.put(key, raw).catch(() => diskWritten.delete(key))
 }
 
-/** Brings a page saved on disk into memory, if there is one (and nothing newer came meanwhile). */
+/**
+ * Brings a page saved on disk into memory, if there is one (and nothing newer
+ * came meanwhile). It counts as old: markStale does not reach the file, so
+ * what changed since it was written is not known. Shown at once, asked anew.
+ */
 function diskLoad(key: string): Promise<void> {
   const running = diskReads.get(key)
   if (running) return running
@@ -116,7 +120,7 @@ function diskLoad(key: string): Promise<void> {
       const entry = JSON.parse(raw) as Entry
       if (typeof entry?.t !== "number" || !("v" in entry)) return
       diskWritten.set(key, textHash(JSON.stringify(entry.v)))
-      remember(key, { v: entry.v, t: entry.t })
+      remember(key, { v: entry.v, t: entry.t, s: true })
     })
     .catch(() => undefined)
     .finally(() => diskReads.delete(key))

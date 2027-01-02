@@ -330,8 +330,9 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     await ad
     // (Or one the server asked for meanwhile.)
     await adOver()
-    loadingBehindAd = false
+    // (Only the newest load says whether one waits behind the ad.)
     if (token !== loadToken) return
+    loadingBehindAd = false
     played.add(videoId)
     remember(track)
     listen_ = newListen(track)
@@ -398,8 +399,8 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     if (offtopic.has(videoId)) logOfftopic(videoId)
     else offtopicTimer = window.setTimeout(() => token === loadToken && void lookUpOfftopic(videoId, length).then(() => token === loadToken && logOfftopic(videoId)), OFFTOPIC_DELAY_MS)
   } catch (err) {
-    loadingBehindAd = false
     if (token !== loadToken) return
+    loadingBehindAd = false
     const code = errorCode(err)
     const name = err instanceof Error ? err.name : ""
     devlog.error("load failed:", track.videoId ?? "-", "stage", stage, "code", code, "· engine", engine.errorDetail, usingRemote ? "· embed" : `· ${engine.kind}`)
@@ -500,8 +501,8 @@ async function loadLocal(track: Track, token: number, opts: { autoplay?: boolean
   loadingBehindAd = true
   const [native, info] = await Promise.all([nativeAvailable(), localIpc.track(id).catch(() => null)])
   await adOver()
-  loadingBehindAd = false
   if (token !== loadToken) return
+  loadingBehindAd = false
   if (!native) throw new Error(LOCAL_NEEDS_NATIVE)
   // No longer in the library: moved, deleted, or its folder was removed.
   if (!info) throw new Error("local_missing")
@@ -1257,6 +1258,8 @@ function stopEverything(forget = true) {
   keepDownloads()
   cancelWarm()
   clearDecks()
+  // The song the ad interrupted is gone: nothing to go back to after it.
+  loadingBehindAd = resumeAfterAd = false
   stopAd()
   resumeAt = null
   if (forget) forgetSession()

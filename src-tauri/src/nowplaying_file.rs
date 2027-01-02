@@ -146,6 +146,8 @@ struct Written {
 }
 
 static WRITTEN: Mutex<Option<Written>> = Mutex::new(None);
+/// Held while cover.jpg is written or removed.
+static COVER: Mutex<()> = Mutex::new(());
 
 /// Writes `bytes` to `dir/name` whole: beside it first, then renamed over it.
 fn write_atomic(dir: &Path, name: &str, bytes: &[u8]) -> std::io::Result<()> {
@@ -220,6 +222,9 @@ fn write_cover(app: &AppHandle, dir: PathBuf, artwork: Option<String>, seq: u64)
             None => None,
         };
         let bytes = source.filter(|p| p.extension().is_some_and(|x| x == "jpg")).and_then(|p| std::fs::read(p).ok());
+        // One cover at a time, and asked under this lock whether it is still the
+        // newest: an older one never lands on top of it.
+        let Ok(_one) = COVER.lock() else { return };
         // A newer song came meanwhile: its own request writes.
         if WRITTEN.lock().ok().and_then(|w| w.as_ref().map(|w| w.cover_seq)) != Some(seq) {
             return;

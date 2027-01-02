@@ -97,7 +97,21 @@ def main(argv: list[str]) -> int:
     if release is None:
         print(f"no release for {tag}", file=sys.stderr)
         return 1
+    if not release.get("draft"):
+        # Installed copies check these files against latest.json: a published release stays as it is.
+        print(f"error: {tag} is published already", file=sys.stderr)
+        return 1
     assets = release["assets"]
+
+    # Built again over a draft tidied before: the new upload has the old-style
+    # name, and the earlier file already has the one it is to get. The earlier
+    # one goes, GitHub refuses two files of one name.
+    replaced = {t for a in assets if (t := new_name(version, a["name"])) and t != a["name"]}
+    for a in [a for a in assets if a["name"] in replaced]:
+        print(f"delete the earlier {a['name']}")
+        if not dry:
+            gh("api", "-X", "DELETE", f"repos/{repo}/releases/assets/{a['id']}")
+        assets.remove(a)
 
     renames: dict[str, str] = {}
     for a in assets:

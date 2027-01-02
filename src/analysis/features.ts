@@ -55,6 +55,12 @@ let idleTimer: number | undefined
 function getWorker() {
   if (!worker) {
     worker = new AnalyzeWorker()
+    // It could not start, or broke: what it was given is lost, the next song gets a new one.
+    worker.onerror = worker.onmessageerror = () => {
+      worker?.terminate()
+      worker = null
+      jobs = 0
+    }
     worker.onmessage = (e: MessageEvent<{ id: string; features?: AudioFeatures; error?: string }>) => {
       jobs = Math.max(0, jobs - 1)
       if (!jobs) letGoWhenIdle()

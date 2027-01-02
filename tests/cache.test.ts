@@ -289,7 +289,10 @@ test("library pages also go to disk, and come back from it after a restart", asy
     }),
     big,
   )
-  assert.equal(asked, 0, "fresh enough: no request")
+  // What changed since the file was written is not known there: asked anew behind it.
+  assert.equal(asked, 1)
+  await tick()
+  assert.deepEqual(peek("liked"), [])
   // Offline with an old copy on disk only: shown rather than an error.
   clearCache()
   files.set("playlist:x", JSON.stringify({ v: { name: "Old" }, t: Date.now() - 30 * DAY }))

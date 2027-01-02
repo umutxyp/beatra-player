@@ -65,8 +65,8 @@ rust.on("fallback_command", ({ command }) => {
 
 /** The answers of Beatra's server, by path; anything else is an empty 200. */
 const server: Record<string, (body: any) => unknown> = {}
-rust.on("api_request", ({ path, body }) => {
-  const answer = server[path]?.(body)
+rust.on("api_request", async ({ path, body }) => {
+  const answer = await server[path]?.(body)
   return answer === undefined ? { status: 404, data: {} } : { status: 200, data: answer }
 })
 rust.on("local_track", ({ id }) => ({ id, title: "Mine", artist: null, album: null, albumArtist: null, duration: DURATION, cover: null, trackNo: null, discNo: null, year: null, loudnessDb: null }))
@@ -271,4 +271,51 @@ test("Next on to another song reports the one before as skipped, once", async ()
   await next()
   await at(2)
   assert.deepEqual(reports().map((r) => [r.videoId, r.skipped]), [[id(1), true]])
+})
+
+// ── Leaving, and links from outside ─────────────────────────────────────────
+
+test("an ad on its way when the listener signs out is never heard", async () => {
+  let answer!: (p: unknown) => void
+  const asked = new Promise((r) => (answer = r))
+  planStore.set({ ...FREE_FOR_ALL, monetized: true, ads: { intervalMinutes: 30, firstPlay: false } })
+  server["/api/desktop/v1/ad/next"] = () => asked
+  const made = FakeAudio.made.length
+  const over = ads.adRequired()
+  await sleep(10)
+  ads.stopAd()
+  answer({ ad: { audioUrl: "https://beatra.app/api/desktop/v1/ad/audio/1", nonce: "nonce-0001", durationSec: 20 } })
+  await over
+  assert.equal(ads.adPlaying(), false)
+  assert.equal(FakeAudio.made.length, made)
+})
+
+test("a link to the song that is paused goes on with it", async () => {
+  const { authStore } = await import("../src/lib/app.ts")
+  const { installDeepLinks } = await import("../src/lib/deeplink.ts")
+  const trackId = "64b0c1d2e3f4a5b6c7d8e9f0"
+  playTracks([{ ...song(1), trackId }, song(2)], 0)
+  await at(1)
+  player.pause()
+  await until(() => !playerStore.get().playing, "paused")
+  const loads = rust.calls.filter((c) => c.cmd === "audio_load").length
+  authStore.set({ ready: true, signedIn: true, offline: false, user: null })
+  installDeepLinks()
+  await sleep(5)
+  rust.emit("deeplink:open", { kind: "song", id: trackId, seq: 1 })
+  await at(1)
+  assert.equal(rust.calls.filter((c) => c.cmd === "audio_load").length, loads, "from where it was, not from the start")
+})
+
+test("signing out leaves no page of the account behind", async () => {
+  const { authStore, currentRoute, goBack, navigate, openSettings, settingsWindowStore } = await import("../src/lib/app.ts")
+  authStore.set({ ready: true, signedIn: true, offline: false, user: null })
+  navigate({ name: "playlist", id: "64b0c1d2e3f4a5b6c7d8e9f0" })
+  navigate({ name: "liked" })
+  openSettings("account")
+  authStore.set({ ready: true, signedIn: false, offline: false, user: null })
+  assert.equal(settingsWindowStore.get().open, false)
+  assert.deepEqual(currentRoute(), { name: "home" })
+  goBack()
+  assert.deepEqual(currentRoute(), { name: "home" })
 })

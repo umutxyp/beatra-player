@@ -303,7 +303,20 @@ fn decode_loop(shared: &Shared, mut source: Box<dyn PcmSource>, mut reopen: Opti
             lead = (trim_lead && at_start && song_end.is_some()).then(|| LeadTrim::new(rate));
             tail = song_end.map(TailScan::new);
             if !at_start {
-                if let Err(e) = source.seek(req.pos) {
+                let mut sought = source.seek(req.pos);
+                if let (Err(e), Some(reopen)) = (&sought, reopen.as_mut()) {
+                    if *e != SourceError::Aborted && !shared.abort.load(Ordering::Acquire) {
+                        // The file may have moved since it was opened (its
+                        // download finished): found anew, and tried once more.
+                        log::info!("audio: seek to {:.1} s failed ({e}), finding the song again", req.pos);
+                        sought = reopen().and_then(|fresh| {
+                            source = fresh;
+                            resampler = Resampler::new(source.rate(), rate);
+                            source.seek(req.pos)
+                        });
+                    }
+                }
+                if let Err(e) = sought {
                     if e == SourceError::Aborted || shared.abort.load(Ordering::Acquire) {
                         resume_after_abort(shared, &mut poisoned, req.pos, req.rate);
                         continue;
@@ -456,6 +469,45 @@ mod tests {
         deck.seek(2.5, 48000);
         let (all, _) = pull_all(&deck, 2.6);
         assert!((all[0] as f64 - 0.0025).abs() < 1e-7, "{}", all[0]);
+    }
+
+    /// A song whose file is gone from where it was opened: it plays, but cannot seek.
+    struct Moved(Synth);
+
+    impl PcmSource for Moved {
+        fn rate(&self) -> u32 {
+            self.0.rate()
+        }
+        fn duration(&self) -> Option<f64> {
+            self.0.duration()
+        }
+        fn describe(&self) -> String {
+            "moved".into()
+        }
+        fn seek(&mut self, _: f64) -> Result<(), SourceError> {
+            Err(SourceError::Io("No such file or directory".into()))
+        }
+        fn next(&mut self, out: &mut Vec<f32>) -> Result<bool, SourceError> {
+            self.0.next(out)
+        }
+    }
+
+    #[test]
+    fn a_seek_that_fails_finds_the_song_again() {
+        let reopen: Reopen = Box::new(|| Ok(Box::new(Synth::new(48000, 10.0, 0.25, true))));
+        let deck = Deck::start(Box::new(Moved(Synth::new(48000, 10.0, 0.25, true))), Some(reopen), 48000, 0.0, None, abort_flag(), false);
+        pull_all(&deck, 0.5);
+        deck.seek(2.5, 48000);
+        let (all, last) = pull_all(&deck, 2.6);
+        assert!(last.error.is_none());
+        assert!((all[0] as f64 - 0.0025).abs() < 1e-7, "{}", all[0]);
+        // Once only: a song that cannot be read at all still says so.
+        let reopen: Reopen = Box::new(|| Ok(Box::new(Moved(Synth::new(48000, 10.0, 0.25, true)))));
+        let deck = Deck::start(Box::new(Moved(Synth::new(48000, 10.0, 0.25, true))), Some(reopen), 48000, 0.0, None, abort_flag(), false);
+        pull_all(&deck, 0.5);
+        deck.seek(2.5, 48000);
+        let (_, last) = pull_all(&deck, f64::MAX);
+        assert!(last.error.is_some());
     }
 
     #[test]

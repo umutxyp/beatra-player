@@ -352,6 +352,10 @@ function useQueueDrag(index: number): QueueDrag {
   const [state, setState] = useState<{ from: number; to: number } | null>(null)
   const dropped = useRef(0)
   const live = useRef<{ from: number; to: number; y: number; id: number } | null>(null)
+  /** Ends the drag under way without moving anything. */
+  const cancel = useRef<(() => void) | null>(null)
+  // The panel closed mid-drag (a shortcut, say): nothing stays behind.
+  useEffect(() => () => cancel.current?.(), [])
 
   /** Where the dragged row would end up (its final place in the queue) with the pointer at `y`. */
   const targetAt = (y: number, from: number): number | null => {
@@ -378,15 +382,16 @@ function useQueueDrag(index: number): QueueDrag {
     const scroller = list.current?.closest<HTMLElement>(".scroll")
     // Near the panel's top or bottom edge, the list scrolls on its own.
     const edgeScroll = () => {
+      frame = 0
       const d = live.current
       if (!d || !scroller) return
       const r = scroller.getBoundingClientRect()
       const speed = d.y < r.top + 40 ? -8 : d.y > r.bottom - 40 ? 8 : 0
-      if (speed) {
-        scroller.scrollTop += speed
-        const to = targetAt(d.y, d.from)
-        if (to != null && to !== d.to) setState({ from: d.from, to: (d.to = to) })
-      }
+      // Away from the edges it rests until the pointer moves again.
+      if (!speed) return
+      scroller.scrollTop += speed
+      const to = targetAt(d.y, d.from)
+      if (to != null && to !== d.to) setState({ from: d.from, to: (d.to = to) })
       frame = requestAnimationFrame(edgeScroll)
     }
     const move = (ev: PointerEvent) => {
@@ -401,29 +406,39 @@ function useQueueDrag(index: number): QueueDrag {
         }
         live.current = { from: at, to: at, y: ev.clientY, id: pointer }
         setState({ from: at, to: at })
-        frame = requestAnimationFrame(edgeScroll)
       }
-      const d = live.current!
+      const d = live.current
+      if (!d) return
       d.y = ev.clientY
+      if (!frame) frame = requestAnimationFrame(edgeScroll)
       const to = targetAt(ev.clientY, d.from)
       if (to != null && to !== d.to) setState({ from: d.from, to: (d.to = to) })
     }
-    const end = (ev: PointerEvent) => {
-      if (ev.pointerId !== pointer) return
+    const finish = (drop: boolean) => {
       window.removeEventListener("pointermove", move)
       window.removeEventListener("pointerup", end)
       window.removeEventListener("pointercancel", end)
+      window.removeEventListener("blur", giveUp)
       cancelAnimationFrame(frame)
+      cancel.current = null
       const d = live.current
       live.current = null
       setState(null)
       if (!lifted || !d) return
       dropped.current = performance.now()
-      if (ev.type === "pointerup" && d.to !== d.from) moveInQueue(d.from, d.to)
+      if (drop && d.to !== d.from) moveInQueue(d.from, d.to)
     }
+    const end = (ev: PointerEvent) => {
+      if (ev.pointerId === pointer) finish(ev.type === "pointerup")
+    }
+    // Another window came to the front: the button may be let go where nobody hears it.
+    const giveUp = () => finish(false)
+    cancel.current?.()
+    cancel.current = giveUp
     window.addEventListener("pointermove", move)
     window.addEventListener("pointerup", end)
     window.addEventListener("pointercancel", end)
+    window.addEventListener("blur", giveUp)
   }
 
   const keyMove = (e: React.KeyboardEvent, at: number) => {

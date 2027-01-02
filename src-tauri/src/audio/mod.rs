@@ -198,14 +198,35 @@ impl AudioEngine {
 
     /// A new load: its number, and the flag that cuts the previous one's wait short.
     fn begin_load(&self) -> (u64, Arc<AtomicBool>) {
+        let mut opening = self.opening.lock().unwrap_or_else(|e| e.into_inner());
         let seq = self.load_seq.fetch_add(1, Ordering::AcqRel) + 1;
         let abort = Arc::new(AtomicBool::new(false));
-        if let Ok(mut opening) = self.opening.lock() {
-            if let Some((_, prev)) = opening.replace((seq, abort.clone())) {
-                prev.store(true, Ordering::Release);
-            }
+        if let Some((_, prev)) = opening.replace((seq, abort.clone())) {
+            prev.store(true, Ordering::Release);
         }
         (seq, abort)
+    }
+
+    /// Gives the mixer what load `seq` opened, unless a newer load or a stop
+    /// came meanwhile (false). Asked and sent under the lock both of those
+    /// take, so an older song never lands after them.
+    fn send_loaded(&self, seq: u64, tx: &Sender<Cmd>, cmd: Cmd) -> AppResult<bool> {
+        let _order = self.opening.lock().unwrap_or_else(|e| e.into_inner());
+        if self.load_seq.load(Ordering::Acquire) != seq {
+            return Ok(false);
+        }
+        tx.send(cmd).map(|()| true).map_err(|_| AppError::AudioOutput)
+    }
+
+    /// Stops the music; a song still being opened no longer starts.
+    fn stop_all(&self) -> AppResult<()> {
+        let tx = self.sender();
+        let mut opening = self.opening.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((_, prev)) = opening.take() {
+            prev.store(true, Ordering::Release);
+        }
+        self.load_seq.fetch_add(1, Ordering::AcqRel);
+        tx?.send(Cmd::Stop).map_err(|_| AppError::AudioOutput)
     }
 
     /// The load `seq` is opened (or failed): its flag is no longer the engine's to set.
@@ -533,7 +554,9 @@ pub async fn audio_load(
         deck_rate: rate,
     };
     let (reply_tx, reply_rx) = tokio::sync::oneshot::channel();
-    tx.send(Cmd::Load(deck, info, Some(reply_tx))).map_err(|_| AppError::AudioOutput)?;
+    if !engine.send_loaded(seq, &tx, Cmd::Load(deck, info, Some(reply_tx)))? {
+        return Ok(LoadResult { token: seq, superseded: true, duration: 0.0, paused: true });
+    }
     let loaded = tokio::time::timeout(Duration::from_secs(5), reply_rx)
         .await
         .map_err(|_| AppError::Timeout)?
@@ -574,13 +597,7 @@ pub fn audio_hush(engine: State<'_, AudioEngine>) -> AppResult<()> {
 
 #[tauri::command(async)]
 pub fn audio_stop(engine: State<'_, AudioEngine>) -> AppResult<()> {
-    if let Ok(mut opening) = engine.opening.lock() {
-        if let Some((_, prev)) = opening.take() {
-            prev.store(true, Ordering::Release);
-        }
-    }
-    engine.load_seq.fetch_add(1, Ordering::AcqRel);
-    engine.send(Cmd::Stop)
+    engine.stop_all()
 }
 
 #[tauri::command(async)]

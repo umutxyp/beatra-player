@@ -375,6 +375,11 @@ impl Conn {
         self.next_try = Instant::now() + RETRY;
     }
 
+    /// Just turned on: looked for at once, not after the wait the turning off began.
+    fn try_now(&mut self) {
+        self.next_try = Instant::now();
+    }
+
     /// Sends and reads Discord's answer (so its replies never pile up unread).
     /// A failure drops the connection; it is opened again later.
     fn send(&mut self, shown: Option<&Shown>) -> bool {
@@ -441,6 +446,9 @@ fn run(rx: Receiver<Msg>, connected: Arc<Mutex<bool>>) {
         };
         match rx.recv_timeout(wait) {
             Ok(Msg::Enabled(on)) => {
+                if on && !enabled {
+                    conn.try_now();
+                }
                 enabled = on;
                 if !on {
                     if sent.is_some() {
@@ -721,6 +729,11 @@ mod tests {
         assert!(conn.send(Some(&shown)));
         assert!(*connected.lock().unwrap());
         assert!(conn.send(None));
+        // Turned off and on again: looked for at once, not 20 s later.
+        conn.drop_conn("turned off");
+        assert!(conn.next_try > Instant::now());
+        conn.try_now();
+        assert!(conn.next_try <= Instant::now());
         let frames = server.join().unwrap();
         let _ = std::fs::remove_dir_all(&dir);
 

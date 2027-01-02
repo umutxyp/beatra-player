@@ -5979,7 +5979,8 @@ html[data-platform="macos"] .welcome {
   letter-spacing: 0.04em;
 }
 /* The ad, said above the player bar (ui/AdNotice.tsx), with the way to Premium
-   where it is on sale (.offer). Toasts stay above it. */
+   where it is on sale (.offer). Over the page and Now Playing (25), under the
+   player bar's own popups (30) and everything that opens over the window. */
 /* The page's own column of .shell: the sidebar and an open side panel do not
    count, so the card is in the middle of what it lies over. */
 .ad-notice-place {
@@ -5987,7 +5988,7 @@ html[data-platform="macos"] .welcome {
   grid-column: 2 / 3;
   grid-row: 1 / 2;
   inset: auto 0 16px;
-  z-index: 390;
+  z-index: 28;
   display: flex;
   justify-content: center;
   padding: 0 24px;

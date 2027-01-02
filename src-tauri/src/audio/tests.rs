@@ -883,3 +883,15 @@ fn the_equalizer_an_effect_another_speed_and_a_crossfade_all_at_once() {
         }
     }
 }
+
+#[test]
+fn a_song_opened_late_never_lands_after_a_newer_one() {
+    let engine = super::AudioEngine::with_events(Arc::new(Recorder::default()));
+    let (tx, rx) = std::sync::mpsc::channel();
+    let (first, cut) = engine.begin_load();
+    let (second, _) = engine.begin_load();
+    assert!(cut.load(Ordering::Acquire), "the first one's wait is cut short");
+    assert!(!engine.send_loaded(first, &tx, Cmd::Play).unwrap());
+    assert!(engine.send_loaded(second, &tx, Cmd::Pause).unwrap());
+    assert!(matches!(rx.try_recv(), Ok(Cmd::Pause)) && rx.try_recv().is_err());
+}

@@ -491,6 +491,12 @@ pub async fn lastfm_status(app: AppHandle, refresh: bool) -> AppResult<LfStatus>
             _ => {}
         }
     }
+    let (link, me) = (lf.link(), app.state::<AppState>().auth.user_id().await);
+    if me.is_some() && link.owner.is_some() && me != link.owner {
+        // The account before's connection, while the server has not answered
+        // for this one: its name is not shown to somebody else.
+        return Ok(LfStatus { available: link.available, connected: false, username: None, invalid: false, pending: 0 });
+    }
     Ok(lf.status())
 }
 
