@@ -99,10 +99,21 @@ def main(argv: list[str]) -> int:
         return 1
     assets = release["assets"]
 
+    existing = {a["name"]: a for a in assets}
+    dropped_ids: set[int] = set()
     renames: dict[str, str] = {}
     for a in assets:
         target = new_name(version, a["name"])
         if target and target != a["name"]:
+            # A re-run over an existing draft uploads raw names beside assets
+            # already renamed by the earlier run: remove the stale target first
+            # so PATCH does not fail with 422 already_exists.
+            stale = existing.get(target)
+            if stale is not None and stale["id"] != a["id"]:
+                print(f"replace existing {target}")
+                dropped_ids.add(stale["id"])
+                if not dry:
+                    gh("api", "-X", "DELETE", f"repos/{repo}/releases/assets/{stale['id']}")
             renames[a["name"]] = target
             print(f"rename {a['name']} -> {target}")
             if not dry:
@@ -110,7 +121,7 @@ def main(argv: list[str]) -> int:
                 gh("api", "-X", "PATCH", f"repos/{repo}/releases/assets/{a['id']}", "-f", f"name={target}", "-f", f"label={target}")
 
     # The files as they are named now (or will be, in a dry run).
-    by_name = {renames.get(a["name"], a["name"]): a for a in assets}
+    by_name = {renames.get(a["name"], a["name"]): a for a in assets if a["id"] not in dropped_ids}
     platforms: dict[str, dict[str, str]] = {}
     with tempfile.TemporaryDirectory() as tmp:
         for keys, pattern in MANIFEST:

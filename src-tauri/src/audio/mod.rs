@@ -518,7 +518,7 @@ pub async fn audio_load(
         .await
         .map_err(|_| AppError::Timeout)?
         .map_err(|_| AppError::AudioOutput)?;
-    Ok(LoadResult { token: seq, superseded: false, duration: loaded.duration, paused: loaded.paused })
+    Ok(LoadResult { token: seq, superseded: loaded.superseded, duration: loaded.duration, paused: loaded.paused })
 }
 
 /// The main window cannot be seen (minimised, closed to the tray, behind the
@@ -559,8 +559,8 @@ pub fn audio_stop(engine: State<'_, AudioEngine>) -> AppResult<()> {
             prev.store(true, Ordering::Release);
         }
     }
-    engine.load_seq.fetch_add(1, Ordering::AcqRel);
-    engine.send(Cmd::Stop)
+    let seq = engine.load_seq.fetch_add(1, Ordering::AcqRel) + 1;
+    engine.send(Cmd::Stop(seq))
 }
 
 #[tauri::command(async)]

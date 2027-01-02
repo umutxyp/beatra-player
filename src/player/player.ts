@@ -327,8 +327,8 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     await ad
     // (Or one the server asked for meanwhile.)
     await adOver()
-    loadingBehindAd = false
     if (token !== loadToken) return
+    loadingBehindAd = false
     played.add(videoId)
     remember(track)
     listen_ = newListen(track)
@@ -394,8 +394,8 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     if (offtopic.has(videoId)) logOfftopic(videoId)
     else offtopicTimer = window.setTimeout(() => token === loadToken && void lookUpOfftopic(videoId, length).then(() => token === loadToken && logOfftopic(videoId)), OFFTOPIC_DELAY_MS)
   } catch (err) {
-    loadingBehindAd = false
     if (token !== loadToken) return
+    loadingBehindAd = false
     const code = errorCode(err)
     const name = err instanceof Error ? err.name : ""
     devlog.error("load failed:", track.videoId ?? "-", "stage", stage, "code", code, "· engine", engine.errorDetail, usingRemote ? "· embed" : `· ${engine.kind}`)
@@ -427,6 +427,7 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
       broadcast(true)
     }
   } finally {
+    if (token === loadToken) loadingBehindAd = false
     if (switching === token) switching = 0
   }
 }
@@ -1253,6 +1254,8 @@ function stopEverything(forget = true) {
   cancelWarm()
   clearDecks()
   stopAd()
+  loadingBehindAd = false
+  resumeAfterAd = false
   resumeAt = null
   if (forget) forgetSession()
   historyStore.set([])

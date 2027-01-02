@@ -298,5 +298,33 @@ test("library pages also go to disk, and come back from it after a restart", asy
   setCacheOwner("u1")
   setCacheOwner("u2")
   assert.equal(files.size, 0)
+
+  // markStale and invalidate apply to disk-backed entries too (not only memory/localStorage).
+  const { markStale } = cache
+  await cached("playlist:s1", policy, async () => ({ name: "Before" }))
+  markStale("playlist:s1")
+  // Simulate memory/storage eviction with the disk copy remaining: still marked stale -> refetches.
+  const staleDisk = files.get("playlist:s1")!
+  clearCache()
+  files.set("playlist:s1", staleDisk)
+  let refetched = 0
+  assert.deepEqual(
+    await cached("playlist:s1", policy, async () => {
+      refetched++
+      return { name: "After" }
+    }),
+    { name: "Before" },
+  )
+  await tick()
+  assert.equal(refetched, 1, "stale disk entry still triggers a background refresh")
+  assert.deepEqual(peek("playlist:s1"), { name: "After" })
+
+  // invalidate prevents the old disk entry from coming back as fresh in this session.
+  await cached("playlist:s2", policy, async () => ({ name: "Old2" }))
+  invalidate("playlist:s2")
+  assert.deepEqual(
+    await cached("playlist:s2", policy, async () => ({ name: "New2" })),
+    { name: "New2" },
+  )
   setDiskStore(null, [])
 })

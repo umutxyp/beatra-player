@@ -31,7 +31,13 @@ function accentFor(look: CoverLook, pref: AccentPref): string | null {
 
 function draw(look: CoverLook | null | undefined, theme: Theme, accent: AccentPref) {
   const el = document.querySelector<HTMLElement>(".shell")
-  if (!el) return
+  if (!el) {
+    if (!look?.tone) {
+      drawn = []
+      tinted.set(false)
+    }
+    return
+  }
   const vars = look?.tone ? windowTint(look.tone, accentFor(look, accent), theme) : {}
   // All of it at once: nothing in the window fades to its new colour behind the rest.
   el.classList.add("tinting")

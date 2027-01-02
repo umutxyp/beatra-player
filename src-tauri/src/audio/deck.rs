@@ -308,9 +308,33 @@ fn decode_loop(shared: &Shared, mut source: Box<dyn PcmSource>, mut reopen: Opti
                         resume_after_abort(shared, &mut poisoned, req.pos, req.rate);
                         continue;
                     }
-                    fail(shared, gen, e);
-                    finished = true;
-                    continue;
+                    // A song opened while still downloading may have been renamed
+                    // from .part to its final cache path by the time a seek after
+                    // EOF tries to reopen it: resolve the current path once.
+                    if let Some(reopen) = reopen.as_mut() {
+                        match reopen().and_then(|mut fresh| {
+                            fresh.seek(req.pos)?;
+                            Ok(fresh)
+                        }) {
+                            Ok(fresh) => {
+                                source = fresh;
+                                resampler = Resampler::new(source.rate(), rate);
+                            }
+                            Err(e2) => {
+                                if e2 == SourceError::Aborted || shared.abort.load(Ordering::Acquire) {
+                                    resume_after_abort(shared, &mut poisoned, req.pos, req.rate);
+                                    continue;
+                                }
+                                fail(shared, gen, e2);
+                                finished = true;
+                                continue;
+                            }
+                        }
+                    } else {
+                        fail(shared, gen, e);
+                        finished = true;
+                        continue;
+                    }
                 }
                 let took = started.elapsed();
                 if took > Duration::from_millis(250) {

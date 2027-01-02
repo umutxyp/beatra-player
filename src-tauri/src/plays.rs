@@ -673,6 +673,8 @@ pub async fn plays_progress(app: AppHandle, play: Option<PlayIn>, playing: bool)
         Some(_) => state.auth.user_id().await,
         None => None,
     };
+    // Re-check after awaiting auth: plays_report may have reported this play meanwhile.
+    let play = play.filter(|p| !plays.was_reported(&p.id));
     if let Ok(mut p) = plays.progress.lock() {
         *p = play.map(|play| Progress { play, playing, at: Instant::now(), owner });
     }

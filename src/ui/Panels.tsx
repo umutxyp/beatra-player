@@ -352,6 +352,9 @@ function useQueueDrag(index: number): QueueDrag {
   const [state, setState] = useState<{ from: number; to: number } | null>(null)
   const dropped = useRef(0)
   const live = useRef<{ from: number; to: number; y: number; id: number } | null>(null)
+  const cancelDrag = useRef<(() => void) | null>(null)
+
+  useEffect(() => () => cancelDrag.current?.(), [])
 
   /** Where the dragged row would end up (its final place in the queue) with the pointer at `y`. */
   const targetAt = (y: number, from: number): number | null => {
@@ -369,6 +372,7 @@ function useQueueDrag(index: number): QueueDrag {
 
   const start = (e: React.PointerEvent, at: number) => {
     if (e.button !== 0 || at <= index || (e.target as Element).closest("button")) return
+    cancelDrag.current?.()
     const el = e.currentTarget as HTMLElement
     const x0 = e.clientX
     const y0 = e.clientY
@@ -376,18 +380,39 @@ function useQueueDrag(index: number): QueueDrag {
     let lifted = false
     let frame = 0
     const scroller = list.current?.closest<HTMLElement>(".scroll")
+    const scrollSpeed = (y: number) => {
+      if (!scroller) return 0
+      const r = scroller.getBoundingClientRect()
+      return y < r.top + 40 ? -8 : y > r.bottom - 40 ? 8 : 0
+    }
     // Near the panel's top or bottom edge, the list scrolls on its own.
     const edgeScroll = () => {
+      frame = 0
       const d = live.current
       if (!d || !scroller) return
-      const r = scroller.getBoundingClientRect()
-      const speed = d.y < r.top + 40 ? -8 : d.y > r.bottom - 40 ? 8 : 0
-      if (speed) {
-        scroller.scrollTop += speed
-        const to = targetAt(d.y, d.from)
-        if (to != null && to !== d.to) setState({ from: d.from, to: (d.to = to) })
-      }
+      const speed = scrollSpeed(d.y)
+      if (!speed) return
+      scroller.scrollTop += speed
+      const to = targetAt(d.y, d.from)
+      if (to != null && to !== d.to) setState({ from: d.from, to: (d.to = to) })
       frame = requestAnimationFrame(edgeScroll)
+    }
+    const ensureScroll = (y: number) => {
+      if (!frame && scrollSpeed(y)) frame = requestAnimationFrame(edgeScroll)
+    }
+    const cleanup = () => {
+      window.removeEventListener("pointermove", move)
+      window.removeEventListener("pointerup", end)
+      window.removeEventListener("pointercancel", end)
+      window.removeEventListener("blur", abort)
+      cancelAnimationFrame(frame)
+      frame = 0
+      if (cancelDrag.current === abort) cancelDrag.current = null
+    }
+    const abort = () => {
+      cleanup()
+      live.current = null
+      setState(null)
     }
     const move = (ev: PointerEvent) => {
       if (ev.pointerId !== pointer) return
@@ -401,19 +426,16 @@ function useQueueDrag(index: number): QueueDrag {
         }
         live.current = { from: at, to: at, y: ev.clientY, id: pointer }
         setState({ from: at, to: at })
-        frame = requestAnimationFrame(edgeScroll)
       }
       const d = live.current!
       d.y = ev.clientY
       const to = targetAt(ev.clientY, d.from)
       if (to != null && to !== d.to) setState({ from: d.from, to: (d.to = to) })
+      ensureScroll(ev.clientY)
     }
     const end = (ev: PointerEvent) => {
       if (ev.pointerId !== pointer) return
-      window.removeEventListener("pointermove", move)
-      window.removeEventListener("pointerup", end)
-      window.removeEventListener("pointercancel", end)
-      cancelAnimationFrame(frame)
+      cleanup()
       const d = live.current
       live.current = null
       setState(null)
@@ -421,9 +443,11 @@ function useQueueDrag(index: number): QueueDrag {
       dropped.current = performance.now()
       if (ev.type === "pointerup" && d.to !== d.from) moveInQueue(d.from, d.to)
     }
+    cancelDrag.current = abort
     window.addEventListener("pointermove", move)
     window.addEventListener("pointerup", end)
     window.addEventListener("pointercancel", end)
+    window.addEventListener("blur", abort)
   }
 
   const keyMove = (e: React.KeyboardEvent, at: number) => {

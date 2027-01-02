@@ -70,6 +70,15 @@ let diskPrefixes: string[] = []
 const diskReads = new Map<string, Promise<void>>()
 /** A hash of what was last written to disk per key: an unchanged answer is not written again. */
 const diskWritten = new Map<string, number>()
+/** Prefix timestamps for disk entries invalidated or marked stale in this session. */
+const diskDropAt = new Map<string, number>()
+const diskStaleAt = new Map<string, number>()
+
+function matchingMax(map: Map<string, number>, key: string): number {
+  let max = -1
+  for (const [p, at] of map) if (key.startsWith(p) && at > max) max = at
+  return max
+}
 
 export function setDiskStore(store: DiskStore | null, prefixes: string[]) {
   disk = store
@@ -91,13 +100,13 @@ function diskSave(key: string, entry: Entry) {
   if (!onDisk(key)) return
   let raw: string
   try {
-    raw = JSON.stringify({ v: entry.v, t: entry.t })
+    raw = JSON.stringify(entry.s ? { v: entry.v, t: entry.t, s: true } : { v: entry.v, t: entry.t })
   } catch {
     return
   }
-  // Over the answer alone: its time changes with every refresh, the answer
+  // Over the answer and stale flag: its time changes with every refresh, the answer
   // mostly does not, and an unchanged one is not written again.
-  const h = textHash(JSON.stringify(entry.v))
+  const h = textHash(JSON.stringify([entry.v, !!entry.s]))
   if (diskWritten.get(key) === h) return
   diskWritten.set(key, h)
   if (diskWritten.size > 500) diskWritten.delete(diskWritten.keys().next().value as string)
@@ -115,8 +124,10 @@ function diskLoad(key: string): Promise<void> {
       if (!raw || gen !== generation || memory.has(key)) return
       const entry = JSON.parse(raw) as Entry
       if (typeof entry?.t !== "number" || !("v" in entry)) return
-      diskWritten.set(key, textHash(JSON.stringify(entry.v)))
-      remember(key, { v: entry.v, t: entry.t })
+      if (entry.t <= matchingMax(diskDropAt, key)) return
+      const stale = !!entry.s || entry.t <= matchingMax(diskStaleAt, key)
+      diskWritten.set(key, textHash(JSON.stringify([entry.v, stale])))
+      remember(key, stale ? { v: entry.v, t: entry.t, s: true } : { v: entry.v, t: entry.t })
     })
     .catch(() => undefined)
     .finally(() => diskReads.delete(key))
@@ -308,6 +319,8 @@ export function subscribe(key: string, fn: (value: unknown) => void): () => void
 
 /** Forgets every entry whose key starts with `prefix`; the next request asks the server. */
 export function invalidate(prefix: string) {
+  diskDropAt.set(prefix, Date.now())
+  for (const k of [...diskWritten.keys()]) if (k.startsWith(prefix)) diskWritten.delete(k)
   for (const k of [...memory.keys()]) if (k.startsWith(prefix)) memory.delete(k)
   const store = storage()
   if (!store) return
@@ -334,8 +347,13 @@ export function onStale(fn: (prefix: string) => void): () => void {
  * on their way are asked for again (fetchOnce).
  */
 export function markStale(prefix: string) {
+  diskStaleAt.set(prefix, Date.now())
   for (const k of inflight.keys()) if (k.startsWith(prefix)) changed.add(k)
-  for (const [k, e] of memory) if (k.startsWith(prefix)) e.s = true
+  for (const [k, e] of memory) {
+    if (!k.startsWith(prefix)) continue
+    e.s = true
+    diskSave(k, e)
+  }
   const store = storage()
   if (store) {
     const keys: string[] = []
@@ -369,6 +387,8 @@ export function clearCache() {
 function wipeDisk() {
   diskWritten.clear()
   diskReads.clear()
+  diskDropAt.clear()
+  diskStaleAt.clear()
   disk?.clear().catch(() => undefined)
 }
 

@@ -122,12 +122,23 @@ setInterval(() => {
   if (authStore.get().offline) void refreshAuth()
 }, 20_000)
 
-// Saved answers belong to the signed-in listener: wipe them when nobody is signed in, or someone else is.
+// Saved answers and navigation history belong to the signed-in listener:
+// wipe them when nobody is signed in, or when switching accounts.
+let lastAuthUser: string | null = null
 authStore.subscribe(() => {
   const a = authStore.get()
   if (!a.ready) return
-  if (!a.signedIn) clearCache()
-  else if (a.user?.id) setCacheOwner(a.user.id)
+  if (!a.signedIn) {
+    lastAuthUser = null
+    clearCache()
+    navStore.set({ stack: [{ name: "home" }], index: 0 })
+  } else if (a.user?.id) {
+    if (lastAuthUser && lastAuthUser !== a.user.id) {
+      navStore.set({ stack: [{ name: "home" }], index: 0 })
+    }
+    lastAuthUser = a.user.id
+    setCacheOwner(a.user.id)
+  }
 })
 
 export const settingsStore = createStore<Settings | null>(null)

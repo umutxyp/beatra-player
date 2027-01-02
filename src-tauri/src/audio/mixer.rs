@@ -116,6 +116,7 @@ pub struct LoadInfo {
 pub struct Loaded {
     pub duration: f64,
     pub paused: bool,
+    pub superseded: bool,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -140,7 +141,7 @@ pub enum Cmd {
     Play,
     Pause,
     Hush,
-    Stop,
+    Stop(u64),
     Seek(f64),
     /// Perceived volume 0..1 (squared, as engine.ts).
     Volume(f64),
@@ -441,7 +442,7 @@ impl Mixer {
             Cmd::Play => self.play(),
             Cmd::Pause => self.pause(true),
             Cmd::Hush => self.hush(),
-            Cmd::Stop => self.stop(),
+            Cmd::Stop(token) => self.stop(token),
             Cmd::Seek(sec) => self.seek(sec),
             Cmd::Volume(v) => {
                 self.volume = v.clamp(0.0, 1.0);
@@ -486,6 +487,10 @@ impl Mixer {
     }
 
     fn load(&mut self, deck: Deck, info: LoadInfo) -> Loaded {
+        if info.token < self.token {
+            retire_deck(deck);
+            return Loaded { duration: 0.0, paused: true, superseded: true };
+        }
         let fading = info.fade_sec > 0.0
             && info.autoplay
             && !self.paused
@@ -544,7 +549,7 @@ impl Mixer {
             self.set_playing_flag(false, PAUSE_FADE_SEC);
         }
         let duration = self.active_slot().map(Slot::duration).unwrap_or(0.0);
-        Loaded { duration, paused: self.paused }
+        Loaded { duration, paused: self.paused, superseded: false }
     }
 
     fn replace(&mut self, deck: Deck, token: u64, at: f64, rate: u32) {
@@ -617,7 +622,8 @@ impl Mixer {
         self.dirty = true;
     }
 
-    fn stop(&mut self) {
+    fn stop(&mut self, token: u64) {
+        self.token = self.token.max(token);
         self.pause(true);
         for s in self.slots.iter_mut() {
             if let Some(old) = s.take() {

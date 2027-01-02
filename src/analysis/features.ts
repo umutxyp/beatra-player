@@ -52,6 +52,15 @@ const WORKER_IDLE_MS = 20_000
 let worker: Worker | null = null
 let jobs = 0
 let idleTimer: number | undefined
+function resetWorker() {
+  clearTimeout(idleTimer)
+  jobs = 0
+  if (worker) {
+    worker.terminate()
+    worker = null
+  }
+}
+
 function getWorker() {
   if (!worker) {
     worker = new AnalyzeWorker()
@@ -63,6 +72,8 @@ function getWorker() {
       save({ ...featuresStore.get(), [id]: { ...features, at: Date.now() } })
       void report(id, features)
     }
+    worker.onerror = resetWorker
+    worker.onmessageerror = resetWorker
   }
   return worker
 }
@@ -79,8 +90,12 @@ function letGoWhenIdle() {
 /** Hand a captured stretch of audio to the worker. */
 export function analyzeCapture(msg: { id: string; rate: number; samples: Float32Array }) {
   clearTimeout(idleTimer)
-  jobs++
-  getWorker().postMessage(msg, [msg.samples.buffer])
+  try {
+    getWorker().postMessage(msg, [msg.samples.buffer])
+    jobs++
+  } catch {
+    if (!jobs) letGoWhenIdle()
+  }
 }
 
 async function report(videoId: string, f: AudioFeatures) {

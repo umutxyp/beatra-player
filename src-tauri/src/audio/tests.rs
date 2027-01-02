@@ -402,7 +402,7 @@ fn a_decode_error_is_reported_once() {
     assert_eq!(edges.iter().filter(|e| **e == "error").count(), 1, "{edges:?}");
     assert!(h.last().error.unwrap_or_default().starts_with("io"));
     // Stop clears it.
-    h.cmd(Cmd::Stop);
+    h.cmd(Cmd::Stop(0));
     let last = h.last();
     assert!(!last.has_source && last.error.is_none());
 }
@@ -843,4 +843,108 @@ fn the_equalizer_an_effect_another_speed_and_a_crossfade_all_at_once() {
             assert!(at > 1.0 && at < 2.6, "{mode:?} {speed}: {at}");
         }
     }
+}
+
+#[test]
+fn stale_load_is_ignored_and_never_rewinds_token() {
+    let mut h = harness();
+    h.load(song(Synth::new(RATE, 30.0, 0.5, false))); // token 1
+    h.load(song(Synth::new(RATE, 30.0, 0.25, false))); // token 2
+    assert_eq!(h.mixer.token(), 2);
+
+    // A stale load with token 1 arrives late: superseded, token stays 2, active song untouched.
+    let stale_deck = Deck::start(Box::new(Synth::new(RATE, 30.0, 0.9, false)), None, RATE, 0.0, None, Arc::new(AtomicBool::new(false)), false);
+    let stale_info = LoadInfo {
+        token: 1,
+        video_id: "bbbbbbbbbbb".into(),
+        gain_db: 0.0,
+        fade_sec: 0.0,
+        start_at: 0.0,
+        autoplay: true,
+        length: None,
+        progress: None,
+        total_bytes: 0,
+        deck_rate: RATE,
+    };
+    let (tx, mut rx) = tokio::sync::oneshot::channel();
+    h.mixer.handle(Cmd::Load(stale_deck, stale_info, Some(tx)));
+    let loaded = rx.try_recv().unwrap();
+    assert!(loaded.superseded);
+    assert_eq!(h.mixer.token(), 2);
+    let out = h.run(RATE / 4);
+    assert!(out[out.len() - 1000..].iter().all(|v| (*v - 0.25).abs() < 1e-4));
+
+    // A stop with token 3 also rejects an older load (token 2).
+    h.cmd(Cmd::Stop(3));
+    assert_eq!(h.mixer.token(), 3);
+    let late_deck = Deck::start(Box::new(Synth::new(RATE, 30.0, 0.8, false)), None, RATE, 0.0, None, Arc::new(AtomicBool::new(false)), false);
+    let late_info = LoadInfo {
+        token: 2,
+        video_id: "ccccccccccc".into(),
+        gain_db: 0.0,
+        fade_sec: 0.0,
+        start_at: 0.0,
+        autoplay: true,
+        length: None,
+        progress: None,
+        total_bytes: 0,
+        deck_rate: RATE,
+    };
+    let (tx2, mut rx2) = tokio::sync::oneshot::channel();
+    h.mixer.handle(Cmd::Load(late_deck, late_info, Some(tx2)));
+    assert!(rx2.try_recv().unwrap().superseded);
+    assert!(!h.mixer.snapshot_event().has_source);
+}
+
+#[test]
+fn seek_failure_reopens_source_from_current_path() {
+    struct FailSeek(Synth);
+    impl PcmSource for FailSeek {
+        fn rate(&self) -> u32 {
+            self.0.rate()
+        }
+        fn duration(&self) -> Option<f64> {
+            self.0.duration()
+        }
+        fn describe(&self) -> String {
+            "fail-seek".into()
+        }
+        fn next(&mut self, out: &mut Vec<f32>) -> Result<bool, SourceError> {
+            self.0.next(out)
+        }
+        fn seek(&mut self, _sec: f64) -> Result<(), SourceError> {
+            Err(SourceError::Io("renamed .part file gone".into()))
+        }
+    }
+
+    let reopened = Arc::new(AtomicBool::new(false));
+    let flag = reopened.clone();
+    let deck = Deck::start(
+        Box::new(FailSeek(Synth::new(RATE, 10.0, 0.2, false))),
+        Some(Box::new(move || {
+            flag.store(true, Ordering::Release);
+            Ok(Box::new(Synth::new(RATE, 10.0, 0.6, false)))
+        })),
+        RATE,
+        0.0,
+        None,
+        Arc::new(AtomicBool::new(false)),
+        false,
+    );
+    deck.seek(2.0, RATE);
+    let mut buf = vec![0.0f32; 512 * 2];
+    let deadline = Instant::now() + Duration::from_secs(3);
+    let mut got = 0;
+    while Instant::now() < deadline {
+        let p = deck.pull(&mut buf);
+        assert!(p.error.is_none(), "unexpected seek error: {:?}", p.error);
+        if p.frames > 0 {
+            got = p.frames;
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(reopened.load(Ordering::Acquire), "deck should reopen via finder");
+    assert!(got > 0);
+    assert!((buf[0] - 0.6).abs() < 1e-4, "expected reopened source samples, got {}", buf[0]);
 }

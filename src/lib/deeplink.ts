@@ -4,7 +4,7 @@ import { api } from "./api"
 import { authStore, navigate, toast } from "./app"
 import { fill, t } from "./i18n"
 import type { Track } from "./types"
-import { addToQueue, jumpTo, playerStore, playTracks } from "../player/player"
+import { addToQueue, jumpTo, play, playerStore, playTracks } from "../player/player"
 import { songLinkPlan } from "./deeplink-core"
 
 /**
@@ -52,9 +52,12 @@ async function open(link: DeepLink) {
     const plan = songLinkPlan({ playing: player.playing, currentIndex: player.index, queueIndex })
     const start = () => {
       // Looked up again: the queue may have changed while the toast waited.
-      const now = playerStore.get().queue.findIndex((s) => s.trackId?.toLowerCase() === id)
-      if (now >= 0) jumpTo(now)
-      else playTracks([track], 0)
+      const p = playerStore.get()
+      const now = p.queue.findIndex((s) => s.trackId?.toLowerCase() === id)
+      if (now >= 0) {
+        if (now === p.index) void play()
+        else jumpTo(now)
+      } else playTracks([track], 0)
     }
     if (plan.kind === "start") start()
     else if (plan.kind === "offer") {

@@ -442,7 +442,10 @@ fn run(rx: Receiver<Msg>, connected: Arc<Mutex<bool>>) {
         match rx.recv_timeout(wait) {
             Ok(Msg::Enabled(on)) => {
                 enabled = on;
-                if !on {
+                if on {
+                    // Connect right away if turned back on after being toggled off.
+                    conn.next_try = Instant::now();
+                } else {
                     if sent.is_some() {
                         let _ = conn.send(None);
                     }

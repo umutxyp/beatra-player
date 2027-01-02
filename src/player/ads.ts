@@ -95,9 +95,11 @@ export function adPlaying(): boolean {
 }
 
 let cancelAd: (() => void) | null = null
+let adEpoch = 0
 
 /** Ends a playing ad at once, unheard (the listener signed out, say). */
 export function stopAd() {
+  adEpoch++
   cancelAd?.()
   hideAdDone()
 }
@@ -109,9 +111,11 @@ export function toggleAd() {
 }
 
 async function run(videoId: string | null): Promise<void> {
+  const epoch = adEpoch
   // The ad is spoken in the app's language (none when there is no recording in it).
   const body = videoId ? { videoId, locale: langStore.get() } : { locale: langStore.get() }
   const res = await ipc.api("POST", "/api/desktop/v1/ad/next", { body }).catch(() => null)
+  if (epoch !== adEpoch) return
   const ad = res && res.status === 200 ? res.data?.ad : null
   if (!ad) {
     // Nothing due on the server's clock (an ad was heard recently, maybe in

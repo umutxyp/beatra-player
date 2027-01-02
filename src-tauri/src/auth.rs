@@ -352,7 +352,10 @@ impl AuthState {
                 drop(inner);
                 self.save_session().await;
                 self.forget_account();
+                self.offline.store(false, Ordering::SeqCst);
                 crate::saved_pages::clear(app);
+                crate::lastfm::signed_out(app);
+                crate::plays::signed_out(app);
                 let _ = app.emit("auth:changed", json!({ "signedIn": false }));
                 Err(AppError::NotSignedIn)
             }
@@ -660,7 +663,11 @@ pub async fn auth_sign_in(app: AppHandle, window: tauri::WebviewWindow, state: S
     state.auth.save_session().await;
     // The profile kept for offline may be another account's: /me below writes this one's.
     state.auth.forget_account();
+    state.auth.offline.store(false, Ordering::SeqCst);
     if let Some(token) = previous {
+        crate::saved_pages::clear(&app);
+        crate::lastfm::signed_out(&app);
+        crate::plays::signed_out(&app);
         // Signing in again (e.g. to confirm an account deletion) replaces the
         // old sign-in: the server forgets it, best effort.
         let _ = state

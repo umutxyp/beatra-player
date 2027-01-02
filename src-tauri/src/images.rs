@@ -281,11 +281,12 @@ impl ImageCache {
         // never handed a half-written file; written whole, then renamed.
         let hash = Sha256::digest(url.as_str().as_bytes());
         let name: String = hash.iter().take(8).map(|b| format!("{b:02x}")).collect();
-        let path = self.dir.join(format!("now-{name}.{ext}"));
+        let file_name = format!("now-{name}.{ext}");
+        let path = self.dir.join(&file_name);
         if !path.exists() {
-            let tmp = self.dir.join(format!("now-{name}.tmp"));
-            tokio::fs::write(&tmp, &bytes).await.ok()?;
-            tokio::fs::rename(&tmp, &path).await.ok()?;
+            let dir = self.dir.clone();
+            let written = tokio::task::spawn_blocking(move || crate::retry_queue::write_file(&dir, &file_name, &bytes)).await.ok()?;
+            written.ok()?;
             // Only the last few stay; the rest of the folder is the cache's.
             let keep = path.clone();
             let dir = self.dir.clone();
@@ -318,7 +319,7 @@ fn prune_now_playing(dir: &PathBuf, keep: &PathBuf) {
     let Ok(entries) = std::fs::read_dir(dir) else { return };
     let mut files: Vec<(PathBuf, SystemTime)> = entries
         .flatten()
-        .filter(|e| e.file_name().to_str().is_some_and(|n| n.starts_with("now-")))
+        .filter(|e| e.file_name().to_str().is_some_and(|n| n.starts_with("now-") && !n.ends_with(crate::retry_queue::TMP_SUFFIX)))
         .filter_map(|e| Some((e.path(), e.metadata().ok()?.modified().ok()?)))
         .collect();
     files.sort_by(|a, b| b.1.cmp(&a.1));
@@ -339,11 +340,16 @@ fn trim(dir: &PathBuf, limit: u64) {
             meta.is_file().then(|| (e.path(), meta.len(), meta.modified().unwrap_or(SystemTime::UNIX_EPOCH)))
         })
         .collect();
-    // Leftovers of an interrupted write.
-    files.retain(|(path, _, _)| {
-        let part = path.extension().is_some_and(|x| x == "part");
+    // Leftovers of an interrupted write (older than any download takes so an
+    // active parallel download's .part file is never deleted mid-write).
+    const STALE_PART: Duration = Duration::from_secs(10 * 60);
+    files.retain(|(path, _, modified)| {
+        let part = path.extension().is_some_and(|x| x == "part")
+            || path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.ends_with(crate::retry_queue::TMP_SUFFIX));
         if part {
-            let _ = std::fs::remove_file(path);
+            if modified.elapsed().is_ok_and(|age| age > STALE_PART) {
+                let _ = std::fs::remove_file(path);
+            }
         }
         !part
     });

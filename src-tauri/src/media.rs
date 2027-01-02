@@ -687,12 +687,15 @@ impl MediaManager {
                         },
                     );
                 }
+                // Mark DONE as soon as the final file is renamed and indexed so
+                // readers calling locate() do not keep opening the deleted .part
+                // path while save_index_now() fsyncs.
+                dl.state.store(DONE, Ordering::Release);
                 // On disk at once: a song in the folder but not in the index
                 // would be taken for a leftover at the next start and deleted.
                 // Written on a blocking thread, not this async worker.
                 let saver = manager.clone();
                 let _ = tokio::task::spawn_blocking(move || saver.save_index_now()).await;
-                dl.state.store(DONE, Ordering::Release);
                 #[cfg(debug_assertions)]
                 eprintln!("[media] download of {id} complete ({} bytes)", dl.total);
                 log::info!("download {id}: complete ({} bytes)", dl.total);

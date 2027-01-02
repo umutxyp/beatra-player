@@ -748,7 +748,13 @@ pub struct Tray {
 
 impl Tray {
     fn refresh(&self) {
-        let (Ok(labels), Ok(song)) = (self.labels.lock(), self.song.lock()) else { return };
+        // Clone and drop both locks before calling Tauri's menu setters, which
+        // dispatch synchronously onto the main thread (where on_menu_event also
+        // calls refresh()).
+        let (labels, song) = {
+            let (Ok(labels), Ok(song)) = (self.labels.lock(), self.song.lock()) else { return };
+            (labels.clone(), song.clone())
+        };
         let text = |id: &str| menu_text(&tray_text(&labels, id));
         for item in &self.plain {
             let _ = item.set_text(text(item.id().as_ref()));

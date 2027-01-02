@@ -146,6 +146,9 @@ struct Written {
 }
 
 static WRITTEN: Mutex<Option<Written>> = Mutex::new(None);
+/// Serializes cover.jpg updates so concurrent cover tasks cannot race on
+/// cover.jpg or its temporary file.
+static COVER_WRITE: Mutex<()> = Mutex::new(());
 
 /// Writes `bytes` to `dir/name` whole: beside it first, then renamed over it.
 fn write_atomic(dir: &Path, name: &str, bytes: &[u8]) -> std::io::Result<()> {
@@ -220,6 +223,7 @@ fn write_cover(app: &AppHandle, dir: PathBuf, artwork: Option<String>, seq: u64)
             None => None,
         };
         let bytes = source.filter(|p| p.extension().is_some_and(|x| x == "jpg")).and_then(|p| std::fs::read(p).ok());
+        let _cover_guard = COVER_WRITE.lock().unwrap_or_else(|e| e.into_inner());
         // A newer song came meanwhile: its own request writes.
         if WRITTEN.lock().ok().and_then(|w| w.as_ref().map(|w| w.cover_seq)) != Some(seq) {
             return;
