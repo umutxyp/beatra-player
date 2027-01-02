@@ -121,7 +121,7 @@ Under **Innstillinger → Utseende**:
 - **Tema**: **Mørkt**, **Lyst** eller **System** (følger datamaskinen din; dette er standard).
 - **Aksentfarge**: åtte farger, eller **Fra omslaget**, som henter fargen fra omslaget til låten som spilles.
 - **Kompakte lister**: lavere låtrader, så flere får plass på skjermen.
-- **Omslagsbevegelse**: hvordan det store omslaget beveger seg i visningen Spilles nå: **Stille**, **Glød** (et skjær i omslagets farger som følger musikken) eller **Plate** (det snurrer som en vinylplate mens musikken spiller). Med gnistknappen ved siden av omslaget bytter du mellom dem.
+- **Omslagsstil**: **Uten ramme** · **Med ramme** · **Plate**. Det store omslaget i fullskjermspilleren: uten ramme og glidende over i bakgrunnen, innrammet eller snurrende som en plate. Med gnistknappen ved siden av omslaget bytter du mellom dem.
 
 ## Integrasjoner
 

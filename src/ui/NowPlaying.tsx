@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import type { Track } from "../lib/types"
 import { useStore } from "../lib/store"
 import { useT } from "../lib/i18n"
@@ -15,10 +15,17 @@ import { featuresStore } from "../analysis/features"
 import { KEY_NAMES } from "../analysis/analyze"
 import { fill } from "../lib/i18n"
 import { artworkLargest } from "../lib/artwork-core"
+import { useCoverLook, useSongAccent } from "../lib/page-tint"
+import { BACKDROP_DEFAULT } from "../lib/theme-core"
 import { settingsStore, toast, updateSettings } from "../lib/app"
 import { COVER_MOTIONS, isCoverMotion, useCoverGlow, type CoverMotion } from "./coverMotion"
 
-/** Full-window now playing: big artwork over its own blurred colours, lyrics alongside. */
+/**
+ * Full-window now playing: the cover over its own blurred colours, the lyrics
+ * alongside. "glow" is the cover without a frame, filling its half of the
+ * window to the edges and melting into those colours (MeltCover); "still" and
+ * "vinyl" are the framed cover and the record (BigCover).
+ */
 export function NowPlaying() {
   const t = useT()
   const open = useStore(uiStore, (s) => s.nowPlaying)
@@ -72,13 +79,16 @@ export function NowPlaying() {
       if (lost && before?.isConnected && !view.current?.contains(before)) before.focus({ preventScroll: true })
     }
   }, [visible])
+  const look = useCoverLook(mounted ? track?.artwork : null)
+  useSongAccent(look, mounted)
   if (!mounted || !track) return null
   const art = artworkAt(track.artwork, "lg")
   const motionNames: Record<CoverMotion, string> = { still: t.coverMotionStill, glow: t.coverMotionGlow, vinyl: t.coverMotionVinyl }
   const nextMotion = COVER_MOTIONS[(COVER_MOTIONS.indexOf(motion) + 1) % COVER_MOTIONS.length]
   return (
-    <section ref={view} className={`now-view ${shown ? "open" : ""}`} aria-hidden={!open} aria-label={t.nowPlaying}>
-      <div className="bg">{art && <img src={cachedImage(art) ?? art} alt="" referrerPolicy="no-referrer" />}</div>
+    <section ref={view} className={`now-view ${motion === "glow" ? "melt" : ""} ${shown ? "open" : ""}`} aria-hidden={!open} aria-label={t.nowPlaying}>
+      <Backdrop art={art} light={look?.light} />
+      {motion === "glow" && <MeltCover key={trackKey(track)} track={track} art={art} light={look?.light} />}
       {/* The window can still be moved by its top edge, as everywhere else. */}
       <div className="now-drag" data-tauri-drag-region />
       {context && (
@@ -92,7 +102,7 @@ export function NowPlaying() {
         <Close size={18} />
       </button>
       <div className="left">
-        <BigCover track={track} art={art} motion={motion} />
+        {motion !== "glow" && <BigCover track={track} art={art} motion={motion} />}
         <div className="info" onContextMenu={(e) => openTrackMenu(e, track, `now:${index}`)}>
           <div className="t">
             <h2 title={track.title}>{track.title}</h2>
@@ -161,24 +171,122 @@ export function NowPlaying() {
 }
 
 /**
- * The big cover: always a square of one size (the frame sets it; the picture
- * fills it, whatever its own shape), with YouTube's sharpest thumbnail laid
- * over the usual one once it has loaded, and the chosen motion
- * (ui/coverMotion.ts): the glow is two blurred copies behind it that follow the
- * music, the record turns the picture in the same light.
+ * Behind everything: the cover, blurred (app.css), as bright as white words on
+ * it allow (theme-core.ts backdropLight). The next song's fades in over it.
+ */
+function Backdrop({ art, light }: { art: string | null; light: number | undefined }) {
+  // The one on top, and the one before it while the new one fades in.
+  const [{ top, under }, setLayers] = useState<{ top: Layer | null; under: Layer | null }>(() => ({ top: art && light !== undefined ? { art, light, n: 0 } : null, under: null }))
+  const count = useRef(0)
+  useEffect(() => {
+    if (!art) return setLayers({ top: null, under: null })
+    const show = (light: number) => {
+      const n = ++count.current
+      setLayers((s) => (s.top?.art === art ? { ...s, top: { ...s.top, light } } : { top: { art, light, n }, under: s.top }))
+    }
+    if (light !== undefined) return show(light)
+    // A cover that cannot be read, or is slow to come, gets the brightness that suits any.
+    const timer = window.setTimeout(() => show(BACKDROP_DEFAULT), 700)
+    return () => clearTimeout(timer)
+  }, [art, light])
+  // By the clock, not the animation's end: that never comes where motion is off.
+  const shown = top?.n
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLayers((s) => (s.under ? { ...s, under: null } : s)), 800)
+    return () => clearTimeout(timer)
+  }, [shown])
+  return (
+    <div className="bg">
+      {[under, top].map(
+        (l) =>
+          l && (
+            // The view itself fades in over the first one.
+            <img key={l.n} className={l === top && l.n ? "in" : undefined} style={{ "--light": l.light } as CSSProperties} src={cachedImage(l.art) ?? l.art} alt="" referrerPolicy="no-referrer" />
+          ),
+      )}
+    </div>
+  )
+}
+
+/** A cover as the backdrop: its address, how bright it may be, and which one it is since the view opened. */
+interface Layer {
+  art: string
+  light: number
+  n: number
+}
+
+/**
+ * A cover's picture, filling whatever holds it, with the sharpest version there
+ * is laid over the usual one once it has loaded. `onSharp` says when that is.
+ */
+function CoverPicture({ art, name, onSharp }: { art: string | null; name: string; onSharp?: (src: string | null) => void }) {
+  const sharp = artworkLargest(art)
+  // The sharper picture's state: loading, shown, or not there (then never asked again for this song).
+  const [state, setState] = useState<"loading" | "ready" | "none">("loading")
+  useEffect(() => setState("loading"), [sharp])
+  useEffect(() => onSharp?.(state === "ready" ? sharp : null), [state, sharp, onSharp])
+  return (
+    <>
+      <Art className="big-art" src={art} name={name} />
+      {sharp && state !== "none" && (
+        <img
+          className={`big-art-sharp ${state === "ready" ? "ready" : ""}`}
+          src={cachedImage(sharp) ?? sharp}
+          alt=""
+          referrerPolicy="no-referrer"
+          draggable={false}
+          decoding="async"
+          // YouTube answers a missing one with a 120×90 grey stand-in (outside the app's image cache).
+          onLoad={(e) => setState(e.currentTarget.naturalWidth > 120 ? "ready" : "none")}
+          onError={() => setState("none")}
+        />
+      )}
+    </>
+  )
+}
+
+/**
+ * The cover without a frame: it fills its half of the window to the edges and
+ * melts into the backdrop towards the lyrics and the title (two masks, one in
+ * the other: app.css). Where it fades, a light in its colours follows the music
+ * (ui/coverMotion.ts).
+ */
+function MeltCover({ track, art, light = BACKDROP_DEFAULT }: { track: Track; art: string | null; light?: number }) {
+  const playing = useStore(playerStore, (s) => s.playing)
+  const aura = useRef<HTMLDivElement>(null)
+  const none = useRef<HTMLDivElement>(null)
+  useCoverGlow("glow", playing, trackKey(track), aura, none)
+  return (
+    <div className="melt-cover" style={{ "--light": light } as CSSProperties} aria-hidden="true">
+      {art && (
+        <div ref={aura} className="art-glow">
+          <img src={cachedImage(art) ?? art} alt="" referrerPolicy="no-referrer" draggable={false} />
+        </div>
+      )}
+      <div className="melt-side">
+        <div className="melt-down">
+          <CoverPicture art={art} name={track.title} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The cover in its frame: always a square of one size (the frame sets it; the
+ * picture fills it, whatever its own shape). As a record it turns while the
+ * music plays, in a light of its own colours: two blurred copies behind it that
+ * follow the music (ui/coverMotion.ts).
  */
 function BigCover({ track, art, motion }: { track: Track; art: string | null; motion: CoverMotion }) {
   // Playing or paused only moves the cover: read here, so pressing play does
   // not draw the whole view again (the lyrics, Up next) with it.
   const playing = useStore(playerStore, (s) => s.playing)
-  const sharp = artworkLargest(art)
-  // The sharper picture's state: loading, shown, or not there (then never asked again for this song).
-  const [sharpState, setSharpState] = useState<"loading" | "ready" | "none">("loading")
-  useEffect(() => setSharpState("loading"), [sharp])
+  const [sharp, setSharp] = useState<string | null>(null)
   const near = useRef<HTMLDivElement>(null)
   const far = useRef<HTMLDivElement>(null)
   useCoverGlow(motion, playing, trackKey(track), near, far)
-  const glowSrc = sharpState === "ready" && sharp ? sharp : art
+  const glowSrc = sharp ?? art
   return (
     <div className={`big-art-wrap motion-${motion} ${playing ? "" : "paused"}`}>
       {/* The music moves the frames; the pictures in them are the blurred ones (app.css). */}
@@ -194,20 +302,7 @@ function BigCover({ track, art, motion }: { track: Track; art: string | null; mo
       )}
       <div className="cover-disc">
         <div className="cover-spin">
-          <Art className="big-art" src={art} name={track.title} />
-          {sharp && sharpState !== "none" && (
-            <img
-              className={`big-art-sharp ${sharpState === "ready" ? "ready" : ""}`}
-              src={cachedImage(sharp) ?? sharp}
-              alt=""
-              referrerPolicy="no-referrer"
-              draggable={false}
-              decoding="async"
-              // YouTube answers a missing one with a 120×90 grey stand-in (outside the app's image cache).
-              onLoad={(e) => setSharpState(e.currentTarget.naturalWidth > 120 ? "ready" : "none")}
-              onError={() => setSharpState("none")}
-            />
-          )}
+          <CoverPicture art={art} name={track.title} onSharp={setSharp} />
         </div>
       </div>
     </div>

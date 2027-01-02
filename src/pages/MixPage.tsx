@@ -3,6 +3,7 @@ import { api } from "../lib/api"
 import { shuffle } from "../lib/format"
 import { playTracks } from "../player/player"
 import { Page } from "../ui/Shell"
+import { usePageTint } from "../lib/page-tint"
 import { useAsync } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
 import { MixCover, mixSubtitle, mixTitle } from "../ui/Cards"
@@ -14,6 +15,7 @@ export function MixPage({ id }: { id: string }) {
   const t = useT()
   const { data, loading, error, retry } = useAsync(() => api.mix(id), [id], undefined, "mix")
   const title = data ? mixTitle(data, t) : ""
+  usePageTint(data?.covers[0], loading && !data)
   const ctx = data ? { type: "mix" as const, id, name: title } : undefined
   return (
     <Page title={title} flush>

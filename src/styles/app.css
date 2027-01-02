@@ -60,6 +60,9 @@ html[data-theme="light"] .now-view.open ~ .player-bar {
   --text-3: rgba(235, 235, 245, 0.3);
 
   --bg: #1e1e1e;
+  --bg-rgb: 30, 30, 30;
+  /* Where a page's own colour starts, at its top (see "A page in the colour of its cover"). */
+  --page-top: #1e1e1e;
   --bg-raised: #2a2a2a;
   --sidebar-solid: #262626;
   --bar: #2b2b2b;
@@ -153,6 +156,8 @@ html[data-theme="light"] {
   --text-3: #76767a;
 
   --bg: #ffffff;
+  --bg-rgb: 255, 255, 255;
+  --page-top: #ffffff;
   --bg-raised: #f0f0f3;
   --sidebar-solid: #ececf0;
   --bar: #f6f6f8;
@@ -315,6 +320,67 @@ html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
   transition: none !important;
+}
+
+/* ── The window in the colour of a cover ──────────────────────────────────
+   On a playlist's, album's, mix's or artist's page every grey of the window
+   becomes the cover's hue, exactly as light as it was (lib/page-tint.ts sets
+   --tint-… on .shell; lib/theme-core.ts works them out): the sidebar, the
+   page, the side panel, the player bar, menus, sheets and notices. Not Now
+   Playing and focus mode, nor what lies over Now Playing: they have the
+   colours of the song that plays. Beside a page without a colour, the panel
+   with the lyrics and the queue has the song's too (useSongTint). */
+.shell[data-tint] > :not(.now-view):not(.focus-view):not(.now-view.open + .winctl):not(.now-view.open ~ .player-bar),
+.side-panel[data-tint] {
+  --bg: rgb(var(--tint-bg));
+  --bg-rgb: var(--tint-bg);
+  --page-top: rgb(var(--tint-top));
+  --bg-raised: rgb(var(--tint-raised));
+  --sidebar-solid: rgb(var(--tint-sidebar));
+  --panel: rgb(var(--tint-panel));
+  --surface-2: rgb(var(--tint-surface));
+  --card: rgb(var(--tint-card));
+  --card-hover: rgb(var(--tint-card-hover));
+  --glass-bar: rgba(var(--tint-bar), var(--glass-a-bar));
+  --popover: rgba(var(--tint-pop), var(--glass-a-pop));
+  --popover-solid: rgba(var(--tint-pop), var(--glass-a-sheet));
+  --sheet: rgba(var(--tint-sheet), var(--glass-a-sheet));
+  --sheet-solid: rgb(var(--tint-sheet));
+  --toast: rgba(var(--tint-toast), var(--glass-a-sheet));
+  --accent: var(--tint-accent);
+  --accent-rgb: var(--tint-accent-rgb);
+  --accent-hover: var(--tint-accent-hover);
+  --on-accent: var(--tint-on-accent);
+  --accent-2: var(--tint-accent-2);
+  --accent-text: var(--tint-accent-text);
+  --selection: rgba(var(--tint-accent-rgb), 0.5);
+}
+/* The faintest text of the light theme is made for white; here it is a step darker. */
+html[data-theme="light"] .shell[data-tint] > :not(.now-view):not(.focus-view):not(.now-view.open + .winctl):not(.now-view.open ~ .player-bar),
+html[data-theme="light"] .side-panel[data-tint] {
+  --text-3: #68686c;
+  --selection: rgba(var(--tint-accent-rgb), 0.28);
+}
+/* Behind the sidebar: the window's own colour on Windows and Linux; on macOS
+   the system's glass shows through a veil of it. */
+.shell[data-tint] > .sidebar {
+  background: rgb(var(--tint-sidebar));
+}
+html[data-platform="macos"] .shell[data-tint] > .sidebar {
+  background: rgba(var(--tint-sidebar), 0.62);
+}
+.shell.tinting > .player-bar {
+  transition: none;
+}
+/* Now Playing and the bar under it, in the accent of the song that plays (page-tint.ts, useSongAccent). */
+.shell[data-song] > .now-view,
+.shell[data-song] > .now-view.open ~ .player-bar {
+  --accent: var(--song-accent);
+  --accent-rgb: var(--song-accent-rgb);
+  --accent-hover: var(--song-accent-hover);
+  --on-accent: var(--song-on-accent);
+  --accent-2: var(--song-accent-2);
+  --accent-text: var(--song-accent);
 }
 
 /* `hidden` wins over a component's own display (a button that is display: grid). */
@@ -1688,6 +1754,117 @@ html[data-density="compact"] .q-row {
 .collection-body {
   padding: 0 calc(var(--pad) - 6px) 24px;
 }
+/* ── A page in the colour of its cover ─────────────────────────────────────
+   The window has that colour (see "The window in the colour of a cover"); the
+   page's header starts in a stronger shade and meets it at its lower edge. */
+.collection-head {
+  position: relative;
+  isolation: isolate;
+  /* A very wide window: the page is centred (see .page-inner), its colours reach both edges. */
+  --bleed: min(0px, calc((2000px + var(--sidebar-w) - 100vw) / 2));
+}
+.shell[data-tint] .collection-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--bleed);
+  z-index: -1;
+  background: linear-gradient(var(--page-top), var(--bg));
+}
+/* Behind a photo, the page's own colour alone: the photo fades into it. */
+.shell[data-tint] .artist-head.wide::before {
+  display: none;
+}
+/* The one button that stands out is neutral here: it suits every colour. */
+.shell[data-tint] .collection-head .btn.primary {
+  background: var(--inverse);
+  color: var(--on-inverse);
+}
+.shell[data-tint] .collection-head .btn.primary:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+/* An artist's photo across the top of their page, their name over its lower
+   edge. The page's colour lies over it where there is something to read: at
+   the top (the buttons for back and forward, the window's own), at the start
+   of the line and at the bottom, where it ends in the page. */
+.artist-head.wide {
+  --photo-h: clamp(300px, 54vh, 600px);
+  min-height: var(--photo-h);
+  padding-top: 150px;
+}
+.artist-photo {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: var(--bleed);
+  left: var(--bleed);
+  z-index: -1;
+  overflow: hidden;
+}
+/* The photo is a square: across the whole width only a strip of it would show,
+   a forehead or a pair of eyes. So it keeps to the far side, wide enough for a
+   face, and the same photo blurred goes on from it to the other edge. */
+.artist-photo .photo {
+  --to: to right;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(100%, calc(var(--photo-h) * 1.62));
+  height: 100%;
+  object-fit: cover;
+  /* Faces are in the upper half. */
+  object-position: 50% 26%;
+  -webkit-mask-image: linear-gradient(var(--to), transparent, rgba(0, 0, 0, 0.5) 18%, #000 42%);
+  mask-image: linear-gradient(var(--to), transparent, rgba(0, 0, 0, 0.5) 18%, #000 42%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+html[dir="rtl"] .artist-photo .photo {
+  --to: to left;
+  right: auto;
+  left: 0;
+}
+.artist-photo.shown .photo {
+  opacity: 1;
+}
+/* Blurred at an eighth of its size and drawn eight times larger, as Now Playing's backdrop. */
+.artist-photo .wash {
+  position: absolute;
+  inset: -12%;
+}
+.artist-photo .wash img {
+  display: block;
+  width: 12.5%;
+  height: 12.5%;
+  object-fit: cover;
+  object-position: 50% 26%;
+  transform: scale(8);
+  transform-origin: 0 0;
+  filter: blur(7px) saturate(125%);
+}
+html[dir="rtl"] .artist-photo .wash img {
+  transform-origin: 100% 0;
+}
+.artist-photo::after {
+  --side: to right;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(var(--bg-rgb), 0.5), rgba(var(--bg-rgb), 0) 76px),
+    linear-gradient(rgba(var(--bg-rgb), 0) 34%, rgba(var(--bg-rgb), 0.5) 62%, rgba(var(--bg-rgb), 0.86) 84%, rgb(var(--bg-rgb))),
+    linear-gradient(var(--side), rgba(var(--bg-rgb), 0.5), rgba(var(--bg-rgb), 0) 48%);
+}
+html[dir="rtl"] .artist-photo::after {
+  --side: to left;
+}
+.artist-head.wide h1 {
+  font-size: clamp(30px, 3.4vw + 8px, 60px);
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+  margin-bottom: 8px;
+}
+
 /* Local files: scan progress after the count, the Songs/Albums/Artists switch,
    and the head of an opened album or artist with its way back. */
 .collection-head .meta .local-scan {
@@ -1953,12 +2130,15 @@ html[data-density="compact"] .q-row {
 }
 
 /* Under Now Playing the bar is part of it: the view reaches down behind the
-   bar (.now-view), so the bar becomes a thin dark veil over the same blurred
-   cover, in its colours, with the view's white words (the dark theme's, in
-   either theme: see the colours at the top). */
+   bar (.now-view), so the bar has no colour and no edge over the same blurred
+   cover, with the view's white words (the dark theme's, in
+   either theme: see the colours at the top). What is behind is blurred
+   already: no frost over it. */
 .now-view.open ~ .player-bar {
-  background-color: rgba(0, 0, 0, 0.24);
-  box-shadow: 0 -0.5px 0 rgba(0, 0, 0, 0.2), inset 0 0.5px 0 rgba(255, 255, 255, 0.1);
+  background-color: rgba(0, 0, 0, 0);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .np {
@@ -2872,7 +3052,18 @@ html[dir="rtl"] .now-tabs-row {
   object-fit: cover;
   transform: scale(4);
   transform-origin: 0 0;
-  filter: blur(17.5px) saturate(130%) brightness(0.45);
+  /* --light: as bright as white words on this cover allow (NowPlaying.tsx, Backdrop). */
+  filter: blur(17.5px) saturate(140%) brightness(var(--light, 0.42));
+}
+.now-view .bg img.in {
+  animation: fade 0.7s ease;
+}
+/* A shade rising from the bottom, for the small words and icons of the player bar. */
+.now-view .bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 66%, rgba(0, 0, 0, 0.3) 90%);
 }
 .now-view > :not(.bg) {
   position: relative;
@@ -2942,7 +3133,7 @@ html[dir="rtl"] .now-tabs-row {
 .now-view .big-art-sharp.ready {
   opacity: 1;
 }
-/* Glow: an aura in the cover's own colours, behind it. Each layer is the
+/* The record's light: an aura in the cover's own colours, behind it. Each layer is the
    picture in the cover's shape, blurred until its edge is gone, so the light
    thins out into the backdrop; the music moves strength and size a little, on
    the frame (coverMotion.ts, which starts from these values). */
@@ -2992,10 +3183,6 @@ html[dir="rtl"] .now-tabs-row {
   to {
     rotate: 1turn;
   }
-}
-/* A lighter shadow, which would lie over the light. */
-.now-view .motion-glow .cover-disc {
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16);
 }
 /* Record: the picture turns as a disc while the music plays, with grooves
    and a label hole. */
@@ -3095,6 +3282,112 @@ html[dir="rtl"] .now-tabs-row {
 .now-view .info .actions .icon-btn.on {
   color: var(--accent);
 }
+/* ── Now playing, the cover without a frame ───────────────────────────────
+   It fills its half of the window from the top edge down, and melts into the
+   backdrop: towards the lyrics (.melt-side) and towards the title under it
+   (.melt-down). Two boxes with a mask each, as older web views cannot join two
+   masks on one. Nothing in them moves, so they are drawn once; the light
+   behind (.art-glow) follows the music. */
+.now-view > .melt-cover {
+  --away: to right;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /* A square as tall as the window, as a rule: a little over half the width at most. */
+  width: min(62%, max(50%, 100vh));
+  z-index: 0;
+  pointer-events: none;
+  animation: fade 0.45s ease;
+}
+html[dir="rtl"] .now-view > .melt-cover {
+  --away: to left;
+  left: auto;
+  right: 0;
+}
+.melt-side,
+.melt-down {
+  position: absolute;
+  inset: 0;
+}
+.melt-side {
+  -webkit-mask-image: linear-gradient(var(--away), #000 46%, rgba(0, 0, 0, 0.58) 63%, rgba(0, 0, 0, 0.14) 80%, transparent 93%);
+  mask-image: linear-gradient(var(--away), #000 46%, rgba(0, 0, 0, 0.58) 63%, rgba(0, 0, 0, 0.14) 80%, transparent 93%);
+}
+.melt-down {
+  -webkit-mask-image: linear-gradient(#000 47%, rgba(0, 0, 0, 0.46) 61%, rgba(0, 0, 0, 0.09) 73%, transparent 84%);
+  mask-image: linear-gradient(#000 47%, rgba(0, 0, 0, 0.46) 61%, rgba(0, 0, 0, 0.09) 73%, transparent 84%);
+}
+/* A shade at the top, for what stands on the picture there, and under the title. */
+.melt-down::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.34), transparent 92px),
+    linear-gradient(transparent 46%, rgba(0, 0, 0, 0.42) 78%);
+}
+.melt-down > .big-art,
+.melt-down > .big-art-sharp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  display: block;
+}
+.melt-down > .art-fallback.big-art {
+  display: grid;
+}
+/* Wide and soft, so it has no edge, and never lighter than words on it allow. */
+.now-view .melt-cover .art-glow {
+  inset: 26% 12% 10% 20%;
+}
+.now-view .melt-cover .art-glow img {
+  border-radius: 46%;
+  filter: blur(14px) saturate(150%) brightness(calc(var(--light) * 1.25));
+}
+.now-view.melt .left {
+  justify-content: flex-end;
+  align-items: stretch;
+}
+.now-view.melt .info {
+  width: 100%;
+  margin: 0;
+  flex-wrap: wrap;
+  gap: 14px 12px;
+  padding-inline-end: 24px;
+}
+.now-view.melt .info .t {
+  flex: 1 0 100%;
+}
+.now-view.melt .info h2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  font-size: clamp(26px, 1.5vw + 12px, 42px);
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.now-view.melt .info h2,
+.now-view.melt .info p {
+  text-shadow: 0 0 22px rgba(0, 0, 0, 0.4);
+}
+.now-view.melt .info p {
+  margin-top: 6px;
+  font-size: clamp(17px, 0.4vw + 13px, 21px);
+  color: rgba(255, 255, 255, 0.78);
+}
+.now-view.melt .info .actions {
+  /* The icons line up with the words, not their round buttons. */
+  margin-inline-start: -8px;
+}
+
 /* "Playing from", one line at the top in the middle (the corners hold the window's buttons and Close). */
 .now-view > .now-from {
   position: absolute;
@@ -3166,15 +3459,31 @@ html[data-platform="linux"] .now-view > .now-from {
 .now-pane {
   flex: 1;
   min-height: 0;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 82%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 82%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 6px, #000 84px, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, transparent 6px, #000 84px, #000 78%, transparent);
 }
 /* The words start at the top, next to the cover, not a fifth of the way down. */
 .now-view .right .lyrics {
   padding-top: 40px;
 }
 .now-view .right .lyrics .line {
-  font-size: 30px;
+  font-size: clamp(28px, 2.1vw + 10px, 56px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.62em;
+  color: rgba(255, 255, 255, 0.36);
+  transition: color 0.35s ease;
+}
+.now-view .right .lyrics .line:hover {
+  color: rgba(255, 255, 255, 0.6);
+}
+.now-view .right .lyrics .line.active {
+  color: #fff;
+}
+.now-view .right .lyrics .source,
+.now-view .lyrics-timing {
+  color: rgba(255, 255, 255, 0.6);
 }
 /* Above the faded bottom edge of the list. */
 .now-view .lyrics-back {
@@ -5166,14 +5475,25 @@ html[data-platform="macos"] .welcome {
   /* One column: the cover and title on top, the lyrics under them. */
   .now-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 18px; padding: 56px var(--pad) calc(24px + var(--bar-h)); }
   .now-view .left { --cover-fixed: 30vh; }
+  .now-view .right .lyrics .line { font-size: 24px; }
   /* One column: the title, its buttons, the tabs and the words all centred. */
   .now-view .info { width: min(100%, 520px); margin-top: 14px; flex-direction: column; gap: 6px; text-align: center; }
   .now-view .info .t { width: 100%; }
   .now-view .info .features { justify-content: center; }
   .now-view .now-tabs { justify-content: center; }
   .now-view .right .lyrics { padding-top: 24px; text-align: center; }
-  .now-view .right .lyrics .line { font-size: 22px; }
   .up-next { width: min(100%, 520px); margin: 0 auto; padding-top: 20px; }
+  /* A lower list: its faded edges take less of it. */
+  .now-pane { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40px, #000 82%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 40px, #000 82%, transparent); }
+  /* The cover without a frame: across the top, melting downwards, the title on it. */
+  .now-view > .melt-cover { width: 100%; bottom: auto; height: 58vh; }
+  .melt-side { -webkit-mask-image: none; mask-image: none; }
+  .melt-down::after { background: linear-gradient(rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.16) 24%, rgba(0, 0, 0, 0.52) 64%); }
+  .now-view .melt-cover .art-glow { inset: 30% 14% 6%; }
+  .now-view.melt .left { min-height: 32vh; }
+  .now-view.melt .info { flex-wrap: nowrap; align-items: center; padding: 0; gap: 8px; margin: 0 auto; }
+  .now-view.melt .info .t { flex: none; }
+  .now-view.melt .info .actions { margin: 0; }
 }
 @media (max-width: 760px) {
   .transport .icon-btn.dim { display: none; }
@@ -6924,7 +7244,7 @@ html[data-power="lite"] .now-view .bg img {
   width: 12.5%;
   height: 12.5%;
   transform: scale(8);
-  filter: blur(9px) saturate(130%) brightness(0.45);
+  filter: blur(9px) saturate(140%) brightness(var(--light, 0.42));
 }
 
 /* Nobody sees the window (minimised, closed to the tray, behind the mini

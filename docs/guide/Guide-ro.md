@@ -121,7 +121,7 @@ Tot în **Setări → Audio**: **Dispozitiv de ieșire** alege pe unde se aude s
 - **Temă**: **Întunecată**, **Luminoasă** sau **Sistem** (urmează setarea calculatorului; este opțiunea implicită).
 - **Culoare de accent**: opt culori sau **Din copertă**, care preia culoarea copertei melodiei redate.
 - **Liste compacte**: rânduri mai scunde pentru melodii, ca să încapă mai multe pe ecran.
-- **Mișcarea copertei**: cum se mișcă coperta mare în ecranul Se redă acum: **Fixă**, **Strălucire** (o lumină în culorile copertei care urmează muzica) ori **Vinil** (se rotește ca un disc cât timp cântă muzica). Cu butonul cu sclipire de lângă copertă treci de la una la alta.
+- **Stilul copertei**: **Fără ramă** · **Cu ramă** · **Vinil**. Coperta mare din playerul pe tot ecranul: fără ramă și topită în fundal, înrămată sau rotindu-se ca un disc de vinil. Cu butonul cu sclipire de lângă copertă treci de la una la alta.
 
 ## Integrări
 

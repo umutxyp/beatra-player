@@ -121,7 +121,7 @@ Under **Indstillinger → Udseende**:
 - **Tema**: **Mørkt**, **Lyst** eller **System** (følger din computer; det er standard).
 - **Accentfarve**: otte farver eller **Fra coveret**, som henter farven fra coveret på den sang, der spiller.
 - **Kompakte lister**: lavere sangrækker, så der er plads til flere på skærmen.
-- **Coverbevægelse**: hvordan det store cover bevæger sig i visningen Afspilles nu: **Stille**, **Glød** (et skær i coverets farver, der følger musikken) eller **Vinyl** (det drejer rundt som en plade, mens musikken spiller). Med gnistknappen ved siden af coveret skifter du mellem dem.
+- **Coverstil**: **Uden ramme** · **Med ramme** · **Vinyl**. Det store cover i fuldskærmsafspilleren: uden ramme og glidende over i baggrunden, indrammet eller roterende som en vinylplade. Med gnistknappen ved siden af coveret skifter du mellem dem.
 
 ## Integrationer
 

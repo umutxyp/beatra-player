@@ -53,6 +53,9 @@ async function start() {
       const [{ playerStore, timeStore }, { api }] = await Promise.all([import("./player/player"), import("./lib/api")])
       const queue = await api.liked().catch(() => [])
       if (queue.length) {
+        // ?nowCover=<https address>&nowTitle=… : that cover and title on the song that plays.
+        const q = new URLSearchParams(location.hash.split("?")[1] ?? "")
+        queue[0] = { ...queue[0], artwork: q.get("nowCover") ?? queue[0].artwork, title: q.get("nowTitle") ?? queue[0].title }
         playerStore.set((s) => ({ ...s, queue, index: 0, duration: queue[0].duration, downloaded: 1 }))
         timeStore.set({ position: 83, duration: queue[0].duration })
       }

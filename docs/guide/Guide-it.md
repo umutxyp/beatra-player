@@ -121,7 +121,7 @@ In **Impostazioni → Aspetto**:
 - **Tema**: **Scuro**, **Chiaro** o **Sistema** (segue l'impostazione del computer; è quello predefinito).
 - **Colore di evidenziazione**: otto colori, oppure **Dalla copertina**, che prende il colore della copertina del brano in riproduzione.
 - **Elenchi compatti**: righe dei brani più basse, così ne entrano di più sullo schermo.
-- **Movimento della copertina**: come si muove la copertina grande nella vista In riproduzione: **Ferma**, **Bagliore** (una luce con i colori della copertina che segue la musica) oppure **Vinile** (gira come un disco mentre la musica suona). Con il pulsante a scintilla accanto alla copertina passi dall'uno all'altro.
+- **Stile della copertina**: **Senza cornice** · **Con cornice** · **Vinile**. La copertina grande nel lettore a schermo intero: senza cornice e sfumata nello sfondo, incorniciata oppure girevole come un vinile. Con il pulsante a scintilla accanto alla copertina passi dall'uno all'altro.
 
 ## Integrazioni
 

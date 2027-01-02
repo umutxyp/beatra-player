@@ -7,6 +7,7 @@ import { moveItem, nextSort, parseSort, playlistLink, removeSongs, sortToString,
 import type { Track } from "../lib/types"
 import { playTracks, markLiked, type PlayContext } from "../player/player"
 import { Page } from "../ui/Shell"
+import { usePageTint } from "../lib/page-tint"
 import { Art, useAsync } from "../ui/common"
 import { TrackList, TrackListHeader } from "../ui/TrackList"
 import { PlaylistCard } from "../ui/Cards"
@@ -98,6 +99,7 @@ function Collection({
   const lang = useStore(langStore)
   const [sort, setSortState] = useState<Sort | null>(() => readSort(context))
   const [filter, setFilter] = useState("")
+  usePageTint(coverIcon ? null : cover, !coverIcon && loading && !tracks)
   useEffect(() => {
     setSortState(readSort(context))
     setFilter("")

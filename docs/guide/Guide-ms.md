@@ -121,7 +121,7 @@ Dalam **Tetapan → Penampilan**:
 - **Tema**: **Gelap**, **Cerah** atau **Sistem** (mengikut komputer anda; ini pilihan lalai).
 - **Warna aksen**: lapan warna, atau **Daripada kulit album**, yang mengambil warna kulit album lagu yang sedang dimainkan.
 - **Senarai padat**: baris lagu lebih rendah, jadi lebih banyak lagu muat pada skrin.
-- **Gerakan kulit album**: cara kulit album besar bergerak dalam paparan Sedang dimainkan: **Pegun**, **Cahaya** (sinaran dalam warna kulit album yang mengikut muzik) atau **Piring hitam** (ia berputar seperti piring hitam semasa muzik dimainkan). Butang kilauan di sebelah kulit album juga menukar antara pilihan ini.
+- **Gaya kulit album**: **Tanpa bingkai** · **Berbingkai** · **Piring hitam**. Kulit album besar dalam pemain skrin penuh: tanpa bingkai dan melebur ke latar belakang, berbingkai, atau berputar seperti piring hitam. Butang kilauan di sebelah kulit album juga menukar antara pilihan ini.
 
 ## Integrasi
 

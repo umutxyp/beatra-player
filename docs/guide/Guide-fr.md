@@ -121,7 +121,7 @@ Dans **Paramètres → Apparence** :
 - **Thème** : **Sombre**, **Clair** ou **Système** (suit le réglage de ton ordinateur ; c'est le choix par défaut).
 - **Couleur d'accentuation** : huit couleurs, ou **Selon la pochette**, qui reprend la couleur de la pochette du titre en cours.
 - **Listes compactes** : des lignes de titres moins hautes, pour en afficher davantage à l'écran.
-- **Animation de la pochette** : la façon dont la grande pochette bouge dans la vue En cours de lecture : **Fixe**, **Halo** (une lueur aux couleurs de la pochette qui suit la musique) ou **Vinyle** (elle tourne comme un disque pendant la lecture). Le bouton étincelle à côté de la pochette permet de passer de l'une à l'autre.
+- **Style de la pochette** : **Sans cadre** · **Encadrée** · **Vinyle**. La grande pochette du lecteur plein écran : sans cadre et fondue dans l'arrière-plan, encadrée, ou tournant comme un vinyle. Le bouton étincelle à côté de la pochette permet de passer de l'une à l'autre.
 
 ## Intégrations
 

@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { artworkLargest, artworkSize } from "../src/lib/artwork-core.ts"
+import { artistPhotoLarge, artworkLargest, artworkSize } from "../src/lib/artwork-core.ts"
 
 const id = "dQw4w9WgXcQ"
 
@@ -38,4 +38,23 @@ test("the big cover in Now Playing tries YouTube's largest thumbnail first", () 
   assert.equal(artworkLargest(`https://i.ytimg.com/vi/${id}/hqdefault.jpg?sqp=-oaymwE&rs=AOn4CL`), null)
   assert.equal(artworkLargest("https://lh3.googleusercontent.com/abc=w120-h120-l90-rj"), null)
   assert.equal(artworkLargest(null), null)
+})
+
+test("a Deezer picture is asked for large, the same way as the small one", () => {
+  const id = "0123456789abcdef0123456789abcdef"
+  const at = (kind: string, size: number) => `https://cdn-images.dzcdn.net/images/${kind}/${id}/${size}x${size}-000000-80-0-0.jpg`
+  const by = (url: string) => `https://beatra.app/images/remote/${Buffer.from(url).toString("base64url")}.jpg`
+  assert.equal(artworkLargest(at("cover", 400)), at("cover", 1400))
+  assert.equal(artworkLargest(by(at("cover", 400))), by(at("cover", 1400)))
+  assert.equal(artistPhotoLarge(at("artist", 500)), at("artist", 1400))
+  assert.equal(artistPhotoLarge(by(at("artist", 400))), by(at("artist", 1400)))
+  // Each only its own kind: a song's cover is not an artist's photo.
+  assert.equal(artistPhotoLarge(at("cover", 400)), null)
+  assert.equal(artworkLargest(at("artist", 400)), null)
+  // Large already, another picture by way of beatra.app, not an address at all.
+  assert.equal(artworkLargest(at("cover", 1400)), null)
+  assert.equal(artworkLargest(by("https://i.scdn.co/image/ab67616d0000b273")), null)
+  assert.equal(artworkLargest("https://beatra.app/images/remote/%%%.jpg"), null)
+  assert.equal(artistPhotoLarge("https://example.com/images/artist/x/400x400-000000-80-0-0.jpg"), null)
+  assert.equal(artistPhotoLarge(null), null)
 })

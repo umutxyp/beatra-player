@@ -88,6 +88,8 @@ function artCover(i: number, title: string, artist: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 const previewQuery = () => new URLSearchParams(location.hash.split("?")[1] ?? "")
+/** ?cover=<https address>: that picture on the playlist, album or artist shown (a page takes its colour from it). */
+const sampleCover = () => previewQuery().get("cover")
 const vivid = () => !!(previewQuery().get("vivid") || previewQuery().get("focus"))
 
 /**
@@ -178,13 +180,14 @@ function api(path: string): unknown {
   const release = path.match(/^\/api\/desktop\/v1\/releases\/(\d+)\/tracks$/)
   if (release) {
     const r = releases.find((x) => x.deezerAlbumId === release[1]) ?? releases[0]
+    if (sampleCover()) r.artwork = sampleCover()!
     return { album: r, tracks: tracks(r.type === "single" ? 2 : 9, Number(r.deezerAlbumId) % 7).map((x) => ({ ...x, artist: r.artistName, thumbnail: r.artwork })) }
   }
   if (/^\/api\/desktop\/v1\/artist\/[a-f0-9]{24}\/follow$/.test(path)) return { following: path.includes(artistHex(0)), count: followed.length }
   const artist = path.match(/^\/api\/desktop\/v1\/artist\/([a-f0-9]{24})$/)
   if (artist) {
     const a = followed.find((x) => x.id === artist[1]) ?? followed[1]
-    return { artist: { id: a.id, name: a.name, image: a.image, bio: null, listeners: 48210 }, topSongs: tracks(8, 2).map((x) => ({ ...x, artist: a.name })), songs: tracks(6, 9), similar: followed.slice(2, 8), playlists }
+    return { artist: { id: a.id, name: a.name, image: sampleCover() ?? a.image, bio: null, listeners: 48210 }, topSongs: tracks(8, 2).map((x) => ({ ...x, artist: a.name })), songs: tracks(6, 9), similar: followed.slice(2, 8), playlists }
   }
   if (path === "/api/desktop/v1/home")
     return {
@@ -197,7 +200,7 @@ function api(path: string): unknown {
       },
     }
   if (path === "/api/playlists") return { playlists }
-  if (path.startsWith("/api/playlists/")) return { playlist: { ...playlists[0], description: "", tracks: tracks(14) }, owner: { globalName: "Beatra" } }
+  if (path.startsWith("/api/playlists/")) return { playlist: { ...playlists[0], thumbnail: sampleCover() ?? playlists[0].thumbnail, description: "", tracks: tracks(14) }, owner: { globalName: "Beatra" } }
   if (path === "/api/library/liked") return { items: tracks(12, 1) }
   // The unified search (#preview/search/<words>): a top result, artists, songs and playlists.
   if (path === "/api/desktop/v1/search") {
@@ -337,6 +340,9 @@ export function installPreview() {
       if (previewQuery().get("focusPanel")) setTimeout(() => document.querySelector<HTMLElement>(".focus-custom-btn")?.click(), 400)
     }, 100)
   }
+  // ?motion=still|vinyl: the big cover's look in Now Playing.
+  const motion = previewQuery().get("motion")
+  if (motion) settings.coverMotion = motion
   const signedIn = !location.hash.includes("welcome")
   let cb = 0
   // ?ad=1 shows a 15-second ad (the card, the player bar), then the song again.
@@ -359,7 +365,8 @@ export function installPreview() {
   ;(window as any).__TAURI_INTERNALS__ = {
     transformCallback: () => ++cb,
     unregisterCallback: () => {},
-    convertFileSrc: (p: string) => p,
+    // No image cache here: img: carries the picture's own address (format.ts cachedImage), shown from where it is.
+    convertFileSrc: (p: string, scheme?: string) => (scheme === "img" ? atob(p.replace(/-/g, "+").replace(/_/g, "/")) : p),
     invoke: async (cmd: string, args: any) => {
       switch (cmd) {
         case "auth_status":

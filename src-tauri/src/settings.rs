@@ -86,9 +86,10 @@ pub struct Settings {
     pub accent: String,
     /// Shorter song rows.
     pub compact_lists: bool,
-    /// How the big cover in Now Playing moves: "still", "glow" (a halo
-    /// in its colours that follows the music; the default) or "vinyl" (turns
-    /// like a record while playing). src/ui/coverMotion.ts.
+    /// The big cover's look in Now Playing: "glow" (without a frame, melting
+    /// into the backdrop; the default, named after the framed cover with a glow
+    /// it was until 0.3.28), "still" (in its frame) or "vinyl" (turns like a
+    /// record while playing). src/ui/coverMotion.ts.
     pub cover_motion: String,
 
     // ── Integrations: ListenBrainz and the now playing file ──
@@ -121,7 +122,7 @@ fn theme_before_choice() -> String {
     "dark".into()
 }
 pub const ACCENTS: &[&str] = &["beatra", "purple", "pink", "red", "orange", "yellow", "green", "teal", "artwork"];
-/// The ways the big cover in Now Playing can move (src/ui/coverMotion.ts).
+/// The looks the big cover in Now Playing can have (src/ui/coverMotion.ts).
 pub const COVER_MOTIONS: &[&str] = &["still", "glow", "vinyl"];
 /// The sound effects (src/player/dsp-fx.ts FX_MODES).
 pub const FX_MODES: &[&str] = &["off", "8d", "hall", "wide", "karaoke", "lofi", "nextroom"];

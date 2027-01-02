@@ -121,7 +121,7 @@ Kohdassa **Asetukset → Ulkoasu**:
 - **Teema**: **Tumma**, **Vaalea** tai **Järjestelmä** (seuraa tietokoneesi asetusta; tämä on oletus).
 - **Korostusväri**: kahdeksan väriä tai **Kansikuvasta**, joka ottaa värin soivan kappaleen kansikuvasta.
 - **Tiiviit luettelot**: matalammat kappalerivit, joten näytölle mahtuu enemmän.
-- **Kansikuvan liike**: miten iso kansikuva liikkuu Nyt soi -näkymässä: **Paikallaan**, **Hehku** (kansikuvan värinen valo, joka seuraa musiikkia) tai **Levy** (kansi pyörii kuin vinyylilevy musiikin soidessa). Kansikuvan vieressä olevalla kipinäpainikkeella vaihdat niiden välillä.
+- **Kansikuvan tyyli**: **Kehyksetön** · **Kehystetty** · **Levy**. Koko näytön soittimen suuri kansikuva: ilman kehystä taustaan sulautuen, kehystettynä tai levyn tavoin pyörien. Kansikuvan vieressä olevalla kipinäpainikkeella vaihdat niiden välillä.
 
 ## Integraatiot
 

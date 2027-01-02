@@ -4,10 +4,12 @@ import {
   DEFAULT_ACCENT,
   STORAGE_KEY,
   accentVars,
+  backdropLight,
   blendVars,
   isAccentPref,
   isThemePref,
   parseStored,
+  pickTone,
   pickVivid,
   presetHex,
   type AccentPref,
@@ -196,19 +198,23 @@ export function installAppearance(settings: Store<Settings | null>, artwork: { g
 
 // ── a colour from the cover ──────────────────────────────────────────────────
 
-const coverCache = new Map<string, string | null>()
+/** At most this many covers' colours are remembered (a Map keeps the order things were put in). */
+const COLOURS_MAX = 300
+
+function remember<T>(map: Map<string, T>, key: string, value: T): T {
+  if (map.size >= COLOURS_MAX) map.delete(map.keys().next().value as string)
+  map.set(key, value)
+  return value
+}
 
 /**
- * The vivid colour of a cover, worked out once per address. The picture is
- * read from the app's image cache (img:, which allows the app's own pages to
- * read it); a picture the page may not read (another host without CORS)
- * gives null, and the preset stays.
+ * A small copy of a cover's pixels. The picture is read from the app's image
+ * cache (img:, which allows the app's own pages to read it); null for one the
+ * page may not read (another host without CORS) or that does not load.
  */
-export async function coverAccent(url: string | null): Promise<string | null> {
-  if (!url) return null
-  if (coverCache.has(url)) return coverCache.get(url) ?? null
+async function coverPixels(url: string): Promise<Uint8ClampedArray | null> {
   const { cachedImage } = await import("./format")
-  const hex = await new Promise<string | null>((resolve) => {
+  return new Promise((resolve) => {
     const img = new Image()
     img.crossOrigin = "anonymous"
     img.decoding = "async"
@@ -228,9 +234,9 @@ export async function coverAccent(url: string | null): Promise<string | null> {
         const ctx = canvas.getContext("2d")
         if (!ctx || !img.naturalWidth || !img.naturalHeight) return resolve(null)
         // YouTube's 4:3 thumbnails carry black bars above and below: the middle only.
-        const crop = img.naturalWidth / img.naturalHeight < 1.5 ? 0.125 : 0
+        const crop = img.naturalWidth / img.naturalHeight < 1.5 && img.naturalWidth !== img.naturalHeight ? 0.125 : 0
         ctx.drawImage(img, 0, img.naturalHeight * crop, img.naturalWidth, img.naturalHeight * (1 - 2 * crop), 0, 0, size, size)
-        resolve(pickVivid(ctx.getImageData(0, 0, size, size).data))
+        resolve(ctx.getImageData(0, 0, size, size).data)
       } catch {
         // A picture from elsewhere taints the canvas: no colour from it.
         resolve(null)
@@ -238,9 +244,40 @@ export async function coverAccent(url: string | null): Promise<string | null> {
     }
     img.src = cachedImage(url) ?? url
   })
-  if (coverCache.size > 300) coverCache.delete(coverCache.keys().next().value as string)
-  coverCache.set(url, hex)
-  return hex
+}
+
+const coverCache = new Map<string, string | null>()
+
+/** The vivid colour of a cover, worked out once per address; null (and the preset stays) when it has none or cannot be read. */
+export async function coverAccent(url: string | null): Promise<string | null> {
+  if (!url) return null
+  const known = coverCache.get(url)
+  if (known !== undefined) return known
+  const pixels = await coverPixels(url)
+  return remember(coverCache, url, pixels && pickVivid(pixels))
+}
+
+/** What the window takes from a cover. */
+export interface CoverLook {
+  /** The colour it is mostly made of; null for a black and white one. */
+  tone: string | null
+  /** Its vivid one, for the accent. */
+  vivid: string | null
+  /** How bright it may be as Now Playing's backdrop (theme-core.ts backdropLight). */
+  light: number
+}
+
+const lookCache = new Map<string, CoverLook>()
+
+/** A cover's look if it was worked out before. */
+export const knownLook = (url: string) => lookCache.get(url)
+
+/** A cover's look; null for one that cannot be read, which is tried again the next time. */
+export async function coverLook(url: string): Promise<CoverLook | null> {
+  const known = lookCache.get(url)
+  if (known) return known
+  const pixels = await coverPixels(url)
+  return pixels && remember(lookCache, url, { tone: pickTone(pixels), vivid: pickVivid(pixels), light: backdropLight(pixels) })
 }
 
 // ── the mini player ──────────────────────────────────────────────────────────

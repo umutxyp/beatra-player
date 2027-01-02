@@ -121,7 +121,7 @@ En **Ajustes → Apariencia**:
 - **Tema**: **Oscuro**, **Claro** o **Sistema** (sigue al de tu ordenador; es el predeterminado).
 - **Color de énfasis**: ocho colores, o **Según la portada**, que toma el color de la portada de la canción que suena.
 - **Listas compactas**: filas de canciones más bajas, para que quepan más en pantalla.
-- **Movimiento de la portada**: cómo se mueve la portada grande en la vista Reproduciendo ahora: **Fija**, **Brillo** (una luz con los colores de la portada que sigue la música) o **Vinilo** (gira como un disco mientras suena la música). Con el botón del destello junto a la portada puedes pasar de uno a otro.
+- **Estilo de la portada**: **Sin marco** · **Con marco** · **Vinilo**. La portada grande del reproductor a pantalla completa: sin marco y fundida con el fondo, enmarcada o girando como un vinilo. Con el botón del destello junto a la portada puedes pasar de uno a otro.
 
 ## Integraciones
 

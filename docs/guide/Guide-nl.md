@@ -121,7 +121,7 @@ In **Instellingen → Weergave**:
 - **Thema**: **Donker**, **Licht** of **Systeem** (volgt je computer; dit is de standaard).
 - **Accentkleur**: acht kleuren, of **Uit de hoes**, dat de kleur overneemt van de hoes van het nummer dat speelt.
 - **Compacte lijsten**: lagere rijen, zodat er meer nummers op het scherm passen.
-- **Hoesbeweging**: hoe de grote hoes beweegt in de weergave Speelt nu: **Stil**, **Gloed** (een schijnsel in de kleuren van de hoes dat de muziek volgt) of **Plaat** (de hoes draait als een plaat zolang er muziek speelt). Met de sterretjesknop naast de hoes wissel je ertussen.
+- **Hoesstijl**: **Zonder rand** · **Met rand** · **Plaat**. De grote hoes in de schermvullende speler: zonder rand en overlopend in de achtergrond, met rand, of draaiend als een plaat. Met de sterretjesknop naast de hoes wissel je ertussen.
 
 ## Integraties
 

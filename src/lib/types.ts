@@ -136,7 +136,7 @@ export interface Settings {
   accent: string
   /** Shorter song rows. */
   compactLists: boolean
-  /** How the big cover in Now Playing moves (src/ui/coverMotion.ts). */
+  /** The big cover's look in Now Playing (src/ui/coverMotion.ts). */
   coverMotion: "still" | "glow" | "vinyl"
 
   // ── Integrations: ListenBrainz, Last.fm and the now playing file ──

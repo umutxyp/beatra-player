@@ -26,6 +26,8 @@
 
 ![Home](docs/screenshots/home.png)
 
+![The full-screen player](docs/screenshots/now-playing.png)
+
 Beatra plays your playlists, liked songs, history and radio from beatra.app.
 Songs you play are stored on your computer, so they start instantly, play at the
 best quality available and keep playing offline. The app sits in the menu bar or
@@ -98,9 +100,10 @@ idles at a fraction of the memory of an Electron app.
   awake while it is open, and the computer still sleeps when you close the lid.
   Part of Premium where beatra.app offers it.
 - **Lyrics** – time-synced where available, in a full-window Now Playing view;
-  click a line to jump there, and shift the timing per song if it is off. Its
-  big cover can stay still, give off a soft light in its own colours that breathes
-  with the music, or spin like a record in that same light.
+  click a line to jump there, and shift the timing per song if it is off. The
+  cover fills its side of the window without a frame and melts into its own
+  colours, with large lyrics beside it; or have it framed, or spinning like a
+  record.
 - **Offline cache** – 1 to 50 GB (the largest sizes depend on your plan), always
   leaving at least 2 GB of the disk free; oldest songs go first; clear it any time.
   Without a connection the app still opens, plays what is stored and shows your
@@ -113,7 +116,8 @@ idles at a fraction of the memory of an Electron app.
   that open songs, playlists and artists from the website.
 - **Look** – dark, light or following the system (the default), eight accent
   colours or one taken from the cover of the song playing, compact lists, and
-  frosted-glass menus and bars. On modest computers Beatra picks lighter
+  frosted-glass menus and bars. On the page of a playlist, an album or an artist
+  the whole window takes the colours of its cover. On modest computers Beatra picks lighter
   effects by itself, and while its window is hidden it draws nothing.
 - **Search by mood** – chill, workout, rainy day, 90s Turkish pop: type a mood, a
   genre or an activity in any of the 30 languages and get songs of that kind.

@@ -220,6 +220,139 @@ export function pickVivid(pixels: ArrayLike<number>): string | null {
   return toHex(fromHsl(h, Math.max(0.5, Math.min(0.9, s)), Math.max(0.42, Math.min(0.58, l))))
 }
 
+/**
+ * The colour a cover is mostly made of, from its pixels (as pickVivid takes
+ * them): what a page is drawn in. Unlike pickVivid's, it is the colour of the
+ * largest part, faint ones included, so a lavender backdrop beats red lips.
+ * Null for a cover without colour (black and white, greys).
+ */
+export function pickTone(pixels: ArrayLike<number>): string | null {
+  const BINS = 24
+  const bins = Array.from({ length: BINS }, () => ({ w: 0, colour: 0, r: 0, g: 0, b: 0 }))
+  let counted = 0
+  for (let i = 0; i + 3 < pixels.length; i += 4) {
+    if (pixels[i + 3] < 200) continue
+    counted++
+    const rgb: RGB = [pixels[i], pixels[i + 1], pixels[i + 2]]
+    // How much colour there is in it, whatever its lightness.
+    const chroma = (Math.max(...rgb) - Math.min(...rgb)) / 255
+    if (chroma < 0.06) continue
+    const bin = bins[Math.floor(toHsl(rgb)[0] / (360 / BINS)) % BINS]
+    // The root: how much of the cover it covers counts more than how strong it is.
+    const weight = Math.sqrt(chroma)
+    bin.w += weight
+    bin.colour += chroma
+    bin.r += rgb[0] * weight
+    bin.g += rgb[1] * weight
+    bin.b += rgb[2] * weight
+  }
+  // A hue on the edge of two bins is not split in two halves.
+  const score = (i: number) => bins[i].w + (bins[(i + 1) % BINS].w + bins[(i + BINS - 1) % BINS].w) / 2
+  let best = 0
+  for (let i = 1; i < BINS; i++) if (score(i) > score(best)) best = i
+  const { w, colour, r, g, b } = bins[best]
+  if (!counted || colour / counted < 0.01) return null
+  return toHex([r / w, g / w, b / w])
+}
+
+/** How light the blurred cover behind Now Playing may be at its lightest (luminance): white words on it keep 5:1. */
+const BACKDROP_LUMINANCE = 0.155
+/** Its brightness when the cover cannot be read: dark enough for a white one. */
+export const BACKDROP_DEFAULT = 0.42
+
+/**
+ * How much of its brightness a cover keeps as the blurred backdrop of Now
+ * Playing (a factor for CSS `brightness`), from its pixels (as pickVivid takes
+ * them, a square). A dark cover keeps nearly all of it, a white one less than
+ * half, so white words read on every one. Measured on a grid of 4×4, as the
+ * blur leaves no more detail than that.
+ */
+export function backdropLight(pixels: ArrayLike<number>): number {
+  const side = Math.round(Math.sqrt(pixels.length / 4))
+  if (side < 4) return BACKDROP_DEFAULT
+  let lightest = 0
+  for (let gy = 0; gy < 4; gy++) {
+    for (let gx = 0; gx < 4; gx++) {
+      const sum: RGB = [0, 0, 0]
+      let n = 0
+      for (let y = Math.floor((gy * side) / 4); y < Math.floor(((gy + 1) * side) / 4); y++) {
+        for (let x = Math.floor((gx * side) / 4); x < Math.floor(((gx + 1) * side) / 4); x++) {
+          const i = (y * side + x) * 4
+          for (let c = 0; c < 3; c++) sum[c] += pixels[i + c]
+          n++
+        }
+      }
+      lightest = Math.max(lightest, luminance(sum.map((v) => v / n) as RGB))
+    }
+  }
+  // `brightness` works on the encoded values, whose 2.2nd power is the light.
+  const factor = (BACKDROP_LUMINANCE / Math.max(lightest, 0.001)) ** (1 / 2.2)
+  return Math.round(Math.min(0.92, Math.max(0.36, factor)) * 100) / 100
+}
+
+/**
+ * The accent of Now Playing, over that backdrop: this colour, made lighter
+ * where it would not stand out on the lightest one (3:1, as an icon).
+ */
+export function backdropAccent(hex: string): AccentVars {
+  // Measured from black, as a dark colour stands out on a light backdrop but not on the next, dark one.
+  return accentVars(toHex(towardContrast(parseHex(hex) ?? WHITE, [0, 0, 0], (3 * (BACKDROP_LUMINANCE + 0.05)) / 0.05, 1)))
+}
+
+// ── the window in the colour of a cover ─────────────────────────────────────
+
+/** The greys of app.css a colour takes the place of, by theme: each part of the window under its name in --tint-<name>. */
+const GREYS = {
+  dark: { bg: "#1e1e1e", top: "#3b3b3b", raised: "#2a2a2a", sidebar: "#262626", bar: "#2b2b2b", panel: "#252525", surface: "#2c2c2e", card: "#2a2a2a", "card-hover": "#2f2f2f", pop: "#282828", sheet: "#2c2c2e", toast: "#323232" },
+  // White has no room for a colour: a little under it, and the rest in step.
+  light: { bg: "#f5f5f5", top: "#dedede", raised: "#eaeaea", sidebar: "#ebebeb", bar: "#f0f0f0", panel: "#f1f1f1", surface: "#e9e9e9", card: "#ececec", "card-hover": "#e4e4e4", pop: "#f2f2f2", sheet: "#f4f4f4", toast: "#f7f7f7" },
+} as const
+
+/** The colour of this hue and saturation that is as light as `like` (the same luminance, so text reads on it as well). */
+function asLightAs(h: number, s: number, like: RGB): RGB {
+  const goal = luminance(like)
+  let [lo, hi] = [0, 1]
+  for (let i = 0; i < 20; i++) {
+    const mid = (lo + hi) / 2
+    if (luminance(fromHsl(h, s, mid)) < goal) lo = mid
+    else hi = mid
+  }
+  return fromHsl(h, s, (lo + hi) / 2).map(Math.round) as RGB
+}
+
+/**
+ * The window drawn in the colour of a cover: every grey of it becomes that hue
+ * at the same luminance, so everything on it reads as it does on the grey.
+ * `tone` is the cover's main colour (pickTone), `accent` what takes the
+ * accent's place: its vivid one (pickVivid), as a rule. Gives the custom properties
+ * app.css draws from: --tint-<part> as "r, g, b", and --tint-accent….
+ */
+export function windowTint(tone: string, accentHex: string | null, theme: Theme): Record<string, string> {
+  const [h, s] = toHsl(parseHex(tone) ?? [0, 0, 0])
+  const dark = theme === "dark"
+  // Never neon, and a pale cover still shows its colour.
+  const body = dark ? Math.min(0.42, Math.max(0.14, s * 0.8)) : Math.min(0.75, Math.max(0.3, s))
+  const top = dark ? Math.min(0.55, Math.max(0.16, s)) : body
+  const out: Record<string, string> = {}
+  const of = {} as Record<keyof (typeof GREYS)["dark"], RGB>
+  for (const [name, grey] of Object.entries(GREYS[theme]) as [keyof typeof of, string][]) {
+    of[name] = asLightAs(h, name === "top" ? top : body, parseHex(grey)!)
+    out[`--tint-${name}`] = of[name].join(", ")
+  }
+  // The accent: seen as an icon on every surface (3:1), and as a button's fill with its text on it.
+  let accent = accentVars(accentHex ?? tone)
+  const fill = parseHex(accent["--accent"])!
+  const under = of["card-hover"]
+  if (contrast(fill, under) < 3) accent = accentVars(toHex(towardContrast(fill, under, 3, dark ? 1 : -1)))
+  out["--tint-accent"] = accent["--accent"]
+  out["--tint-accent-rgb"] = accent["--accent-rgb"]
+  out["--tint-accent-hover"] = accent["--accent-hover"]
+  out["--tint-on-accent"] = accent["--on-accent"]
+  out["--tint-accent-2"] = accent["--accent-2"]
+  out["--tint-accent-text"] = toHex(towardContrast(parseHex(accent["--accent"])!, of.top, 4.5, dark ? 1 : -1))
+  return out
+}
+
 // ── what is kept between starts (and shared with the mini player) ───────────
 
 /** localStorage: the appearance the page last had, read before the first paint. */

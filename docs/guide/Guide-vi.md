@@ -121,7 +121,7 @@ Trong **Cài đặt → Giao diện**:
 - **Chủ đề**: **Tối**, **Sáng** hoặc **Hệ thống** (theo cài đặt của máy tính; đây là lựa chọn mặc định).
 - **Màu nhấn**: tám màu, hoặc **Theo ảnh bìa**, lấy màu từ ảnh bìa của bài đang phát.
 - **Danh sách gọn**: các hàng bài hát thấp hơn, để màn hình chứa được nhiều bài hơn.
-- **Chuyển động ảnh bìa**: cách ảnh bìa lớn chuyển động trong màn hình Đang phát: **Đứng yên**, **Phát sáng** (quầng sáng mang màu của ảnh bìa, chuyển động theo nhạc) hay **Đĩa than** (ảnh bìa xoay như đĩa than khi nhạc đang phát). Nút lấp lánh bên cạnh ảnh bìa cũng giúp bạn chuyển qua lại giữa chúng.
+- **Kiểu ảnh bìa**: **Không khung** · **Có khung** · **Đĩa than**. Ảnh bìa lớn trong trình phát toàn màn hình: không khung và hòa vào nền, có khung, hoặc xoay như đĩa than. Nút lấp lánh bên cạnh ảnh bìa cũng giúp bạn chuyển qua lại giữa chúng.
 
 ## Tích hợp
 

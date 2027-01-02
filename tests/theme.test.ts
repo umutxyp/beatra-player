@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { ACCENTS, accentVars, blendVars, contrast, parseHex, parseStored, pickVivid, presetHex, type AccentVars } from "../src/lib/theme-core.ts"
+import { ACCENTS, accentVars, backdropAccent, backdropLight, blendVars, contrast, fromHsl, luminance, parseHex, parseStored, pickTone, pickVivid, presetHex, toHex, toHsl, windowTint, type AccentVars, type RGB } from "../src/lib/theme-core.ts"
 
 const hex = (h: string) => parseHex(h)!
 // The surfaces accent text sits on (app.css): dark cards and panels, the light sidebar and white.
@@ -72,4 +72,77 @@ test("what is kept in localStorage is checked before use", () => {
   // A value that could break out of a CSS declaration is not used.
   const evil = parseStored(JSON.stringify({ theme: "dark", accent: "artwork", vars: { ...accentVars("#ff0000"), "--accent": "red;}body{display:none" } }))
   assert.equal(evil?.vars["--accent"], "#1f72fe")
+})
+
+/** A square cover of these colours, in equal bands from top to bottom. */
+const bands = (...colours: RGB[]) => Array.from({ length: 32 }, (_, y) => Array.from({ length: 32 }, () => [...colours[Math.floor((y * colours.length) / 32)], 255]).flat()).flat()
+
+test("a cover's main colour is that of its largest part, and black and white ones have none", () => {
+  const hue = (hex: string | null) => toHsl(parseHex(hex!)!)[0]
+  // A pale lavender backdrop beats the red lips on it; pickVivid takes the lips.
+  const lavender = bands([214, 208, 226], [214, 208, 226], [214, 208, 226], [214, 208, 226], [214, 208, 226], [214, 208, 226], [214, 208, 226], [200, 30, 40])
+  assert.ok(Math.abs(hue(pickTone(lavender)) - 260) < 15, pickTone(lavender)!)
+  assert.ok(hue(pickVivid(lavender)) > 340 || hue(pickVivid(lavender)) < 15)
+  assert.equal(pickTone(bands([0, 0, 0], [128, 128, 128], [255, 255, 255])), null)
+  assert.equal(pickTone(bands([20, 20, 22], [240, 240, 238])), null)
+  assert.equal(pickTone([]), null)
+  assert.equal(pickTone(Array.from({ length: 400 }, () => [255, 0, 0, 0]).flat()), null)
+})
+
+test("the window in any cover's colour reads as it does in grey", () => {
+  const rgb = (v: string) => v.split(", ").map(Number) as RGB
+  const greys = { dark: { bg: "#1e1e1e", "card-hover": "#2f2f2f", sheet: "#2c2c2e" }, light: { bg: "#f5f5f5", "card-hover": "#e4e4e4", sheet: "#f4f4f4" } }
+  for (const theme of ["dark", "light"] as const) {
+    for (let h = 0; h < 360; h += 15) {
+      for (const [s, l] of [[0.1, 0.5], [0.5, 0.2], [0.9, 0.5], [1, 0.95], [1, 0.02]]) {
+        const tone = toHex(fromHsl(h, s, l))
+        for (const accent of [null, tone, "#0d6efd", "#ffe600", "#101010"]) {
+          const v = windowTint(tone, accent, theme)
+          const at = `${theme} ${tone} ${accent}`
+          for (const value of Object.values(v)) assert.ok(/^(#[0-9a-f]{6}|\d{1,3}, \d{1,3}, \d{1,3})$/i.test(value), `${at}: ${value}`)
+          // As light as the grey it takes the place of (a rounded colour is a hair off).
+          for (const [name, grey] of Object.entries(greys[theme])) {
+            const ratio = contrast(rgb(v[`--tint-${name}`]), parseHex(grey)!)
+            assert.ok(ratio < 1.04, `${at} ${name}: ${ratio}`)
+          }
+          // As an icon. (At its lightest with white words on it, an accent is a hair under 3:1 on a hovered card.)
+          for (const name of ["bg", "raised", "sidebar", "panel", "card", "card-hover", "sheet", "pop"]) {
+            assert.ok(contrast(parseHex(v["--tint-accent"])!, rgb(v[`--tint-${name}`])) >= 2.7, `${at}: accent on ${name}`)
+          }
+          assert.ok(contrast(parseHex(v["--tint-on-accent"])!, parseHex(v["--tint-accent"])!) >= 4.4, `${at}: text on the accent`)
+          assert.ok(contrast(parseHex(v["--tint-accent-text"])!, rgb(v["--tint-top"])) >= 4.4, `${at}: accent text`)
+        }
+      }
+    }
+  }
+})
+
+test("white words read on any cover blurred behind Now Playing", () => {
+  const WHITE: RGB = [255, 255, 255]
+  const covers: [string, number[]][] = [
+    ["white", bands(WHITE)],
+    ["black", bands([0, 0, 0])],
+    ["half white", bands([0, 0, 0], WHITE)],
+    ["yellow", bands([255, 235, 0])],
+    ["pastels", bands([250, 220, 230], [220, 240, 250])],
+    ["mid", bands([120, 90, 160], [40, 60, 90])],
+  ]
+  const light: Record<string, number> = {}
+  for (const [name, pixels] of covers) {
+    const f = (light[name] = backdropLight(pixels))
+    assert.ok(f >= 0.36 && f <= 0.92, `${name}: ${f}`)
+    // The lightest part, as it is drawn (`brightness` scales the encoded values).
+    for (let i = 0; i < pixels.length; i += 4) {
+      const drawn = [pixels[i] * f, pixels[i + 1] * f, pixels[i + 2] * f] as RGB
+      assert.ok(contrast(WHITE, drawn) >= 4.5, `${name}: ${contrast(WHITE, drawn)}`)
+    }
+  }
+  assert.equal(light.black, 0.92)
+  assert.ok(light.mid > light.pastels && light.pastels >= light.white)
+  assert.ok(backdropLight([]) < 0.5)
+  // Its accent stands out on the lightest backdrop there can be.
+  for (const hex of ["#101010", "#0d6efd", "#ff0000", "#ffe600", "#ffffff"]) {
+    const accent = luminance(parseHex(backdropAccent(hex)["--accent"])!)
+    assert.ok((accent + 0.05) / (0.155 + 0.05) >= 2.9, hex)
+  }
 })

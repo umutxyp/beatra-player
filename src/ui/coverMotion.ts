@@ -8,6 +8,11 @@ import { isScrolling, onScrolling } from "../lib/scrolling"
 import type { Settings } from "../lib/types"
 
 export type CoverMotion = Settings["coverMotion"]
+/**
+ * The big cover's looks: in its frame ("still"), without a frame, melting into
+ * the backdrop ("glow", the default: the name is from when it was a framed
+ * cover with a glow, and is what settings files hold), or as a record.
+ */
 export const COVER_MOTIONS: readonly CoverMotion[] = ["still", "glow", "vinyl"]
 
 export function isCoverMotion(v: unknown): v is CoverMotion {
@@ -35,13 +40,14 @@ export function wantMeter(user: object, on: boolean) {
 }
 
 /**
- * The aura around the big cover in Now Playing ("glow", and around the turning
- * record): on each frame the bands heard at that moment (player.ts `meter`) go
- * through a GlowFollower, and the result straight to the elements' style,
- * without React. Two layers of the cover's own colours, blurred until no edge
- * is left (app.css): `near` around the cover, `far` wide and faint. They grow
- * with how full the music is, over a second or so, and breathe a little with
- * the drums. The light stays quiet on purpose: seen, not looked at.
+ * The light in the cover's own colours behind the big cover in Now Playing:
+ * where the frameless cover ("glow") melts into the backdrop, and around the
+ * turning record ("vinyl"). On each frame the bands heard at that moment
+ * (player.ts `meter`) go through a GlowFollower, and the result straight to the
+ * elements' style, without React. The layers are blurred until no edge is left
+ * (app.css): `near` close to the cover, `far` wide and faint (the record's).
+ * They grow with how full the music is, over a second or so, and breathe a
+ * little with the drums. The light stays quiet on purpose: seen, not looked at.
  *
  * The loop runs only while the view is open, the music plays and the window is
  * in view; it then eases the light back to rest and stops. While the listener

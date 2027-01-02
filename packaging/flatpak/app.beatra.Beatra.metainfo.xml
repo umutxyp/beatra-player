@@ -108,6 +108,17 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.29" date="2027-01-02">
+      <description>
+        <p>The window takes the colours of the cover, and a new full-screen player with much larger lyrics.</p>
+        <ul>
+          <li>On the page of a playlist, an album, a mix or an artist the whole window takes the colours of its cover, in the dark and the light theme</li>
+          <li>Artist pages open with a large photo</li>
+          <li>In the full-screen player the cover fills its side of the window and melts into its own colours</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.29</url>
+    </release>
     <release version="0.3.28" date="2027-01-01">
       <description>
         <p>Your Discord status is there only while the music plays.</p>

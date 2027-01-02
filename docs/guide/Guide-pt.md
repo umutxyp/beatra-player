@@ -121,7 +121,7 @@ Em **Configurações → Aparência**:
 - **Tema**: **Escuro**, **Claro** ou **Sistema** (segue o computador; é o padrão).
 - **Cor de destaque**: oito cores, ou **Da capa**, que usa a cor da capa da música que está tocando.
 - **Listas compactas**: linhas de músicas mais baixas, para caber mais coisa na tela.
-- **Movimento da capa**: como a capa grande se move na tela Tocando agora: **Parada**, **Brilho** (uma luz nas cores da capa que segue a música) ou **Vinil** (gira como um disco enquanto a música toca). O botão de brilho ao lado da capa alterna entre eles.
+- **Estilo da capa**: **Sem moldura** · **Com moldura** · **Vinil**. A capa grande no player em tela cheia: sem moldura e misturada ao fundo, com moldura ou girando como um disco de vinil. O botão de brilho ao lado da capa alterna entre eles.
 
 ## Integrações
 

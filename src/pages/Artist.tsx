@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { fill, plural, useT } from "../lib/i18n"
 import { api, ApiError, cacheKeys, failText } from "../lib/api"
 import { toast } from "../lib/app"
@@ -11,7 +11,9 @@ import { ArtistCard, PlaylistCard, openArtist } from "../ui/Cards"
 import { Check, LinkIcon, Play, Plus, Radio, Shuffle } from "../ui/icons"
 import { copyLink } from "../ui/PlaylistMenu"
 import { artistLink } from "../lib/collection-core"
-import { shuffle } from "../lib/format"
+import { cachedImage, shuffle } from "../lib/format"
+import { artistPhotoLarge } from "../lib/artwork-core"
+import { usePageTint } from "../lib/page-tint"
 import { LoadFailed, RowSkeleton } from "../ui/states"
 
 /** An artist: their most played songs, the rest of the catalogue, similar artists. */
@@ -34,11 +36,18 @@ export function ArtistPage({ id, title, image }: { id: string; title?: string; i
   useEaseHeight(topBox, topList, top.length > 5)
   // Only catalogue artists can be followed (their new releases come from there).
   const followId = FOLLOWABLE_ID.test(data?.id || id) ? data?.id || id : null
+  const picture = data?.image || image
+  usePageTint(picture, loading && !data)
+  // Their photo across the top; without one, the round picture beside the name.
+  // While it is not known yet the page opens as with a photo: nearly every artist has one.
+  const large = artistPhotoLarge(picture)
+  const [broken, setBroken] = useState<string | null>(null)
+  const wide = picture ? !!large && broken !== picture : loading && !data
 
   return (
     <Page title={name} flush>
-      <header className="collection-head artist-head">
-        <Art className="cover round" src={data?.image || image} round name={name} />
+      <header className={`collection-head artist-head ${wide ? "wide" : ""}`}>
+        {!wide ? <Art className="cover round" src={picture} round name={name} /> : picture && large ? <ArtistPhoto key={picture} small={picture} large={large} onFail={() => setBroken(picture)} /> : null}
         <div className="info">
           <span className="kind-chip">{t.artistLabel}</span>
           <h1>{name}</h1>
@@ -130,6 +139,29 @@ export function ArtistPage({ id, title, image }: { id: string; title?: string; i
         ) : null}
       </div>
     </Page>
+  )
+}
+
+/** The photo behind an artist's name: at once the small copy (in the image cache already, as a rule), then the large one when it is here. */
+function ArtistPhoto({ small, large, onFail }: { small: string; large: string; onFail: () => void }) {
+  const [src, setSrc] = useState(small)
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    const img = new Image()
+    img.referrerPolicy = "no-referrer"
+    img.onload = () => setSrc(large)
+    img.src = cachedImage(large) ?? large
+    return () => {
+      img.onload = null
+    }
+  }, [large])
+  return (
+    <div className={`artist-photo ${shown ? "shown" : ""}`} aria-hidden="true">
+      <div className="wash">
+        <img src={cachedImage(small) ?? small} alt="" decoding="async" referrerPolicy="no-referrer" draggable={false} />
+      </div>
+      <img className="photo" src={cachedImage(src) ?? src} alt="" decoding="async" referrerPolicy="no-referrer" draggable={false} onLoad={() => setShown(true)} onError={() => (src === small ? onFail() : setSrc(small))} />
+    </div>
   )
 }
 

@@ -5,6 +5,7 @@ import { navigate } from "../lib/app"
 import { shuffle } from "../lib/format"
 import { playTracks } from "../player/player"
 import { Page } from "../ui/Shell"
+import { usePageTint } from "../lib/page-tint"
 import { Art, useAsync } from "../ui/common"
 import { TrackList } from "../ui/TrackList"
 import { releaseDay, releaseTypeLabel } from "../ui/Cards"
@@ -19,6 +20,7 @@ export function ReleasePage({ id, title }: { id: string; title?: string }) {
   const name = data?.title ?? title ?? ""
   const ctx = { type: "album" as const, id, name }
   const tracks = data?.tracks ?? []
+  usePageTint(data?.artwork, loading && !data)
   return (
     <Page title={name} flush>
       <header className="collection-head">

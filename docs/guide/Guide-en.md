@@ -121,7 +121,7 @@ In **Settings → Appearance**:
 - **Theme**: **Dark**, **Light** or **System** (follows your computer, and is the default).
 - **Accent colour**: eight colours, or **From artwork**, which takes the colour of the cover of the song playing.
 - **Compact lists**: shorter song rows, so more fit on the screen.
-- **Cover motion**: how the big cover moves in the now playing view: **Still**, **Glow** (a light in the cover's own colours that follows the music) or **Record** (it turns like a vinyl disc while the music plays). The button with the sparkle next to the cover switches between them.
+- **Cover style**: **Edge to edge** · **Framed** · **Record**. The big cover in the full-screen player: without a frame, melting into the background; framed; or spinning like a record. The button with the sparkle next to the cover switches between them.
 
 ## Integrations
 
