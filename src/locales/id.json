@@ -408,13 +408,19 @@
     "searchTitle": "Headphone apa yang kamu pakai?",
     "searchPlaceholder": "Merek dan model, mis. Sony WH-1000XM4",
     "searchHint": "Lebih dari {count} model, diukur oleh pengulas independen.",
-    "credit": "Pengukuran: AutoEq"
+    "credit": "Pengukuran: AutoEq",
+    "modelAuto": "Banyak headphone nirkabel dan USB disetel dengan sendirinya. Untuk headphone berkabel, pilih modelmu di sini.",
+    "found": "Suara disetel untuk {name}"
   },
   "news": {
+    "readyTitle": "Suara lebih baik sejak awal",
+    "readyText": "Penyempurnaan suara kini aktif dengan sendirinya, jadi bass dan treble tetap terdengar saat volume dikecilkan. Kamu bisa menonaktifkannya di Pengaturan → Audio.",
+    "knowsTitle": "Mengenali headphone-mu",
+    "knowsText": "Sambungkan headphone nirkabel atau USB di Windows atau macOS. Jika Beatra mengenalinya, suara disetel tepat untuk model itu. Untuk headphone berkabel, pilih sendiri modelnya.",
     "roomTitle": "Pengaturan di jendelanya sendiri",
     "roomText": "Pengaturan kini terbuka di atas halaman yang sedang kamu buka, dengan semua bagian di samping. Tutup, dan kamu kembali tepat di tempat semula.",
     "fullerTitle": "Suara tetap penuh di volume rendah",
-    "fullerText": "Penyempurnaan suara mengembalikan bass dan treble yang kurang terdengar di volume rendah. Fitur ini nonaktif sampai kamu mengaktifkannya di Pengaturan → Audio.",
+    "fullerText": "Penyempurnaan suara mengembalikan bass dan treble yang kurang terdengar di volume rendah. Kamu bisa menemukannya di Pengaturan → Audio.",
     "tunedTitle": "Disetel untuk headphone-mu",
     "tunedText": "Pilih modelmu di antara lebih dari 5.500 model, dan Beatra akan meratakan warna suara bawaannya. Musik juga bisa terdengar seolah datang dari speaker, bukan dari dalam kepala.",
     "onwardTitle": "Cari satu lagu, lanjut yang senada",
@@ -1063,5 +1069,14 @@
     "errTooMany": "Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.",
     "errSignIn": "Masuk lagi untuk mengelola langgananmu.",
     "errOffline": "Tidak dapat menghubungi Beatra. Periksa koneksimu lalu coba lagi."
+  },
+  "aboutApp": {
+    "text": "Beatra adalah satu tempat untuk semua musikmu. Cari lagu, album, dan artis, simpan playlist, ikuti lirik saat lagu diputar, dan dengarkan file musik di komputermu. Koleksimu sama di beatra.app, dan bot Beatra memutar musik untukmu dan teman-temanmu di Discord.",
+    "company": "Beatra dibuat dan dikelola oleh Codeshare Technology Ltd, perusahaan perangkat lunak yang terdaftar di Inggris dan Wales. Kami merancang, membangun, dan merawat produk kami sendiri untuk web, ponsel, komputer, dan TV.",
+    "companyNumber": "Nomor perusahaan: {number}",
+    "code": "Siapa pun bisa membaca kodenya, memeriksanya, dan membantu menyempurnakannya. Pengukuran headphone berasal dari proyek AutoEq.",
+    "support": "Server dukungan",
+    "privacy": "Kebijakan Privasi",
+    "terms": "Ketentuan Layanan"
   }
 }

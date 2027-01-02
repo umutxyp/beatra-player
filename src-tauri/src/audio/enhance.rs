@@ -78,7 +78,14 @@ pub struct Enhance {
     pub filters: Vec<Filter>,
     /// The output (cpal's id) the headphones' parts are for; none: any.
     pub device: Option<String>,
+    /// How far (dB) notes may come up before the level is taken back: songs
+    /// brought to the common level have that much room, and the limiter keeps
+    /// the rest. 0 for a song at its own level.
+    pub room_db: f64,
 }
+
+/// The most room asked for.
+pub const ROOM_MAX_DB: f64 = 6.0;
 
 // ── low volume ───────────────────────────────────────────────────────────────
 
@@ -148,8 +155,10 @@ fn response_db(coefs: &[Coefs], rate: f64) -> [f64; GRID] {
 /// A headphone's correction and the stage, ready to run at one rate.
 struct Headphones {
     coefs: Vec<Coefs>,
-    /// Takes back the correction's highest point, so it never adds level.
+    /// Takes back the correction's highest point, so it never adds level…
     pre: f64,
+    /// …which is this (dB, never below 0). `loud_goal` gives back what there is room for.
+    peak: f64,
     /// The correction's response with `pre`: never above 0 dB.
     response: [f64; GRID],
     stage: bool,
@@ -164,7 +173,7 @@ impl Headphones {
         let mut response = response_db(&coefs, rate);
         let peak = response.iter().copied().fold(0.0, f64::max);
         response.iter_mut().for_each(|r| *r -= peak);
-        Self { coefs, pre: db(-peak), response, stage, step: stage_step(rate), state: Default::default(), low: 0.0 }
+        Self { coefs, pre: db(-peak), peak, response, stage, step: stage_step(rate), state: Default::default(), low: 0.0 }
     }
 
     fn idle(&self) -> bool {
@@ -333,23 +342,22 @@ impl Enhancer {
         }
     }
 
-    /// The shelves' gains and the level they need, for the volume as it is.
+    /// The shelves' gains, and the level for them and the headphone's correction together.
     fn loud_goal(&self) -> ([f64; 3], f64) {
-        if !self.want.low_volume {
-            return ([0.0; 3], 1.0);
-        }
         let own = slider_db(self.volume);
-        let gains = loud_gains(own + self.system_db);
-        if gains.iter().all(|g| *g == 0.0) {
+        let gains = if self.want.low_volume { loud_gains(own + self.system_db) } else { [0.0; 3] };
+        let headphones = self.next.as_ref().unwrap_or(&self.now);
+        if headphones.peak == 0.0 && gains.iter().all(|g| *g == 0.0) {
             return (gains, 1.0);
         }
         let rate = self.rate as f64;
         let coefs: [Coefs; 3] = std::array::from_fn(|i| loud_coefs(i, gains[i], rate));
-        let headphones = self.next.as_ref().unwrap_or(&self.now);
-        let peak = response_db(&coefs, rate).iter().zip(&headphones.response).map(|(a, b)| a + b).fold(0.0, f64::max);
+        let peak = response_db(&coefs, rate).iter().zip(&headphones.response).map(|(a, b)| a + b + headphones.peak).fold(0.0, f64::max);
         // The app's own volume is applied after the limiter: what it takes off
-        // is room for what is added here. Only the rest is taken back.
-        (gains, db(-(peak - own).max(0.0)))
+        // is room for what is added here, and so is `room_db`. Only the rest is
+        // taken back (the correction has already taken all of its own).
+        let room = own + self.want.room_db.clamp(0.0, ROOM_MAX_DB);
+        (gains, db(headphones.peak - (peak - room).max(0.0)))
     }
 
     fn follow(&mut self) {
@@ -523,7 +531,7 @@ mod tests {
             assert_eq!(buf, song);
         }
         // On and off again: untouched again.
-        let mut e = settled(Enhance { low_volume: true, stage: true, filters: hd650(), device: None }, 0.2, Some(10.0));
+        let mut e = settled(Enhance { low_volume: true, stage: true, filters: hd650(), ..Default::default() }, 0.2, Some(10.0));
         assert!(!e.passes_through());
         e.set(Enhance::default());
         run(&mut e, &mut vec![0.0; RATE as usize * 6]);
@@ -580,6 +588,29 @@ mod tests {
         }
     }
 
+    /// With room, the middle keeps its level: as much is taken back as there is no room for.
+    #[test]
+    fn what_there_is_room_for_is_not_taken_back() {
+        let flat = |want: Enhance, volume, system| levels(&mut settled(want, volume, system), 1000.0, 1.0, 1.0).0;
+        let low = Enhance { low_volume: true, ..Default::default() };
+        // The system turned down by 24 dB: bass up by some 4 dB, all of it in the room there is.
+        let (without, with) = (flat(low.clone(), 1.0, Some(24.0)), flat(Enhance { room_db: 4.0, ..low.clone() }, 1.0, Some(24.0)));
+        assert!(without < -3.0 && with.abs() < 0.6, "{without} {with}");
+        // A headphone's correction alone: 6 dB at the most, 4 of them have room.
+        let hp = Enhance { filters: hd650(), ..Default::default() };
+        let (without, with) = (flat(hp.clone(), 1.0, None), flat(Enhance { room_db: 4.0, ..hp.clone() }, 1.0, None));
+        assert!((with - without - 4.0).abs() < 0.05, "{without} {with}");
+        // The app turned down gives the same room, and there is never more than was taken.
+        assert!((flat(hp.clone(), 0.5, None) - (without + 6.0)).abs() < 0.4);
+        assert!((flat(Enhance { room_db: 99.0, ..hp }, 0.3, None) - flat(Enhance { filters: hd650(), ..Default::default() }, 0.3, None)).abs() < 0.01);
+        // No note goes past the room: that is all the limiter is ever given.
+        let mut e = settled(Enhance { room_db: 4.0, filters: hd650(), ..low }, 1.0, Some(30.0));
+        for hz in [30.0, 60.0, 200.0, 1000.0, 5000.0, 8800.0, 12000.0, 16000.0] {
+            let (l, _) = levels(&mut e, hz, 1.0, 1.0);
+            assert!(l < 4.05, "{hz} Hz: {l}");
+        }
+    }
+
     /// The same numbers stand in the web engine's tests (tests/enhance.test.ts).
     #[test]
     fn the_filters_do_what_the_web_engines_do() {
@@ -607,7 +638,7 @@ mod tests {
 
     #[test]
     fn headphone_parts_play_only_on_their_output() {
-        let want = Enhance { low_volume: false, stage: true, filters: hd650(), device: Some("coreaudio:headphones".into()) };
+        let want = Enhance { low_volume: false, stage: true, filters: hd650(), device: Some("coreaudio:headphones".into()), ..Default::default() };
         let mut e = settled(want, 1.0, None);
         // The output is not known yet: they play.
         assert!(!e.passes_through());
@@ -630,7 +661,7 @@ mod tests {
         // A 110 Hz tone at 0.1 moves at most 0.0015 a sample.
         let mut e = Enhancer::new(RATE);
         let mut buf = tone(110.0, 1.0, 0.6, 6.0);
-        let all = Enhance { low_volume: true, stage: true, filters: hd650(), device: None };
+        let all = Enhance { low_volume: true, stage: true, filters: hd650(), ..Default::default() };
         for (i, block) in buf.chunks_mut(512 * 2).enumerate() {
             match i {
                 20 => e.set(all.clone()),

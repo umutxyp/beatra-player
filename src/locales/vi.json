@@ -408,13 +408,19 @@
     "searchTitle": "Bạn dùng tai nghe nào?",
     "searchPlaceholder": "Hãng và mẫu, ví dụ Sony WH-1000XM4",
     "searchHint": "Hơn {count} mẫu, do các nhà đánh giá độc lập đo.",
-    "credit": "Số đo: AutoEq"
+    "credit": "Số đo: AutoEq",
+    "modelAuto": "Nhiều tai nghe không dây và USB được chỉnh tự động. Nếu dùng tai nghe có dây, hãy chọn mẫu tại đây.",
+    "found": "Đã chỉnh âm thanh cho {name}"
   },
   "news": {
+    "readyTitle": "Âm thanh hay hơn ngay từ đầu",
+    "readyText": "Tăng cường âm thanh giờ được bật sẵn, nên nhạc vẫn giữ âm trầm và âm cao khi bạn vặn nhỏ. Bạn có thể tắt trong Cài đặt → Âm thanh.",
+    "knowsTitle": "Nhận ra tai nghe của bạn",
+    "knowsText": "Kết nối tai nghe không dây hoặc USB trên Windows hay macOS, nếu Beatra biết mẫu đó thì âm thanh sẽ được chỉnh đúng cho nó. Với tai nghe có dây, bạn tự chọn mẫu.",
     "roomTitle": "Cài đặt trong cửa sổ riêng",
     "roomText": "Cài đặt giờ mở ngay trên trang bạn đang xem, với mọi mục nằm ở bên cạnh. Đóng lại là bạn vẫn ở đúng chỗ cũ.",
     "fullerTitle": "Vặn nhỏ mà vẫn đầy đặn",
-    "fullerText": "Tăng cường âm thanh bù lại âm trầm và âm cao mà tai bạn bỏ lỡ ở âm lượng nhỏ. Tính năng này tắt cho đến khi bạn bật trong Cài đặt → Âm thanh.",
+    "fullerText": "Tăng cường âm thanh bù lại âm trầm và âm cao mà tai bạn bỏ lỡ ở âm lượng nhỏ. Bạn có thể tìm thấy trong Cài đặt → Âm thanh.",
     "tunedTitle": "Tinh chỉnh theo tai nghe của bạn",
     "tunedText": "Chọn mẫu của bạn trong hơn 5.500 mẫu, Beatra sẽ cân bằng lại màu âm mà tai nghe tạo ra. Nhạc cũng có thể nghe như phát ra từ loa, chứ không phải từ trong đầu bạn.",
     "onwardTitle": "Tìm một bài, nghe tiếp đúng gu",
@@ -1063,5 +1069,14 @@
     "errTooMany": "Thử quá nhiều lần. Hãy đợi vài phút rồi thử lại.",
     "errSignIn": "Hãy đăng nhập lại để quản lý gói đăng ký.",
     "errOffline": "Không kết nối được với Beatra. Hãy kiểm tra mạng rồi thử lại."
+  },
+  "aboutApp": {
+    "text": "Beatra gom toàn bộ nhạc của bạn về một nơi. Tìm bài hát, album và nghệ sĩ, lưu playlist, theo dõi lời bài hát khi đang phát và nghe các tệp nhạc trên máy tính của bạn. Thư viện của bạn trên beatra.app cũng giống hệt, còn bot Beatra phát nhạc cho bạn và bạn bè trên Discord.",
+    "company": "Beatra do Codeshare Technology Ltd phát triển và vận hành, một công ty phần mềm đăng ký tại Anh và xứ Wales. Chúng tôi tự thiết kế, xây dựng và chăm sóc các sản phẩm của mình cho web, điện thoại, máy tính và TV.",
+    "companyNumber": "Mã số công ty: {number}",
+    "code": "Ai cũng có thể đọc mã nguồn, kiểm tra và góp phần cải thiện. Số liệu đo tai nghe lấy từ dự án AutoEq.",
+    "support": "Máy chủ hỗ trợ",
+    "privacy": "Chính sách quyền riêng tư",
+    "terms": "Điều khoản dịch vụ"
   }
 }

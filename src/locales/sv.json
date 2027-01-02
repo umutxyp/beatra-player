@@ -408,13 +408,19 @@
     "searchTitle": "Vilka hörlurar har du?",
     "searchPlaceholder": "Märke och modell, t.ex. Sony WH-1000XM4",
     "searchHint": "Över {count} modeller, uppmätta av oberoende recensenter.",
-    "credit": "Mätningar: AutoEq"
+    "credit": "Mätningar: AutoEq",
+    "modelAuto": "Många trådlösa hörlurar och USB-hörlurar ställs in av sig själva. Har dina sladd väljer du modellen här.",
+    "found": "Ljudet är inställt för {name}"
   },
   "news": {
+    "readyTitle": "Bättre ljud från början",
+    "readyText": "Ljudförbättring är nu på från början, så musiken behåller sin bas och diskant när du sänker. Du kan slå av den under Inställningar → Ljud.",
+    "knowsTitle": "Den känner igen dina hörlurar",
+    "knowsText": "Anslut trådlösa hörlurar eller USB-hörlurar i Windows eller macOS. Om Beatra känner till dem ställs ljudet in för just den modellen. Har de sladd väljer du modellen själv.",
     "roomTitle": "Inställningar i ett eget fönster",
     "roomText": "Inställningarna öppnas nu ovanpå sidan du är på, med alla avsnitt vid sidan. Stäng dem så är du precis där du var.",
     "fullerTitle": "Fylligt ljud även på låg volym",
-    "fullerText": "Ljudförbättring lyfter fram basen och diskanten som öronen tappar på låg volym. Den är av tills du slår på den under Inställningar → Ljud.",
+    "fullerText": "Ljudförbättring lyfter fram basen och diskanten som öronen tappar på låg volym. Du hittar den under Inställningar → Ljud.",
     "tunedTitle": "Anpassat efter dina hörlurar",
     "tunedText": "Välj din modell bland över 5 500, så jämnar Beatra ut hur den färgar ljudet. Musiken kan också låta som om den kom från högtalare, inte inifrån huvudet.",
     "onwardTitle": "Sök en låt och få mer i samma stil",
@@ -1065,5 +1071,14 @@
     "errTooMany": "För många försök. Vänta några minuter och försök igen.",
     "errSignIn": "Logga in igen för att hantera din prenumeration.",
     "errOffline": "Det gick inte att nå Beatra. Kontrollera anslutningen och försök igen."
+  },
+  "aboutApp": {
+    "text": "Beatra samlar all din musik. Sök efter låtar, album och artister, spara dina spellistor, följ med i låttexterna och lyssna på musikfilerna på din dator. Ditt bibliotek är detsamma på beatra.app, och Beatra-boten spelar musik för dig och dina vänner på Discord.",
+    "company": "Beatra utvecklas och drivs av Codeshare Technology Ltd, ett programvaruföretag registrerat i England och Wales. Vi formger, bygger och tar hand om våra egna produkter för webben, telefoner, datorer och tv.",
+    "companyNumber": "Företagsnummer {number}",
+    "code": "Vem som helst kan läsa koden, granska den och hjälpa till att förbättra den. Mätningarna av hörlurar kommer från projektet AutoEq.",
+    "support": "Supportserver",
+    "privacy": "Integritetspolicy",
+    "terms": "Användarvillkor"
   }
 }

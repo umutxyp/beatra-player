@@ -60,6 +60,7 @@ fn main() {
             "audio_capture_take",
             // Settings → Audio → Output (audio/mod.rs)
             "audio_devices",
+            "audio_output_info",
             "audio_meter",
             "extract_reply",
             "attest_call",

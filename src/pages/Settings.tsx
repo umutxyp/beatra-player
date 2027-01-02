@@ -51,6 +51,8 @@ import { withRevision } from "../lib/interface"
 import { RELEASES_URL, checkForUpdates, restartToUpdate, updateStore, type UpdateStatus } from "../lib/update"
 
 const REPO = "https://github.com/umutxyp/beatra-player"
+/** Beatra’s server on Discord. */
+const SUPPORT = "https://discord.com/invite/ACJQzJuckW"
 
 /** The side list, in its order, each with its picture. The account is at the top of the window, with its own. */
 const ICONS: Record<Exclude<SettingsSection, "account">, (p: { size?: number }) => ReactNode> = {
@@ -580,16 +582,53 @@ function SettingsPanes() {
             </Section>
 
             <Section id="about" title={t.about}>
-              <div className="setting">
+              <div className="setting about-app">
                 <BeatraMark className="about-mark" />
                 <div className="s-text">
-                  <div style={{ fontWeight: 650 }}>Beatra</div>
+                  <div className="about-name">Beatra</div>
                   <div className="s-hint">
-                    {t.version} {shownVersion} · {t.openSource}
+                    {t.version} {shownVersion}
                   </div>
                 </div>
-                <button className="btn" onClick={() => openLink(REPO)}>
+                <button type="button" className="btn" onClick={() => void openLink("https://beatra.app")}>
+                  beatra.app
+                </button>
+              </div>
+              <div className="setting">
+                <p className="s-text about-text">{t.aboutApp.text}</p>
+              </div>
+              <div className="setting">
+                <div className="s-text">
+                  <div>
+                    <bdi>Codeshare Technology Ltd</bdi>
+                  </div>
+                  <div className="s-hint">{t.aboutApp.company}</div>
+                  <div className="s-hint">
+                    {fill(t.aboutApp.companyNumber, { number: "16672504" })} · <bdi>124 City Road, London</bdi>
+                  </div>
+                </div>
+                <button type="button" className="btn" onClick={() => void openLink("https://codeshare.me")}>
+                  codeshare.me
+                </button>
+              </div>
+              <div className="setting">
+                <div className="s-text">
+                  <div>{t.openSource}</div>
+                  <div className="s-hint">{t.aboutApp.code}</div>
+                </div>
+                <button type="button" className="btn" onClick={() => void openLink(REPO)}>
                   {t.viewSource}
+                </button>
+              </div>
+              <div className="setting about-links">
+                <button type="button" className="link-btn" onClick={() => void openLink(SUPPORT)}>
+                  {t.aboutApp.support}
+                </button>
+                <button type="button" className="link-btn" onClick={() => void openLink("https://beatra.app/privacy")}>
+                  {t.aboutApp.privacy}
+                </button>
+                <button type="button" className="link-btn" onClick={() => void openLink("https://beatra.app/terms")}>
+                  {t.aboutApp.terms}
                 </button>
               </div>
             </Section>
@@ -619,7 +658,7 @@ function useSettingsTarget(ready: boolean) {
       const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches
       scroller.scrollTo({ top, behavior: smooth ? "smooth" : "auto" })
       // A part's switch, or for the effects the chosen tile.
-      el.querySelector<HTMLElement>("[role=switch], [role=radio][tabindex='0']")?.focus({ preventScroll: true })
+      if (target !== "headphones") el.querySelector<HTMLElement>("[role=switch], [role=radio][tabindex='0']")?.focus({ preventScroll: true })
     })
     return () => cancelAnimationFrame(frame)
   }, [target, ready])

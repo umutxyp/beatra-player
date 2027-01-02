@@ -108,6 +108,17 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.32" date="2027-01-02">
+      <description>
+        <p>Sound enhancement is on from the start and takes much less off the level, the offline cache starts at a size that fits your disk, and Settings says more about Beatra.</p>
+        <ul>
+          <li>Turned down low, the music keeps its bass and its high notes; the switch is in Settings and in the player bar's equalizer</li>
+          <li>Each pair of headphones you choose a model for keeps its own correction, and gets it back when you return to it</li>
+          <li>The offline cache starts at 2, 5 or 10 GB, by the free space on your disk</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.32</url>
+    </release>
     <release version="0.3.31" date="2027-01-02">
       <description>
         <p>Sound enhancement: fuller sound at low volume, a correction for your headphones and a speaker-like sound in them. Off until you switch it on.</p>

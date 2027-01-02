@@ -408,13 +408,19 @@
     "searchTitle": "Quel casque utilises-tu ?",
     "searchPlaceholder": "Marque et modèle, p. ex. Sony WH-1000XM4",
     "searchHint": "Plus de {count} modèles, mesurés par des testeurs indépendants.",
-    "credit": "Mesures : AutoEq"
+    "credit": "Mesures : AutoEq",
+    "modelAuto": "Beaucoup de casques sans fil et USB se règlent tout seuls. Pour un casque filaire, choisis ton modèle ici.",
+    "found": "Son réglé pour {name}"
   },
   "news": {
+    "readyTitle": "Un meilleur son dès le départ",
+    "readyText": "L’optimisation du son est maintenant activée d’office : la musique garde ses basses et ses aigus quand tu baisses le volume. Tu peux la désactiver dans Paramètres → Audio.",
+    "knowsTitle": "Il reconnaît ton casque",
+    "knowsText": "Connecte un casque sans fil ou USB sous Windows ou macOS : si Beatra le connaît, il règle le son pour ce modèle précis. Pour un casque filaire, choisis le modèle toi-même.",
     "roomTitle": "Les paramètres dans leur propre fenêtre",
     "roomText": "Les paramètres s’ouvrent maintenant par-dessus la page en cours, avec toutes les sections sur le côté. Ferme-les et tu te retrouves là où tu en étais.",
     "fullerTitle": "Un son plein, même à faible volume",
-    "fullerText": "L’optimisation du son ramène les basses et les aigus que tes oreilles perdent à faible volume. Elle reste désactivée tant que tu ne l’actives pas dans Paramètres → Audio.",
+    "fullerText": "L’optimisation du son ramène les basses et les aigus que tes oreilles perdent à faible volume. Tu la trouveras dans Paramètres → Audio.",
     "tunedTitle": "Réglé pour ton casque",
     "tunedText": "Choisis ton modèle parmi plus de 5 500, et Beatra compense la coloration qu’il donne au son. La musique peut aussi sembler venir d’enceintes, et non de l’intérieur de ta tête.",
     "onwardTitle": "Cherche un titre, la suite lui ressemble",
@@ -1067,5 +1073,14 @@
     "errTooMany": "Trop de tentatives. Patiente quelques minutes et réessaie.",
     "errSignIn": "Reconnecte-toi pour gérer ton abonnement.",
     "errOffline": "Impossible de joindre Beatra. Vérifie ta connexion et réessaie."
+  },
+  "aboutApp": {
+    "text": "Beatra réunit toute ta musique. Cherche des titres, des albums et des artistes, garde tes playlists, suis les paroles en direct et écoute les fichiers musicaux de ton ordinateur. Ta bibliothèque est la même sur beatra.app, et le bot Beatra joue de la musique avec tes amis sur Discord.",
+    "company": "Beatra est développé et géré par Codeshare Technology Ltd, une société de logiciels immatriculée en Angleterre et au pays de Galles. Nous concevons, développons et entretenons nos propres produits pour le web, les téléphones, les ordinateurs et les téléviseurs.",
+    "companyNumber": "Numéro d’immatriculation : {number}",
+    "code": "Tout le monde peut lire le code, le vérifier et aider à l’améliorer. Les mesures des casques viennent du projet AutoEq.",
+    "support": "Serveur de support",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d’utilisation"
   }
 }

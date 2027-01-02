@@ -114,7 +114,7 @@ export interface Settings {
   playSpeed: number
   /** At another speed: true keeps the song's pitch, false lets it go along (slowed, nightcore). */
   keepPitch: boolean
-  /** Sound enhancement (src/player/enhance.ts): the switch for all of it, off by default. */
+  /** Sound enhancement (src/player/enhance.ts): the switch for all of it, on by default. */
   enhance: boolean
   /** What the ear hears less of comes up as the sound is turned down. */
   enhanceLowVolume: boolean
@@ -124,6 +124,8 @@ export interface Settings {
   headphone: { name: string; filters: { kind: "p" | "l" | "h"; hz: number; gain: number; q: number }[] } | null
   /** The output those two play on (null: any). */
   headphoneOutput: string | null
+  /** The headphones met so far, by their output (src/lib/headphones.ts). */
+  headphonesKnown: { output: string; headphone: Settings["headphone"] }[]
   volume: number
   cacheLimitMb: number
   miniOnTop: boolean

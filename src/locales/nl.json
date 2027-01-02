@@ -408,13 +408,19 @@
     "searchTitle": "Welke koptelefoon gebruik je?",
     "searchPlaceholder": "Merk en model, bijv. Sony WH-1000XM4",
     "searchHint": "Meer dan {count} modellen, gemeten door onafhankelijke reviewers.",
-    "credit": "Metingen: AutoEq"
+    "credit": "Metingen: AutoEq",
+    "modelAuto": "Veel draadloze en USB-koptelefoons worden vanzelf ingesteld. Heb je er een met een kabel, kies dan hier je model.",
+    "found": "Geluid afgestemd op {name}"
   },
   "news": {
+    "readyTitle": "Meteen beter geluid",
+    "readyText": "Geluidsoptimalisatie staat nu vanzelf aan: de muziek houdt haar bas en hoge tonen als je het volume lager zet. Je kunt het uitzetten via Instellingen → Audio.",
+    "knowsTitle": "Herkent je koptelefoon",
+    "knowsText": "Verbind een draadloze of USB-koptelefoon op Windows of macOS. Kent Beatra hem, dan wordt het geluid op precies dat model afgestemd. Bij een koptelefoon met kabel kies je het model zelf.",
     "roomTitle": "Instellingen in een eigen venster",
     "roomText": "Instellingen openen nu boven de pagina waar je bent, met alle onderdelen aan de zijkant. Sluit je ze, dan ben je weer precies waar je was.",
     "fullerTitle": "Vol geluid, ook als het zacht staat",
-    "fullerText": "Geluidsoptimalisatie haalt de bas en de hoge tonen terug die je oren bij laag volume missen. Dit staat uit tot je het aanzet via Instellingen → Audio.",
+    "fullerText": "Geluidsoptimalisatie haalt de bas en de hoge tonen terug die je oren bij laag volume missen. Je vindt het via Instellingen → Audio.",
     "tunedTitle": "Afgestemd op je koptelefoon",
     "tunedText": "Kies je model uit meer dan 5.500 en Beatra compenseert hoe dat het geluid kleurt. Muziek kan ook klinken alsof die uit luidsprekers komt, en niet van binnen in je hoofd.",
     "onwardTitle": "Zoek een nummer, hoor meer in die stijl",
@@ -1065,5 +1071,14 @@
     "errTooMany": "Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.",
     "errSignIn": "Log opnieuw in om je abonnement te beheren.",
     "errOffline": "Beatra is niet bereikbaar. Controleer je verbinding en probeer het opnieuw."
+  },
+  "aboutApp": {
+    "text": "Beatra is één plek voor al je muziek. Zoek nummers, albums en artiesten, bewaar je afspeellijsten, lees de songteksten mee en luister naar de muziekbestanden op je computer. Je bibliotheek is hetzelfde op beatra.app, en de Beatra-bot speelt muziek voor jou en je vrienden op Discord.",
+    "company": "Beatra wordt gemaakt en beheerd door Codeshare Technology Ltd, een softwarebedrijf dat is geregistreerd in Engeland en Wales. We ontwerpen, bouwen en onderhouden onze eigen producten voor het web, telefoons, computers en tv's.",
+    "companyNumber": "Bedrijfsnummer {number}",
+    "code": "Iedereen kan de code lezen, controleren en helpen verbeteren. De metingen van koptelefoons komen van het project AutoEq.",
+    "support": "Supportserver",
+    "privacy": "Privacybeleid",
+    "terms": "Servicevoorwaarden"
   }
 }

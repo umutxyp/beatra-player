@@ -408,13 +408,19 @@
     "searchTitle": "Ce căști folosești?",
     "searchPlaceholder": "Marcă și model, de ex. Sony WH-1000XM4",
     "searchHint": "Peste {count} de modele, măsurate de recenzori independenți.",
-    "credit": "Măsurători: AutoEq"
+    "credit": "Măsurători: AutoEq",
+    "modelAuto": "Multe căști wireless și USB se reglează singure. Dacă ale tale sunt cu fir, alege modelul aici.",
+    "found": "Sunet reglat pentru {name}"
   },
   "news": {
+    "readyTitle": "Sunet mai bun de la început",
+    "readyText": "Optimizarea sunetului este acum pornită din start: muzica își păstrează basul și înaltele când dai volumul mai încet. O poți opri din Setări → Audio.",
+    "knowsTitle": "Îți recunoaște căștile",
+    "knowsText": "Conectează căști wireless sau USB pe Windows sau macOS, iar dacă Beatra le cunoaște, reglează sunetul exact pentru modelul acela. La cele cu fir, alegi tu modelul.",
     "roomTitle": "Setările, în fereastra lor",
     "roomText": "Setările se deschid acum peste pagina pe care ești, cu toate secțiunile în lateral. Le închizi și ești exact unde erai.",
     "fullerTitle": "Sunet plin, chiar și la volum mic",
-    "fullerText": "Optimizarea sunetului readuce basul și înaltele pe care urechile tale le pierd la volum mic. E oprită până o pornești din Setări → Audio.",
+    "fullerText": "Optimizarea sunetului readuce basul și înaltele pe care urechile tale le pierd la volum mic. O găsești în Setări → Audio.",
     "tunedTitle": "Reglat pentru căștile tale",
     "tunedText": "Alege-ți modelul din peste 5.500, iar Beatra compensează felul în care colorează sunetul. Muzica poate suna și ca din boxe, nu ca din interiorul capului.",
     "onwardTitle": "Cauți o piesă, urmează altele ca ea",
@@ -1067,5 +1073,14 @@
     "errTooMany": "Prea multe încercări. Așteaptă câteva minute și încearcă din nou.",
     "errSignIn": "Conectează-te din nou ca să-ți gestionezi abonamentul.",
     "errOffline": "Beatra nu poate fi accesat. Verifică-ți conexiunea și încearcă din nou."
+  },
+  "aboutApp": {
+    "text": "Beatra îți adună toată muzica într-un singur loc. Caută melodii, albume și artiști, păstrează-ți playlisturile, urmărește versurile și ascultă fișierele muzicale de pe computerul tău. Biblioteca ta e aceeași pe beatra.app, iar botul Beatra pune muzică pentru tine și prietenii tăi pe Discord.",
+    "company": "Beatra este creată și administrată de Codeshare Technology Ltd, o companie de software înregistrată în Anglia și Țara Galilor. Proiectăm, construim și întreținem propriile produse pentru web, telefoane, computere și televizoare.",
+    "companyNumber": "Număr de înregistrare: {number}",
+    "code": "Oricine poate citi codul, îl poate verifica și poate ajuta la îmbunătățirea lui. Măsurătorile căștilor provin din proiectul AutoEq.",
+    "support": "Server de suport",
+    "privacy": "Politica de confidențialitate",
+    "terms": "Termeni și condiții"
   }
 }

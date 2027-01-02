@@ -246,6 +246,8 @@ export interface ToastOptions {
   /** More than one button (Play now · Add to queue); `action` is the one-button form. */
   actions?: ToastAction[]
   kind?: ToastKind
+  /** How long it stays (ms), when that is not the usual. */
+  stay?: number
 }
 
 export interface Toast {
@@ -291,7 +293,7 @@ export function toast(text: string, opts: ToastOptions = {}) {
     for (const old of list.slice(0, -2)) forgetToastTimer(old.id)
     return [...list.slice(-2), item]
   })
-  toastTimers.set(id, { left: actions.length ? TOAST_ACTION_MS : TOAST_MS, since: 0 })
+  toastTimers.set(id, { left: opts.stay ?? (actions.length ? TOAST_ACTION_MS : TOAST_MS), since: 0 })
   if (!toastsHeld) runToastTimer(id)
   return id
 }
@@ -424,14 +426,17 @@ export function navigate(route: Route, replace = false) {
   })
 }
 
+/** The parts Settings can be opened at; at "headphones" the list of models opens too. */
+export type SettingsTarget = "equalizer" | "effects" | "headphones"
+
 /**
  * A part of Settings to bring into view once its window shows (the quick
  * equalizer's "More in Settings"); the window clears it when it has.
  */
-export const settingsTargetStore = createStore<"equalizer" | "effects" | null>(null)
+export const settingsTargetStore = createStore<SettingsTarget | null>(null)
 
 /** Opens Settings at one of its parts, from Settings itself too. */
-export function openSettingsAt(target: "equalizer" | "effects") {
+export function openSettingsAt(target: SettingsTarget) {
   settingsTargetStore.set(target)
   openSettings("audio")
 }

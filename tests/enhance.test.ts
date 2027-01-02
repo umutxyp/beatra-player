@@ -4,7 +4,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { MAX_FILTERS, enhanceOf, filterDb, loudPreDb, loudShelves, preDb, responseDb, sliderDb, validFilter, type HeadphoneFilter } from "../src/player/enhance.ts"
+import { LEVEL_ROOM_DB, MAX_FILTERS, enhanceOf, filterDb, loudPreDb, loudShelves, preDb, responseDb, sliderDb, validFilter, type HeadphoneFilter } from "../src/player/enhance.ts"
 import { findModels, readHeadphone, readModels } from "../src/lib/headphones-core.ts"
 
 const close = (a: number, b: number, eps: number, what = "") => assert.ok(Math.abs(a - b) <= eps, `${what} ${a} ≠ ${b}`)
@@ -72,11 +72,31 @@ test("low volume: nothing at an ordinary volume, bass and treble back at a low o
   }
 })
 
+// As the native engine's test "what_there_is_room_for_is_not_taken_back".
+test("what there is room for is not taken back, and never more is given than was taken", () => {
+  const hd650 = responseDb(model("Sennheiser HD 650").filters)
+  const taken = preDb(hd650)
+  const total = (own: number, room: number) => taken + loudPreDb([], hd650, own, 48000, room)
+  close(total(0, 0), taken, 1e-9)
+  close(total(0, 4), taken + 4, 1e-9)
+  // The app turned down is room too; no more than what was taken comes back.
+  close(total(12, 0), 0, 1e-9)
+  close(total(3, 99), 0, 1e-9)
+  for (const own of [0, 5, 20, 40])
+    for (const room of [0, LEVEL_ROOM_DB]) {
+      const shelves = loudShelves(own + 10)
+      const level = taken + loudPreDb(shelves, hd650, own, 48000, room)
+      assert.ok(level <= 1e-9)
+      for (const [i, v] of responseDb(shelves).entries()) assert.ok(v + hd650[i] + level <= own + room + 1e-9, `${own} ${room}`)
+    }
+})
+
 test("the switch turns all of it off, and the output only goes along with the headphones' parts", () => {
   const filters = model("Sony WH-1000XM4").filters
   const s = { enhance: true, enhanceLowVolume: true, headphoneStage: true, headphone: { name: "x", filters }, headphoneOutput: "usb" }
-  assert.deepEqual(enhanceOf(s), { lowVolume: true, stage: true, filters, device: "usb" })
-  assert.deepEqual(enhanceOf({ ...s, enhance: false }), { lowVolume: false, stage: false, filters: [], device: null })
+  assert.deepEqual(enhanceOf(s), { lowVolume: true, stage: true, filters, device: "usb", roomDb: 0 })
+  assert.equal(enhanceOf(s, LEVEL_ROOM_DB).roomDb, LEVEL_ROOM_DB)
+  assert.deepEqual(enhanceOf({ ...s, enhance: false }, LEVEL_ROOM_DB), { lowVolume: false, stage: false, filters: [], device: null, roomDb: 0 })
   assert.equal(enhanceOf({ ...s, headphoneStage: false, headphone: null }).device, null)
   const bad = { kind: "p" as const, hz: 1000, gain: 40, q: 1 }
   assert.deepEqual(enhanceOf({ ...s, headphone: { name: "x", filters: [bad] } }).filters, [])

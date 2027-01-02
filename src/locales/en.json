@@ -477,13 +477,19 @@
     "searchTitle": "Which headphones do you use?",
     "searchPlaceholder": "Brand and model, e.g. Sony WH-1000XM4",
     "searchHint": "More than {count} models, measured by independent reviewers.",
-    "credit": "Measurements: AutoEq"
+    "credit": "Measurements: AutoEq",
+    "modelAuto": "Many wireless and USB headphones are set up by themselves. For wired ones, choose your model here.",
+    "found": "Sound set for {name}"
   },
   "news": {
+    "readyTitle": "Better sound from the start",
+    "readyText": "Sound enhancement is now on by itself, so the music keeps its bass and high notes when you turn it down. You can switch it off in Settings → Audio.",
+    "knowsTitle": "It recognises your headphones",
+    "knowsText": "Connect wireless or USB headphones on Windows or macOS, and if Beatra knows them, it sets the sound for that very model. For wired ones, pick the model yourself.",
     "roomTitle": "Settings in a window of their own",
     "roomText": "Settings now open over the page you're on, with every section down the side. Close them and you're right where you were.",
     "fullerTitle": "Full sound, even turned down low",
-    "fullerText": "Sound enhancement brings back the bass and high notes your ears lose at low volume. It's off until you switch it on in Settings → Audio.",
+    "fullerText": "Sound enhancement brings back the bass and high notes your ears lose at low volume. You'll find it in Settings → Audio.",
     "tunedTitle": "Tuned to your headphones",
     "tunedText": "Pick your model from more than 5,500, and Beatra evens out how it colours the sound. Music can also sound as if it came from speakers, not from inside your head.",
     "onwardTitle": "Search for a song, then more like it",
@@ -1065,5 +1071,14 @@
     "errTooMany": "Too many tries. Wait a few minutes and try again.",
     "errSignIn": "Sign in again to manage your subscription.",
     "errOffline": "Couldn't reach Beatra. Check your connection and try again."
+  },
+  "aboutApp": {
+    "text": "Beatra is one home for your music. Search for songs, albums and artists, keep your playlists, follow the lyrics as they play and listen to the music files on your own computer. Your library is the same on beatra.app, and the Beatra bot plays music with your friends on Discord.",
+    "company": "Beatra is made and run by Codeshare Technology Ltd, a software company registered in England and Wales. We design, build and look after our own products, for the web, phones, computers and TVs.",
+    "companyNumber": "Company number {number}",
+    "code": "Anyone can read the code, check it and help improve it. The headphone measurements come from the AutoEq project.",
+    "support": "Support server",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
   }
 }

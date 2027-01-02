@@ -408,13 +408,19 @@
     "searchTitle": "你用的是哪款耳机？",
     "searchPlaceholder": "品牌和型号，例如 Sony WH-1000XM4",
     "searchHint": "收录超过 {count} 款型号，均由独立评测者测量。",
-    "credit": "测量数据：AutoEq"
+    "credit": "测量数据：AutoEq",
+    "modelAuto": "许多无线和 USB 耳机会自动设置。有线耳机请在这里选择型号。",
+    "found": "已为 {name} 调好声音"
   },
   "news": {
+    "readyTitle": "一开始就有好声音",
+    "readyText": "声音增强现在默认开启：调低音量时，音乐的低音和高音依然在。你可以在设置 → 音频中关闭它。",
+    "knowsTitle": "认得你的耳机",
+    "knowsText": "在 Windows 或 macOS 上连接无线或 USB 耳机，如果 Beatra 认识这个型号，就会专门为它调好声音。有线耳机请自行选择型号。",
     "roomTitle": "设置有了自己的窗口",
     "roomText": "设置现在会在当前页面上方打开，所有分类都列在侧边。关闭后，你仍在原来的位置。",
     "fullerTitle": "音量调低，声音依然饱满",
-    "fullerText": "声音增强会补回小音量时耳朵听不清的低音和高音。默认关闭，可在设置 → 音频中开启。",
+    "fullerText": "声音增强会补回小音量时耳朵听不清的低音和高音。可在设置 → 音频中找到。",
     "tunedTitle": "为你的耳机调校",
     "tunedText": "从超过 5,500 款型号中选出你的耳机，Beatra 就会抵消它给声音带来的偏差。还可以让音乐听起来像来自扬声器，而不是在脑袋里。",
     "onwardTitle": "搜一首歌，接着听同类的",
@@ -1063,5 +1069,14 @@
     "errTooMany": "尝试次数过多，请等几分钟再试。",
     "errSignIn": "请重新登录以管理你的订阅。",
     "errOffline": "无法连接到 Beatra。请检查网络后重试。"
+  },
+  "aboutApp": {
+    "text": "Beatra 把你的音乐汇集在一处：搜索歌曲、专辑和艺人，保存歌单，边听边看歌词，也能播放电脑里的音乐文件。你的音乐库在 beatra.app 上完全一样，Beatra 机器人还能在 Discord 上为你和朋友播放音乐。",
+    "company": "Beatra 由 Codeshare Technology Ltd 开发和运营，这是一家在英格兰和威尔士注册的软件公司。我们自己设计、开发和维护面向网页、手机、电脑和电视的产品。",
+    "companyNumber": "公司注册号：{number}",
+    "code": "任何人都可以阅读和检查代码，并帮助改进。耳机测量数据来自 AutoEq 项目。",
+    "support": "支持服务器",
+    "privacy": "隐私政策",
+    "terms": "服务条款"
   }
 }

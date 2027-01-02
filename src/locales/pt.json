@@ -408,13 +408,19 @@
     "searchTitle": "Quais fones você usa?",
     "searchPlaceholder": "Marca e modelo, ex.: Sony WH-1000XM4",
     "searchHint": "Mais de {count} modelos, medidos por avaliadores independentes.",
-    "credit": "Medições: AutoEq"
+    "credit": "Medições: AutoEq",
+    "modelAuto": "Muitos fones sem fio e USB são ajustados sozinhos. Se o seu tem fio, escolha o modelo aqui.",
+    "found": "Som ajustado para {name}"
   },
   "news": {
+    "readyTitle": "Som melhor desde o começo",
+    "readyText": "O aprimoramento do som agora já vem ativado: a música mantém os graves e os agudos quando você abaixa o volume. Dá para desativar em Configurações → Áudio.",
+    "knowsTitle": "Ele reconhece seus fones",
+    "knowsText": "Conecte fones sem fio ou USB no Windows ou no macOS e, se o Beatra os conhecer, ele ajusta o som para aquele modelo exato. Se forem com fio, escolha o modelo você mesmo.",
     "roomTitle": "Configurações em uma janela própria",
     "roomText": "As configurações agora abrem sobre a página em que você está, com todas as seções ao lado. Feche e você continua exatamente de onde estava.",
     "fullerTitle": "Som encorpado, mesmo bem baixinho",
-    "fullerText": "O aprimoramento do som traz de volta os graves e os agudos que seus ouvidos perdem em volume baixo. Ele fica desativado até você ativar em Configurações → Áudio.",
+    "fullerText": "O aprimoramento do som traz de volta os graves e os agudos que seus ouvidos perdem em volume baixo. Você encontra em Configurações → Áudio.",
     "tunedTitle": "Ajustado aos seus fones",
     "tunedText": "Escolha seu modelo entre mais de 5.500, e o Beatra compensa a coloração que ele dá ao som. A música também pode soar como se viesse de caixas de som, e não de dentro da sua cabeça.",
     "onwardTitle": "Busque uma música e siga no mesmo clima",
@@ -1067,5 +1073,14 @@
     "errTooMany": "Tentativas demais. Espere alguns minutos e tente de novo.",
     "errSignIn": "Faça login de novo para gerenciar sua assinatura.",
     "errOffline": "Não foi possível acessar o Beatra. Verifique sua conexão e tente de novo."
+  },
+  "aboutApp": {
+    "text": "O Beatra reúne toda a sua música. Busque músicas, álbuns e artistas, guarde suas playlists, acompanhe as letras enquanto tocam e ouça os arquivos de música do seu computador. Sua biblioteca é a mesma no beatra.app, e o bot do Beatra toca música para você e seus amigos no Discord.",
+    "company": "O Beatra é feito e mantido pela Codeshare Technology Ltd, uma empresa de software registrada na Inglaterra e no País de Gales. Nós projetamos, desenvolvemos e cuidamos dos nossos próprios produtos para a web, celulares, computadores e TVs.",
+    "companyNumber": "Número de registro: {number}",
+    "code": "Qualquer pessoa pode ler o código, conferir e ajudar a melhorar. As medições dos fones vêm do projeto AutoEq.",
+    "support": "Servidor de suporte",
+    "privacy": "Política de Privacidade",
+    "terms": "Termos de Serviço"
   }
 }

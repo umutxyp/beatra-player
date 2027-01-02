@@ -1,6 +1,7 @@
 import { invoke, convertFileSrc } from "@tauri-apps/api/core"
 import type { AuthStatus, CacheInfo, Prepared, Settings } from "./types"
 import type { PlayReport } from "./play-report-core"
+import type { OutputInfo } from "./headphones-core"
 
 /**
  * Typed wrappers over the Rust commands. The web view has no network access of
@@ -89,8 +90,10 @@ export const ipc = {
   /** The sound effect after the EQ: one of FX_MODES (src/player/dsp-fx.ts), amount 0–100. */
   audioSetFx: (mode: string, amount: number) => invoke<void>("audio_set_fx", { mode, amount }),
   /** Sound enhancement (src/player/enhance.ts). */
-  audioSetEnhance: (e: { lowVolume: boolean; stage: boolean; filters: { kind: string; hz: number; gain: number; q: number }[]; device: string | null }) =>
+  audioSetEnhance: (e: { lowVolume: boolean; stage: boolean; filters: { kind: string; hz: number; gain: number; q: number }[]; device: string | null; roomDb: number }) =>
     invoke<void>("audio_set_enhance", e),
+  /** The output playing now, described well enough to recognise headphones by (src/lib/headphones.ts). */
+  audioOutputInfo: () => invoke<OutputInfo | null>("audio_output_info"),
   /** The playback speed (0.5–2), with the song's own pitch or the pitch going along (src-tauri/src/audio/speed.rs). */
   audioSetSpeed: (speed: number, keepPitch: boolean) => invoke<void>("audio_set_speed", { speed, keepPitch }),
   audioReload: () => invoke<void>("audio_reload"),

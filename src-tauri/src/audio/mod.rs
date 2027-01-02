@@ -23,6 +23,7 @@ pub mod speed;
 pub mod sysvolume;
 pub mod mixer;
 pub mod output;
+pub mod outputinfo;
 pub mod resample;
 pub mod smart;
 pub mod source;
@@ -84,6 +85,10 @@ impl EventSink for TauriEvents {
 
     fn capture_ready(&self, id: &str, rate: f64, frames: usize) {
         let _ = self.0.emit_to("main", "audio:capture", serde_json::json!({ "id": id, "rate": rate, "frames": frames }));
+    }
+
+    fn output(&self, id: Option<&str>) {
+        let _ = self.0.emit_to("main", "audio:output", id);
     }
 }
 
@@ -449,6 +454,15 @@ pub async fn audio_devices(engine: State<'_, AudioEngine>, app_state: State<'_, 
     Ok(AudioDevices { devices, selected, current: status.available.then_some(status.device).flatten(), current_id: status.available.then_some(status.id).flatten(), missing })
 }
 
+/// The output the music comes out of now, described well enough to recognise
+/// headphones by (src/lib/headphones.ts). Stays on this computer.
+#[tauri::command(async)]
+pub async fn audio_output_info(engine: State<'_, AudioEngine>) -> AppResult<Option<outputinfo::OutputInfo>> {
+    let status = engine.device_status(Duration::ZERO);
+    let Some(id) = status.id.filter(|_| status.available) else { return Ok(None) };
+    tauri::async_runtime::spawn_blocking(move || outputinfo::look(&id)).await.map_err(|_| AppError::Internal)
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct LoadResult {
@@ -598,12 +612,14 @@ pub fn audio_set_eq(engine: State<'_, AudioEngine>, enabled: bool, bands: Vec<f6
 
 /// Sound enhancement (enhance.rs): the low-volume part, and the headphones'
 /// stage and correction, which play only on `device` (none: on any output).
+/// `room_db`: how far notes may come up before the level is taken back.
 #[tauri::command(async)]
-pub fn audio_set_enhance(engine: State<'_, AudioEngine>, low_volume: bool, stage: bool, filters: Vec<enhance::Filter>, device: Option<String>) -> AppResult<()> {
+pub fn audio_set_enhance(engine: State<'_, AudioEngine>, low_volume: bool, stage: bool, filters: Vec<enhance::Filter>, device: Option<String>, room_db: Option<f64>) -> AppResult<()> {
     if filters.len() > enhance::MAX_FILTERS || !filters.iter().all(enhance::Filter::valid) || device.as_ref().is_some_and(|d| d.len() > crate::settings::MAX_DEVICE_ID) {
         return Err(AppError::InvalidInput);
     }
-    engine.send(Cmd::Enhance(enhance::Enhance { low_volume, stage, filters, device }))
+    let room_db = opt_in(room_db, 0.0, enhance::ROOM_MAX_DB)?.unwrap_or(0.0);
+    engine.send(Cmd::Enhance(enhance::Enhance { low_volume, stage, filters, device, room_db }))
 }
 
 /// The sound effect (one of fx::FX_MODES, "off" for none) and its amount 0..100.

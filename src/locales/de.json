@@ -408,13 +408,19 @@
     "searchTitle": "Welche Kopfhörer nutzt du?",
     "searchPlaceholder": "Marke und Modell, z. B. Sony WH-1000XM4",
     "searchHint": "Mehr als {count} Modelle, gemessen von unabhängigen Testern.",
-    "credit": "Messdaten: AutoEq"
+    "credit": "Messdaten: AutoEq",
+    "modelAuto": "Viele kabellose und USB-Kopfhörer werden von selbst eingerichtet. Bei kabelgebundenen wählst du das Modell hier.",
+    "found": "Klang auf {name} abgestimmt"
   },
   "news": {
+    "readyTitle": "Von Anfang an besserer Klang",
+    "readyText": "Die Klangoptimierung ist jetzt von selbst an: Die Musik behält ihre Bässe und Höhen, wenn du sie leiser drehst. Ausschalten kannst du sie unter Einstellungen → Audio.",
+    "knowsTitle": "Erkennt deine Kopfhörer",
+    "knowsText": "Verbinde kabellose oder USB-Kopfhörer unter Windows oder macOS: Kennt Beatra sie, wird der Klang genau auf dieses Modell abgestimmt. Bei kabelgebundenen wählst du das Modell selbst.",
     "roomTitle": "Einstellungen im eigenen Fenster",
     "roomText": "Die Einstellungen öffnen sich jetzt über der aktuellen Seite, mit allen Bereichen an der Seite. Schließt du sie, bist du genau da, wo du warst.",
     "fullerTitle": "Voller Klang, auch ganz leise",
-    "fullerText": "Die Klangoptimierung holt die Bässe und Höhen zurück, die deinen Ohren bei geringer Lautstärke entgehen. Sie ist aus, bis du sie unter Einstellungen → Audio einschaltest.",
+    "fullerText": "Die Klangoptimierung holt die Bässe und Höhen zurück, die deinen Ohren bei geringer Lautstärke entgehen. Du findest sie unter Einstellungen → Audio.",
     "tunedTitle": "Auf deine Kopfhörer abgestimmt",
     "tunedText": "Wähle dein Modell aus mehr als 5.500, und Beatra gleicht seine Klangfärbung aus. Die Musik kann auch klingen, als käme sie aus Lautsprechern und nicht mitten aus deinem Kopf.",
     "onwardTitle": "Einen Song suchen, Passendes hören",
@@ -1065,5 +1071,14 @@
     "errTooMany": "Zu viele Versuche. Warte ein paar Minuten und versuch es erneut.",
     "errSignIn": "Melde dich erneut an, um dein Abo zu verwalten.",
     "errOffline": "Beatra ist nicht erreichbar. Prüfe deine Verbindung und versuch es erneut."
+  },
+  "aboutApp": {
+    "text": "Beatra ist ein Zuhause für deine Musik. Suche Songs, Alben und Künstler, sammle deine Playlists, lies die Songtexte mit und höre die Musikdateien auf deinem Computer. Deine Bibliothek ist auf beatra.app dieselbe, und der Beatra-Bot spielt auf Discord Musik für dich und deine Freunde.",
+    "company": "Beatra wird von Codeshare Technology Ltd entwickelt und betrieben, einem in England und Wales eingetragenen Softwareunternehmen. Wir gestalten, entwickeln und betreuen unsere eigenen Produkte für Web, Smartphone, Computer und Fernseher.",
+    "companyNumber": "Registernummer {number}",
+    "code": "Jeder kann den Code lesen, prüfen und mit verbessern. Die Kopfhörermessungen stammen aus dem Projekt AutoEq.",
+    "support": "Support-Server",
+    "privacy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen"
   }
 }

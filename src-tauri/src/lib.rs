@@ -231,6 +231,7 @@ pub fn run() {
             audio::audio_capture_stop,
             audio::audio_capture_take,
             audio::audio_devices,
+            audio::audio_output_info,
             audio::audio_meter,
             settings::settings_get,
             settings::settings_set,

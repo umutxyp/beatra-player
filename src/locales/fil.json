@@ -408,13 +408,19 @@
     "searchTitle": "Anong headphones ang gamit mo?",
     "searchPlaceholder": "Brand at model, hal. Sony WH-1000XM4",
     "searchHint": "Mahigit {count} model, sinukat ng mga independent na reviewer.",
-    "credit": "Mga sukat: AutoEq"
+    "credit": "Mga sukat: AutoEq",
+    "modelAuto": "Kusang naaayos ang maraming wireless at USB na headphones. Kung may kable ang sa iyo, piliin dito ang modelo.",
+    "found": "Nakaayos na ang tunog para sa {name}"
   },
   "news": {
+    "readyTitle": "Mas magandang tunog sa simula pa lang",
+    "readyText": "Naka-on na agad ang pagpapahusay ng tunog, kaya hindi nawawala ang bass at treble ng musika kapag hininaan mo ito. Puwede mo itong i-off sa Mga Setting → Audio.",
+    "knowsTitle": "Nakikilala nito ang headphones mo",
+    "knowsText": "Magkonekta ng wireless o USB na headphones sa Windows o macOS. Kung kilala ito ng Beatra, iaayos nito ang tunog para mismo sa modelong iyon. Kung may kable, ikaw ang pumili ng modelo.",
     "roomTitle": "Sariling window na ang Mga Setting",
     "roomText": "Bumubukas na ngayon ang Mga Setting sa ibabaw ng page kung nasaan ka, at nasa gilid ang lahat ng seksyon. Isara mo at nandoon ka pa rin kung nasaan ka kanina.",
     "fullerTitle": "Buo ang tunog, kahit mahina",
-    "fullerText": "Ibinabalik ng pagpapahusay ng tunog ang bass at treble na hindi na naririnig ng tainga mo kapag mahina ang tunog. Naka-off ito hangga't hindi mo ino-on sa Mga Setting → Audio.",
+    "fullerText": "Ibinabalik ng pagpapahusay ng tunog ang bass at treble na hindi na naririnig ng tainga mo kapag mahina ang tunog. Makikita mo ito sa Mga Setting → Audio.",
     "tunedTitle": "Nakatono sa headphones mo",
     "tunedText": "Piliin ang model mo mula sa mahigit 5,500, at babalansehin ng Beatra ang kulay na ibinibigay nito sa tunog. Puwede ring tumunog ang musika na parang galing sa speakers, hindi sa loob ng ulo mo.",
     "onwardTitle": "Maghanap ng kanta, tapos mga katulad nito",
@@ -1065,5 +1071,14 @@
     "errTooMany": "Masyadong maraming pagsubok. Maghintay ng ilang minuto at subukang muli.",
     "errSignIn": "Mag-sign in ulit para mapamahalaan ang subscription mo.",
     "errOffline": "Hindi maabot ang Beatra. Tingnan ang iyong koneksyon at subukang muli."
+  },
+  "aboutApp": {
+    "text": "Sa Beatra, nasa iisang lugar ang musika mo. Maghanap ng mga kanta, album at artist, itago ang mga playlist mo, sundan ang lyrics habang tumutugtog, at pakinggan ang mga music file sa sarili mong computer. Pareho ang library mo sa beatra.app, at nagpapatugtog ang Beatra bot para sa iyo at sa mga kaibigan mo sa Discord.",
+    "company": "Ginawa at pinapatakbo ang Beatra ng Codeshare Technology Ltd, isang kumpanya ng software na nakarehistro sa England at Wales. Kami mismo ang nagdidisenyo, gumagawa at nag-aalaga ng mga produkto namin para sa web, telepono, computer at TV.",
+    "companyNumber": "Numero ng kumpanya: {number}",
+    "code": "Kahit sino ay puwedeng magbasa ng code, sumuri nito at tumulong na pagandahin ito. Galing sa proyektong AutoEq ang mga sukat ng headphones.",
+    "support": "Support server",
+    "privacy": "Patakaran sa Privacy",
+    "terms": "Mga Tuntunin ng Serbisyo"
   }
 }

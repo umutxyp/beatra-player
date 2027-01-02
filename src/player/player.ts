@@ -5,9 +5,9 @@ import { api, ApiError, isOfflineError } from "../lib/api"
 import { trackKey, shuffle as shuffled } from "../lib/format"
 import { authStore, isOffline, networkFailed, onBackOnline, settingsStore, toast, updateSettings } from "../lib/app"
 import { t } from "../lib/i18n"
-import type { LyricLine, Prepared, RepeatMode, Track } from "../lib/types"
+import type { LyricLine, Prepared, RepeatMode, Settings, Track } from "../lib/types"
 import { normalizeGainDb } from "./engine"
-import { enhanceOf } from "./enhance"
+import { LEVEL_ROOM_DB, enhanceOf } from "./enhance"
 import type { EngineEvent } from "./output"
 import { HybridEngine } from "./native"
 import { OPUS_UNSUPPORTED } from "./codec"
@@ -353,6 +353,7 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
     if (prepared) {
       const settings = settingsStore.get()
       currentLoudness = prepared.loudnessDb
+      if (settings) applyEnhance(settings)
       const gainDb = settings?.normalize ? normalizeGainDb(prepared.loudnessDb) : 0
       const fadeSec = opts.fade && autoplay && settings && !usingRemote ? crossfadeSec() : 0
       if (!prepared.cached && !downloads.has(videoId)) downloads.set(videoId, { frac: 0, at: performance.now() })
@@ -523,6 +524,7 @@ async function loadLocal(track: Track, token: number, opts: { autoplay?: boolean
   broken = ""
   const settings = settingsStore.get()
   currentLoudness = info.loudnessDb
+  if (settings) applyEnhance(settings)
   const gainDb = settings?.normalize ? normalizeGainDb(info.loudnessDb) : 0
   const fadeSec = opts.fade && autoplay && settings ? crossfadeSec() : 0
   set({ downloaded: 1 })
@@ -1905,6 +1907,15 @@ export function playingSpeed(): number {
 }
 let appliedVolume: number | null = null
 
+/** The sound enhancement, for the song playing: one brought to the common level has room for what it adds. */
+function applyEnhance(s: Settings) {
+  const enhance = enhanceOf(s, s.normalize && currentLoudness != null ? LEVEL_ROOM_DB : 0)
+  const key = JSON.stringify(enhance)
+  if (key === appliedEnhance) return
+  appliedEnhance = key
+  engine.setEnhance(enhance)
+}
+
 export function applyAudioSettings() {
   const s = settingsStore.get()
   if (!s) return
@@ -1916,12 +1927,7 @@ export function applyAudioSettings() {
     appliedEq = eq
     engine.setEq(s.eqEnabled, bands)
   }
-  const enhance = enhanceOf(s)
-  const enhanceKey = JSON.stringify(enhance)
-  if (enhanceKey !== appliedEnhance) {
-    appliedEnhance = enhanceKey
-    engine.setEnhance(enhance)
-  }
+  applyEnhance(s)
   // Sound effects only when the plan includes them; the choice stays saved either way.
   const fxMode = planStore.get().limits.effects && isFxMode(s.fxMode) ? s.fxMode : "off"
   const fxAmount = Number.isFinite(s.fxAmount) ? s.fxAmount : FX_DEFAULT_AMOUNT

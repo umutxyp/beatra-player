@@ -408,13 +408,19 @@
     "searchTitle": "Quali cuffie usi?",
     "searchPlaceholder": "Marca e modello, ad es. Sony WH-1000XM4",
     "searchHint": "Oltre {count} modelli, misurati da recensori indipendenti.",
-    "credit": "Misurazioni: AutoEq"
+    "credit": "Misurazioni: AutoEq",
+    "modelAuto": "Molte cuffie wireless e USB si regolano da sole. Per quelle con il cavo, scegli qui il modello.",
+    "found": "Suono regolato per {name}"
   },
   "news": {
+    "readyTitle": "Un suono migliore da subito",
+    "readyText": "L’ottimizzazione del suono ora è già attiva: la musica mantiene bassi e alti anche quando abbassi il volume. Puoi disattivarla in Impostazioni → Audio.",
+    "knowsTitle": "Riconosce le tue cuffie",
+    "knowsText": "Collega cuffie wireless o USB su Windows o macOS: se Beatra le conosce, regola il suono proprio per quel modello. Per quelle con il cavo, scegli tu il modello.",
     "roomTitle": "Impostazioni in una finestra tutta loro",
     "roomText": "Le impostazioni ora si aprono sopra la pagina in cui ti trovi, con tutte le sezioni di lato. Chiudile e sei di nuovo dov’eri.",
     "fullerTitle": "Suono pieno, anche a volume basso",
-    "fullerText": "L’ottimizzazione del suono recupera i bassi e gli alti che le tue orecchie perdono a basso volume. È disattivata finché non la attivi in Impostazioni → Audio.",
+    "fullerText": "L’ottimizzazione del suono recupera i bassi e gli alti che le tue orecchie perdono a basso volume. La trovi in Impostazioni → Audio.",
     "tunedTitle": "Su misura per le tue cuffie",
     "tunedText": "Scegli il tuo modello tra oltre 5500 e Beatra compensa la colorazione che dà al suono. La musica può anche sembrare uscire da due altoparlanti, non dall’interno della tua testa.",
     "onwardTitle": "Cerchi un brano, il resto gli somiglia",
@@ -1067,5 +1073,14 @@
     "errTooMany": "Troppi tentativi. Aspetta qualche minuto e riprova.",
     "errSignIn": "Accedi di nuovo per gestire il tuo abbonamento.",
     "errOffline": "Impossibile raggiungere Beatra. Controlla la connessione e riprova."
+  },
+  "aboutApp": {
+    "text": "Beatra riunisce tutta la tua musica. Cerca brani, album e artisti, conserva le tue playlist, segui i testi mentre ascolti e riproduci i file musicali del tuo computer. La tua libreria è la stessa su beatra.app, e il bot di Beatra suona musica per te e i tuoi amici su Discord.",
+    "company": "Beatra è sviluppato e gestito da Codeshare Technology Ltd, una società di software registrata in Inghilterra e Galles. Progettiamo, realizziamo e curiamo i nostri prodotti per il web, i telefoni, i computer e le TV.",
+    "companyNumber": "Numero di registrazione: {number}",
+    "code": "Chiunque può leggere il codice, controllarlo e aiutare a migliorarlo. Le misurazioni delle cuffie provengono dal progetto AutoEq.",
+    "support": "Server di supporto",
+    "privacy": "Informativa sulla privacy",
+    "terms": "Termini di servizio"
   }
 }

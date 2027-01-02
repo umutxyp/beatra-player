@@ -408,13 +408,19 @@
     "searchTitle": "Fon kepala apa yang anda gunakan?",
     "searchPlaceholder": "Jenama dan model, cth. Sony WH-1000XM4",
     "searchHint": "Lebih daripada {count} model, diukur oleh pengulas bebas.",
-    "credit": "Ukuran: AutoEq"
+    "credit": "Ukuran: AutoEq",
+    "modelAuto": "Banyak fon kepala wayarles dan USB dilaraskan dengan sendirinya. Untuk yang berwayar, pilih model anda di sini.",
+    "found": "Bunyi dilaraskan untuk {name}"
   },
   "news": {
+    "readyTitle": "Bunyi lebih baik dari mula",
+    "readyText": "Peningkatan bunyi kini dihidupkan dari mula, jadi muzik mengekalkan bes dan trebelnya apabila anda memperlahankan bunyi. Anda boleh mematikannya dalam Tetapan → Audio.",
+    "knowsTitle": "Mengenali fon kepala anda",
+    "knowsText": "Sambungkan fon kepala wayarles atau USB pada Windows atau macOS. Jika Beatra mengenalinya, bunyi dilaraskan tepat untuk model itu. Untuk yang berwayar, pilih sendiri modelnya.",
     "roomTitle": "Tetapan dalam tetingkapnya sendiri",
     "roomText": "Tetapan kini dibuka di atas halaman yang sedang anda lihat, dengan semua bahagian di sisi. Tutup sahaja dan anda kembali di tempat tadi.",
     "fullerTitle": "Bunyi penuh, walaupun perlahan",
-    "fullerText": "Peningkatan bunyi mengembalikan bes dan trebel yang hilang daripada pendengaran anda pada kelantangan rendah. Ia dimatikan pada mulanya; hidupkannya dalam Tetapan → Audio.",
+    "fullerText": "Peningkatan bunyi mengembalikan bes dan trebel yang hilang daripada pendengaran anda pada kelantangan rendah. Anda boleh menemukannya dalam Tetapan → Audio.",
     "tunedTitle": "Ditala untuk fon kepala anda",
     "tunedText": "Pilih model anda daripada lebih 5,500 pilihan, dan Beatra mengimbangi cara ia mewarnai bunyi. Muzik juga boleh kedengaran seperti datang dari pembesar suara, bukan dari dalam kepala anda.",
     "onwardTitle": "Cari satu lagu, sambung yang serupa",
@@ -1063,5 +1069,14 @@
     "errTooMany": "Terlalu banyak percubaan. Tunggu beberapa minit dan cuba lagi.",
     "errSignIn": "Log masuk semula untuk mengurus langganan anda.",
     "errOffline": "Tidak dapat menghubungi Beatra. Semak sambungan anda dan cuba lagi."
+  },
+  "aboutApp": {
+    "text": "Beatra menghimpunkan semua muzik anda di satu tempat. Cari lagu, album dan artis, simpan senarai main, ikuti lirik semasa lagu dimainkan dan dengar fail muzik dalam komputer anda. Koleksi anda sama di beatra.app, dan bot Beatra memainkan muzik untuk anda dan rakan-rakan di Discord.",
+    "company": "Beatra dibangunkan dan dikendalikan oleh Codeshare Technology Ltd, sebuah syarikat perisian yang berdaftar di England dan Wales. Kami mereka bentuk, membina dan menjaga produk kami sendiri untuk web, telefon, komputer dan TV.",
+    "companyNumber": "Nombor syarikat: {number}",
+    "code": "Sesiapa sahaja boleh membaca kodnya, menyemaknya dan membantu menambah baiknya. Ukuran fon kepala datang daripada projek AutoEq.",
+    "support": "Pelayan sokongan",
+    "privacy": "Dasar Privasi",
+    "terms": "Terma Perkhidmatan"
   }
 }

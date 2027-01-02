@@ -5402,9 +5402,25 @@ html[dir="rtl"] .select-menu [role="option"] {
 /* ── End of drop-down choices ──────────────────────────────────────────── */
 
 .about-mark {
-  width: 36px;
+  width: 44px;
   height: auto;
   flex-shrink: 0;
+}
+.setting.about-app {
+  padding-block: 14px;
+}
+.about-name {
+  font-size: 15px;
+  font-weight: 650;
+}
+.about-text {
+  margin: 4px 0;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.setting.about-links {
+  flex-wrap: wrap;
+  gap: 6px 20px;
 }
 
 .range {

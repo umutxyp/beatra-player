@@ -408,13 +408,19 @@
     "searchTitle": "¿Qué auriculares usas?",
     "searchPlaceholder": "Marca y modelo, p. ej. Sony WH-1000XM4",
     "searchHint": "Más de {count} modelos, medidos por analistas independientes.",
-    "credit": "Mediciones: AutoEq"
+    "credit": "Mediciones: AutoEq",
+    "modelAuto": "Muchos auriculares inalámbricos y USB se ajustan solos. Si los tuyos son de cable, elige el modelo aquí.",
+    "found": "Sonido ajustado para {name}"
   },
   "news": {
+    "readyTitle": "Mejor sonido desde el principio",
+    "readyText": "La mejora del sonido ahora viene activada: la música conserva sus graves y agudos cuando bajas el volumen. Puedes desactivarla en Ajustes → Audio.",
+    "knowsTitle": "Reconoce tus auriculares",
+    "knowsText": "Conecta unos auriculares inalámbricos o USB en Windows o macOS y, si Beatra los conoce, ajusta el sonido para ese modelo exacto. Si son de cable, elige el modelo tú mismo.",
     "roomTitle": "Los ajustes, en su propia ventana",
     "roomText": "Los ajustes ahora se abren sobre la página en la que estás, con todas las secciones a un lado. Al cerrarlos, sigues justo donde estabas.",
     "fullerTitle": "Sonido con cuerpo, incluso bajito",
-    "fullerText": "La mejora del sonido recupera los graves y los agudos que tus oídos pierden a bajo volumen. Está desactivada hasta que la actives en Ajustes → Audio.",
+    "fullerText": "La mejora del sonido recupera los graves y los agudos que tus oídos pierden a bajo volumen. La encontrarás en Ajustes → Audio.",
     "tunedTitle": "A la medida de tus auriculares",
     "tunedText": "Elige tu modelo entre más de 5500 y Beatra compensa la coloración que da al sonido. La música también puede sonar como si saliera de unos altavoces, y no de dentro de tu cabeza.",
     "onwardTitle": "Busca una canción y sigue en su línea",
@@ -1067,5 +1073,14 @@
     "errTooMany": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
     "errSignIn": "Vuelve a iniciar sesión para gestionar tu suscripción.",
     "errOffline": "No se pudo conectar con Beatra. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "aboutApp": {
+    "text": "Beatra reúne toda tu música. Busca canciones, álbumes y artistas, guarda tus playlists, sigue la letra mientras suena y escucha los archivos de música de tu ordenador. Tu biblioteca es la misma en beatra.app, y el bot de Beatra pone música para ti y tus amigos en Discord.",
+    "company": "Beatra está desarrollado y gestionado por Codeshare Technology Ltd, una empresa de software registrada en Inglaterra y Gales. Diseñamos, creamos y mantenemos nuestros propios productos para la web, móviles, ordenadores y televisores.",
+    "companyNumber": "Número de empresa: {number}",
+    "code": "Cualquiera puede leer el código, revisarlo y ayudar a mejorarlo. Las mediciones de los auriculares proceden del proyecto AutoEq.",
+    "support": "Servidor de soporte",
+    "privacy": "Política de privacidad",
+    "terms": "Términos de servicio"
   }
 }

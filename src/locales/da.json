@@ -408,13 +408,19 @@
     "searchTitle": "Hvilke hovedtelefoner bruger du?",
     "searchPlaceholder": "Mærke og model, f.eks. Sony WH-1000XM4",
     "searchHint": "Over {count} modeller, målt af uafhængige anmeldere.",
-    "credit": "Målinger: AutoEq"
+    "credit": "Målinger: AutoEq",
+    "modelAuto": "Mange trådløse hovedtelefoner og USB-hovedtelefoner indstilles af sig selv. Har dine ledning, så vælg modellen her.",
+    "found": "Lyden er indstillet til {name}"
   },
   "news": {
+    "readyTitle": "Bedre lyd fra starten",
+    "readyText": "Lydforbedring er nu slået til fra starten, så musikken beholder sin bas og diskant, når du skruer ned. Du kan slå den fra under Indstillinger → Lyd.",
+    "knowsTitle": "Den genkender dine hovedtelefoner",
+    "knowsText": "Tilslut trådløse hovedtelefoner eller USB-hovedtelefoner på Windows eller macOS. Kender Beatra dem, indstilles lyden til netop den model. Har de ledning, vælger du selv modellen.",
     "roomTitle": "Indstillinger i deres eget vindue",
     "roomText": "Indstillingerne åbner nu oven på den side, du er på, med alle afsnit ude i siden. Luk dem, og du er præcis der, hvor du var.",
     "fullerTitle": "Fyldig lyd, også når du skruer ned",
-    "fullerText": "Lydforbedring henter den bas og diskant frem, som ørerne mister ved lav lydstyrke. Den er slået fra, indtil du slår den til under Indstillinger → Lyd.",
+    "fullerText": "Lydforbedring henter den bas og diskant frem, som ørerne mister ved lav lydstyrke. Du finder den under Indstillinger → Lyd.",
     "tunedTitle": "Tilpasset dine hovedtelefoner",
     "tunedText": "Vælg din model blandt over 5.500, så udjævner Beatra, hvordan den farver lyden. Musikken kan også lyde, som om den kommer fra højttalere og ikke inde fra hovedet.",
     "onwardTitle": "Søg efter en sang, og få mere i samme stil",
@@ -1065,5 +1071,14 @@
     "errTooMany": "For mange forsøg. Vent et par minutter, og prøv igen.",
     "errSignIn": "Log ind igen for at administrere dit abonnement.",
     "errOffline": "Kan ikke få forbindelse til Beatra. Tjek din forbindelse, og prøv igen."
+  },
+  "aboutApp": {
+    "text": "Beatra samler al din musik. Søg efter sange, album og kunstnere, gem dine playlister, følg med i sangteksterne, og lyt til musikfilerne på din computer. Dit bibliotek er det samme på beatra.app, og Beatra-botten spiller musik for dig og dine venner på Discord.",
+    "company": "Beatra udvikles og drives af Codeshare Technology Ltd, en softwarevirksomhed registreret i England og Wales. Vi designer, bygger og vedligeholder vores egne produkter til web, telefoner, computere og tv.",
+    "companyNumber": "Virksomhedsnummer {number}",
+    "code": "Alle kan læse koden, kontrollere den og hjælpe med at gøre den bedre. Målingerne af hovedtelefoner kommer fra projektet AutoEq.",
+    "support": "Supportserver",
+    "privacy": "Privatlivspolitik",
+    "terms": "Servicevilkår"
   }
 }

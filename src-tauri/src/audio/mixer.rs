@@ -95,6 +95,8 @@ pub struct StateEvent {
 pub trait EventSink: Send + Sync {
     fn state(&self, s: &StateEvent);
     fn capture_ready(&self, id: &str, rate: f64, frames: usize);
+    /// The music comes out of this output from now on (cpal's id).
+    fn output(&self, _id: Option<&str>) {}
 }
 
 pub struct LoadInfo {
@@ -682,6 +684,7 @@ impl Mixer {
             self.fx = self.fx.with_rate(self.rate);
             self.limiter = Limiter::new(self.rate);
         }
+        self.events.output(link.id.as_deref());
         self.enhance.set_device(link.id);
         link.shared.set_volume((self.volume * self.volume) as f32);
         self.link = Some(Link {

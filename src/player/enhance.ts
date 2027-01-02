@@ -34,9 +34,14 @@ export interface Enhance {
   filters: HeadphoneFilter[]
   /** The output the stage and the filters are for (null: any). */
   device: string | null
+  /** How far (dB) notes may come up before the level is taken back (see roomDb). */
+  roomDb: number
 }
 
-export const ENHANCE_OFF: Enhance = { lowVolume: false, stage: false, filters: [], device: null }
+export const ENHANCE_OFF: Enhance = { lowVolume: false, stage: false, filters: [], device: null, roomDb: 0 }
+
+/** The room a song has that was brought to the common level: nearly all of them come down by more. */
+export const LEVEL_ROOM_DB = 4
 
 export const MAX_FILTERS = 10
 export const FILTER_MAX_DB = 12
@@ -46,7 +51,7 @@ export function validFilter(f: HeadphoneFilter): boolean {
 }
 
 /** The settings as the engines take them: everything off while the switch is. */
-export function enhanceOf(s: Pick<Settings, "enhance" | "enhanceLowVolume" | "headphoneStage" | "headphone" | "headphoneOutput">): Enhance {
+export function enhanceOf(s: Pick<Settings, "enhance" | "enhanceLowVolume" | "headphoneStage" | "headphone" | "headphoneOutput">, roomDb = 0): Enhance {
   const on = s.enhance === true
   const filters = on ? (s.headphone?.filters ?? []).filter(validFilter).slice(0, MAX_FILTERS) : []
   const stage = on && s.headphoneStage === true
@@ -55,6 +60,7 @@ export function enhanceOf(s: Pick<Settings, "enhance" | "enhanceLowVolume" | "he
     stage,
     filters,
     device: stage || filters.length ? (s.headphoneOutput ?? null) : null,
+    roomDb: on ? roomDb : 0,
   }
 }
 
@@ -125,14 +131,14 @@ export function loudShelves(downDb: number): HeadphoneFilter[] {
 }
 
 /**
- * The level (dB, never above 0) the shelves need over a headphone's response.
- * The app's own volume comes after them: what it takes off is room for what
- * they add, and only the rest is taken back.
+ * The level (dB) for the shelves and a headphone's response together, after
+ * the response's own (preDb). The app's volume comes after them: what it takes
+ * off is room for what they add, as `roomDb` is. Only the rest is taken back,
+ * so this gives back (above 0) what preDb took without need.
  */
-export function loudPreDb(shelves: readonly HeadphoneFilter[], headphone: readonly number[], ownDb: number, rate = 48000): number {
-  const level = preDb(headphone)
-  const peak = Math.max(0, ...responseDb(shelves, rate).map((v, i) => v + (headphone[i] ?? 0) + level))
-  return -Math.max(0, peak - ownDb) || 0
+export function loudPreDb(shelves: readonly HeadphoneFilter[], headphone: readonly number[], ownDb: number, rate = 48000, roomDb = 0): number {
+  const peak = Math.max(0, ...responseDb(shelves, rate).map((v, i) => v + (headphone[i] ?? 0)))
+  return -preDb(headphone) - Math.max(0, peak - ownDb - roomDb) || 0
 }
 
 // ── stage ────────────────────────────────────────────────────────────────

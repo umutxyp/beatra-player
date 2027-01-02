@@ -45,6 +45,7 @@
     "allow-audio-capture-stop",
     "allow-audio-capture-take",
     "allow-audio-devices",
+    "allow-audio-output-info",
     "allow-audio-meter",
     "allow-settings-get",
     "allow-settings-set",

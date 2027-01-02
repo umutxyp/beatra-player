@@ -64,7 +64,7 @@ interface FxGraph {
 interface EnhanceGraph extends FxGraph {
   /** What it was built for. */
   key: string
-  /** The low-volume part, which follows the volume; the headphone's response it is added to. */
+  /** The low-volume part (no shelves: off) and the level for it and the headphone's response, which follow the volume. */
   loud: { pre: GainNode; shelves: BiquadFilterNode[]; response: number[] } | null
 }
 
@@ -639,7 +639,8 @@ export class AudioEngine implements PlaybackEngine {
     const e = this.enhance
     const on = e.lowVolume || e.stage || e.filters.length > 0
     const key = on ? JSON.stringify([e.lowVolume, e.stage, e.filters]) : ""
-    if ((this.enhanced?.key ?? "") === key) return
+    // Only the room can have changed.
+    if ((this.enhanced?.key ?? "") === key) return this.applyLoudness()
     const now = ctx.currentTime
     let old = this.enhanced
     if (!old) {
@@ -715,9 +716,9 @@ export class AudioEngine implements PlaybackEngine {
       last = merge
     }
     let loud: EnhanceGraph["loud"] = null
-    if (e.lowVolume) {
+    if (e.lowVolume || e.filters.length) {
       const pre = gain(1)
-      const shelves = loudShelves(0).map(biquad)
+      const shelves = e.lowVolume ? loudShelves(0).map(biquad) : []
       last.connect(pre)
       last = shelves.reduce<AudioNode>((from, to) => from.connect(to), pre)
       loud = { pre, shelves, response }
@@ -727,16 +728,16 @@ export class AudioEngine implements PlaybackEngine {
     return { mode: "off", input, out, nodes, oscs: [], update: () => undefined, key, loud }
   }
 
-  /** The low-volume part follows the app's volume (the system's is not known here). */
+  /** The low-volume part and the level follow the app's volume (the system's is not known here). */
   private applyLoudness(atOnce = false) {
     const ctx = this.ctx
     const loud = this.enhanced?.loud
     if (!ctx || !loud) return
     const own = sliderDb(this.volume)
-    const shelves = loudShelves(own)
+    const shelves = loud.shelves.length ? loudShelves(own) : []
     const set = (param: AudioParam, v: number) => (atOnce ? param.setValueAtTime(v, ctx.currentTime) : param.setTargetAtTime(v, ctx.currentTime, LOUD_TAU))
     shelves.forEach((s, i) => set(loud.shelves[i].gain, s.gain))
-    set(loud.pre.gain, db(loudPreDb(shelves, loud.response, own, ctx.sampleRate)))
+    set(loud.pre.gain, db(loudPreDb(shelves, loud.response, own, ctx.sampleRate, this.enhance.roomDb)))
   }
 
   setSpeed(speed: number, keepPitch: boolean) {

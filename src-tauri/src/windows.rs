@@ -992,7 +992,7 @@ pub fn notify_releases(app: AppHandle, title: String, body: String) -> AppResult
 #[tauri::command]
 pub async fn open_external(app: AppHandle, url: String) -> AppResult<()> {
     // exportify.net and www.spotify.com: Import playlist's help on getting a Spotify export.
-    const HOSTS: &[&str] = &["beatra.app", "www.beatra.app", "github.com", "discord.com", "www.youtube.com", "music.youtube.com", "exportify.net", "www.spotify.com"];
+    const HOSTS: &[&str] = &["beatra.app", "www.beatra.app", "github.com", "discord.com", "www.youtube.com", "music.youtube.com", "exportify.net", "www.spotify.com", "codeshare.me"];
     let parsed = url::Url::parse(&url).map_err(|_| AppError::InvalidInput)?;
     let host_ok = parsed.host_str().map(|h| HOSTS.contains(&h)).unwrap_or(false);
     if parsed.scheme() != "https" || !host_ok || !parsed.username().is_empty() || parsed.password().is_some() {

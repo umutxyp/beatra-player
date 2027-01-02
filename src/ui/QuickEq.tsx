@@ -27,9 +27,9 @@ import { EffectsPicker } from "./EffectsPicker"
  */
 export function QuickEq() {
   const t = useT()
-  // Lit while the equalizer changes the sound (on, and not flat), the enhancement is on, an effect plays, or another speed.
+  // Lit while the equalizer changes the sound (on, and not flat), an effect plays, or another speed. Not for the enhancement: on is how it comes.
   const fxOn = useStore(planStore, (p) => p.limits.effects)
-  const shaping = useStore(settingsStore, (s) => s?.enhance === true || (!!s?.eqEnabled && !eqFlat(s.eqBands)) || (fxOn && ((!!s?.fxMode && s.fxMode !== "off") || cleanSpeed(s?.playSpeed) !== 1)))
+  const shaping = useStore(settingsStore, (s) => (!!s?.eqEnabled && !eqFlat(s.eqBands)) || (fxOn && ((!!s?.fxMode && s.fxMode !== "off") || cleanSpeed(s?.playSpeed) !== 1)))
   const ready = useStore(settingsStore, (s) => s != null)
   const [open, setOpen] = useState(false)
   // Once closed, the panel fades out where it was.

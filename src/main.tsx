@@ -113,6 +113,8 @@ async function start() {
     void import("./lib/deeplink").then((d) => d.installDeepLinks())
     // ListenBrainz, Last.fm and the now playing file: they report only while turned on.
     void import("./lib/integrations").then((m) => m.startIntegrations())
+    // Headphones that say their model get their correction by themselves.
+    void import("./lib/headphones").then((m) => m.startHeadphones())
   }).catch(failed)
 }
 

@@ -148,13 +148,15 @@ Everything Beatra does, by topic. Click one to open it.
   audio engine and reach the sound card without the browser's resampling; with
   Premium, songs come in Opus (about 160 kbps) instead of AAC at 128 kbps.
 - **Sound enhancement** – makes up for what gets lost between the song and your
-  ears; off until you switch it on, and it invents nothing. At low volume the
-  bass and the high notes your ears lose come back, by how far the app and the
-  system are turned down. Headphone correction evens out the colour of your model,
-  from a list of more than 5,500 measured by independent reviewers
-  ([AutoEq](https://github.com/jaakkopasanen/AutoEq)). Speaker-like sound lets
-  each ear hear a little of the other side. The last two keep to the device you
-  choose, so the speakers are left alone.
+  ears, and invents nothing. It is on from the start, with a switch in the player
+  bar. At low volume the bass and the high notes your ears lose come back, by how
+  far the app and the system are turned down. Headphone correction evens out the
+  colour of your model, from a list of more than 5,500 measured by independent
+  reviewers ([AutoEq](https://github.com/jaakkopasanen/AutoEq)). On Windows and
+  macOS, wireless and USB headphones that say their model are recognised and set
+  up by themselves, each pair with its own correction; wired ones you pick from
+  the list. Speaker-like sound lets each ear hear a little of the other side. The
+  last two keep to the headphones, so the speakers are left alone.
 - **Sound effects** – 8D audio, concert hall, wide stereo, karaoke, lo-fi radio
   and party next door, each with an intensity slider, next to the equalizer in
   the player bar. They change the sound, not the loudness. Part of Premium where
@@ -199,8 +201,8 @@ Everything Beatra does, by topic. Click one to open it.
 <details>
 <summary><b>On your computer</b>: offline cache, desktop integration, integrations, updates</summary>
 
-- **Offline cache** – 1 to 50 GB (the largest sizes depend on your plan), always
-  leaving at least 2 GB of the disk free; oldest songs go first; clear it any time.
+- **Offline cache** – 1 to 50 GB (the largest sizes depend on your plan), sized to
+  your disk to begin with and always leaving at least 2 GB of it free; oldest songs go first; clear it any time.
   Without a connection the app still opens, plays what is stored and shows your
   library as you last saw it; what you play offline reaches your history once you
   are back online.

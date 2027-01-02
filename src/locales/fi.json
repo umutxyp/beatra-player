@@ -408,13 +408,19 @@
     "searchTitle": "Mitä kuulokkeita käytät?",
     "searchPlaceholder": "Merkki ja malli, esim. Sony WH-1000XM4",
     "searchHint": "Yli {count} mallia, jotka riippumattomat arvostelijat ovat mitanneet.",
-    "credit": "Mittaukset: AutoEq"
+    "credit": "Mittaukset: AutoEq",
+    "modelAuto": "Monet langattomat ja USB-kuulokkeet säätyvät itsestään. Jos kuulokkeissasi on johto, valitse malli tästä.",
+    "found": "Ääni säädetty: {name}"
   },
   "news": {
+    "readyTitle": "Parempi ääni heti alusta",
+    "readyText": "Äänenparannus on nyt valmiiksi päällä, joten musiikin bassot ja diskantit säilyvät, kun hiljennät ääntä. Voit ottaa sen pois päältä kohdassa Asetukset → Ääni.",
+    "knowsTitle": "Se tunnistaa kuulokkeesi",
+    "knowsText": "Yhdistä langattomat tai USB-kuulokkeet Windowsissa tai macOS:ssä. Jos Beatra tuntee ne, ääni säädetään juuri sille mallille. Johdollisten kuulokkeiden mallin valitset itse.",
     "roomTitle": "Asetukset omassa ikkunassaan",
     "roomText": "Asetukset avautuvat nyt avoinna olevan sivun päälle, ja kaikki osiot ovat sivussa. Kun suljet ne, olet juuri siinä missä olit.",
     "fullerTitle": "Täyteläinen ääni myös hiljaa kuunnellessa",
-    "fullerText": "Äänenparannus palauttaa bassot ja diskantit, jotka jäävät hiljaa kuunnellessa kuulematta. Se on pois päältä, kunnes laitat sen päälle kohdassa Asetukset → Ääni.",
+    "fullerText": "Äänenparannus palauttaa bassot ja diskantit, jotka jäävät hiljaa kuunnellessa kuulematta. Löydät sen kohdasta Asetukset → Ääni.",
     "tunedTitle": "Viritetty kuulokkeillesi",
     "tunedText": "Valitse mallisi yli 5 500 vaihtoehdosta, niin Beatra tasoittaa kuulokkeidesi tapaa värittää ääntä. Musiikki voi myös kuulostaa siltä kuin se tulisi kaiuttimista eikä pään sisältä.",
     "onwardTitle": "Hae kappale ja kuule lisää samanlaista",
@@ -1065,5 +1071,14 @@
     "errTooMany": "Liian monta yritystä. Odota muutama minuutti ja yritä uudelleen.",
     "errSignIn": "Kirjaudu uudelleen sisään hallitaksesi tilaustasi.",
     "errOffline": "Beatraan ei saada yhteyttä. Tarkista yhteys ja yritä uudelleen."
+  },
+  "aboutApp": {
+    "text": "Beatra kokoaa musiikkisi yhteen paikkaan. Hae kappaleita, albumeita ja artisteja, säilytä soittolistasi, seuraa sanoituksia ja kuuntele tietokoneesi musiikkitiedostoja. Kirjastosi on sama osoitteessa beatra.app, ja Beatra-botti soittaa musiikkia sinulle ja kavereillesi Discordissa.",
+    "company": "Beatran kehittäjä ja ylläpitäjä on Codeshare Technology Ltd, Englannissa ja Walesissa rekisteröity ohjelmistoyritys. Suunnittelemme, rakennamme ja ylläpidämme omia tuotteitamme verkkoon, puhelimiin, tietokoneisiin ja televisioihin.",
+    "companyNumber": "Yritysnumero {number}",
+    "code": "Kuka tahansa voi lukea koodia, tarkistaa sen ja auttaa parantamaan sitä. Kuulokkeiden mittaukset ovat peräisin AutoEq-projektista.",
+    "support": "Tukipalvelin",
+    "privacy": "Tietosuojakäytäntö",
+    "terms": "Käyttöehdot"
   }
 }

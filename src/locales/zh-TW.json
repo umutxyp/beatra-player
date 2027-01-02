@@ -408,13 +408,19 @@
     "searchTitle": "你用的是哪款耳機？",
     "searchPlaceholder": "品牌和型號，例如 Sony WH-1000XM4",
     "searchHint": "收錄超過 {count} 款型號，皆由獨立評測者測量。",
-    "credit": "測量數據：AutoEq"
+    "credit": "測量數據：AutoEq",
+    "modelAuto": "許多無線和 USB 耳機會自動設定。有線耳機請在這裡選擇型號。",
+    "found": "已為 {name} 調好聲音"
   },
   "news": {
+    "readyTitle": "一開始就有好聲音",
+    "readyText": "聲音增強現在預設為開啟：調低音量時，音樂的低音和高音依然都在。你可以在設定 → 音訊中關閉。",
+    "knowsTitle": "認得你的耳機",
+    "knowsText": "在 Windows 或 macOS 上連接無線或 USB 耳機，如果 Beatra 認得這個型號，就會專門為它調好聲音。有線耳機請自行選擇型號。",
     "roomTitle": "設定有了自己的視窗",
     "roomText": "設定現在會在目前頁面上方開啟，所有分類都列在側邊。關閉後，你仍在原來的位置。",
     "fullerTitle": "音量調低，聲音依然飽滿",
-    "fullerText": "聲音增強會補回小音量時耳朵聽不清楚的低音和高音。預設為關閉，可在設定 → 音訊中開啟。",
+    "fullerText": "聲音增強會補回小音量時耳朵聽不清楚的低音和高音。可在設定 → 音訊中找到。",
     "tunedTitle": "為你的耳機調校",
     "tunedText": "從超過 5,500 款型號中選出你的耳機，Beatra 就會抵銷它對聲音造成的偏差。還可以讓音樂聽起來像來自喇叭，而不是在腦袋裡。",
     "onwardTitle": "搜尋一首歌，接著聽同類的",
@@ -1063,5 +1069,14 @@
     "errTooMany": "嘗試次數過多，請等幾分鐘再試一次。",
     "errSignIn": "請重新登入以管理你的訂閱。",
     "errOffline": "無法連線到 Beatra。請檢查網路後再試一次。"
+  },
+  "aboutApp": {
+    "text": "Beatra 把你的音樂集中在一處：搜尋歌曲、專輯和藝人，保存播放清單，邊聽邊看歌詞，也能播放電腦裡的音樂檔案。你的音樂庫在 beatra.app 上完全相同，Beatra 機器人還能在 Discord 上為你和朋友播放音樂。",
+    "company": "Beatra 由 Codeshare Technology Ltd 開發與營運，這是一家在英格蘭和威爾斯註冊的軟體公司。我們自己設計、開發並維護網頁、手機、電腦和電視上的產品。",
+    "companyNumber": "公司註冊編號：{number}",
+    "code": "任何人都可以閱讀和檢查程式碼，並協助改進。耳機測量資料來自 AutoEq 專案。",
+    "support": "支援伺服器",
+    "privacy": "隱私政策",
+    "terms": "服務條款"
   }
 }

@@ -275,11 +275,12 @@ const settings = {
   fxAmount: 60,
   playSpeed: 1,
   keepPitch: true,
-  enhance: false,
+  enhance: true,
   enhanceLowVolume: true,
   headphoneStage: false,
   headphone: null as unknown,
   headphoneOutput: null as string | null,
+  headphonesKnown: [] as unknown[],
   volume: 1,
   cacheLimitMb: 2048,
   miniOnTop: true,
@@ -401,6 +402,11 @@ export function installPreview() {
         case "audio_status": {
           const id = (settings as { outputDevice?: string | null }).outputDevice ?? "mac"
           return { available: true, disabled: false, device: id === "airpods" ? "Alex's AirPods Pro" : id === "usb" ? "USB Audio CODEC" : "MacBook Pro Speakers", deviceId: id, rate: 48000, channels: 2, format: "f32", error: null, opus: true }
+        }
+        case "audio_output_info": {
+          // ?headphones=WH-1000XM5: an output of that name plays (the notice, or the question for "AirPods Pro").
+          const name = previewQuery().get("headphones")
+          return name ? { id: "airpods", name, kind: "headphones", appleModel: null } : { id: "mac", name: "MacBook Pro Speakers", kind: "speakers", appleModel: null }
         }
         case "cache_info":
           return { usedBytes: 412 * 1024 * 1024, limitBytes: 2048 * 1024 * 1024, count: 96 }

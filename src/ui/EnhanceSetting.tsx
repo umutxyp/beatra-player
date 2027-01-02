@@ -3,9 +3,9 @@ import { createPortal } from "react-dom"
 import { useStore } from "../lib/store"
 import { fill, langStore, useT } from "../lib/i18n"
 import { ipc, type AudioDevices } from "../lib/ipc"
-import { openLink, settingsStore, updateSettings } from "../lib/app"
-import { findModels, readHeadphone, readModels, type HeadphoneModel } from "../lib/headphones-core"
-import type { Settings } from "../lib/types"
+import { openLink, settingsStore, settingsTargetStore, updateSettings } from "../lib/app"
+import { loadModels } from "../lib/headphones"
+import { chooseHeadphone, findModels, readHeadphone, remember, removeHeadphone, type HeadphoneModel } from "../lib/headphones-core"
 import { Dialog } from "./Dialog"
 import { Select } from "./Select"
 import { Switch } from "./common"
@@ -13,6 +13,8 @@ import { Check, Headphones, Search } from "./icons"
 
 /** Where the measurements and the corrections come from. */
 const AUTOEQ = "https://github.com/jaakkopasanen/AutoEq"
+/** On Linux the sound server stands in between: which headphones play is not known. */
+const recognises = typeof document !== "undefined" && document.documentElement.dataset.platform !== "linux"
 /** The output playing now is looked at this often while the page shows it. */
 const LOOK_MS = 3000
 
@@ -20,22 +22,38 @@ const LOOK_MS = 3000
  * Settings → Audio → Sound enhancement (src/player/enhance.ts): one switch,
  * and under it its parts. The two for headphones play on one output only, the
  * one in use when the first of them was switched on, so the correction never
- * bends the speakers; the listener can choose another.
+ * bends the speakers; the listener can choose another. Headphones that say
+ * their model set themselves up (src/lib/headphones.ts).
  */
 export function EnhanceSetting() {
   const t = useT()
   const e = t.enhance
   const s = useStore(settingsStore)
   const [choosing, setChoosing] = useState(false)
+  // Asked which headphones these are (src/lib/headphones.ts): the list, at once.
+  const target = useStore(settingsTargetStore)
+  useEffect(() => {
+    if (target === "headphones") setChoosing(true)
+  }, [target])
   const headphones = !!s && (!!s.headphone || s.headphoneStage === true)
   if (!s) return null
 
   // The first of the two for headphones: tied to the output the music comes out of now.
-  const forHeadphones = async (patch: Partial<Settings>) => {
+  const setStage = async (on: boolean) => {
     const before = settingsStore.get()
-    if (before?.headphone || before?.headphoneStage) return void updateSettings(patch)
+    if (before?.headphone || before?.headphoneStage) return void updateSettings({ headphoneStage: on })
     const now = await ipc.audioStatus().catch(() => null)
-    void updateSettings({ ...patch, headphoneOutput: now?.deviceId ?? null })
+    void updateSettings({ headphoneStage: on, headphoneOutput: now?.deviceId ?? null })
+  }
+  const choose = async (m: HeadphoneModel) => {
+    const now = await ipc.audioOutputInfo().catch(() => null)
+    const before = settingsStore.get()
+    if (before) void updateSettings(chooseHeadphone(before, now, readHeadphone(m)))
+  }
+  const remove = async () => {
+    const now = await ipc.audioStatus().catch(() => null)
+    const before = settingsStore.get()
+    if (before) void updateSettings(removeHeadphone(before, now?.deviceId ?? null))
   }
 
   return (
@@ -56,7 +74,7 @@ export function EnhanceSetting() {
             </div>
             <Switch label={e.low} on={s.enhanceLowVolume !== false} onChange={(v) => void updateSettings({ enhanceLowVolume: v })} />
           </div>
-          <div className="setting">
+          <div className="setting" id="settings-headphones">
             <div className="s-text">
               <div>{e.model}</div>
               {s.headphone ? (
@@ -65,12 +83,14 @@ export function EnhanceSetting() {
                   <bdi>{s.headphone.name}</bdi>
                 </div>
               ) : (
-                <div className="s-hint">{e.modelHint}</div>
+                <div className="s-hint">
+                  {e.modelHint} {recognises && e.modelAuto}
+                </div>
               )}
             </div>
             <div className="enhance-actions">
               {s.headphone && (
-                <button type="button" className="btn" onClick={() => void updateSettings({ headphone: null })}>
+                <button type="button" className="btn" onClick={() => void remove()}>
                   {e.remove}
                 </button>
               )}
@@ -84,14 +104,14 @@ export function EnhanceSetting() {
               <div>{e.stage}</div>
               <div className="s-hint">{e.stageHint}</div>
             </div>
-            <Switch label={e.stage} on={s.headphoneStage === true} onChange={(v) => void forHeadphones({ headphoneStage: v })} />
+            <Switch label={e.stage} on={s.headphoneStage === true} onChange={(v) => void setStage(v)} />
           </div>
           {headphones && <OutputRow output={s.headphoneOutput ?? null} />}
         </div>
       )}
       {/* Over the settings' window, not inside it. */}
       {createPortal(
-        <HeadphoneDialog open={choosing} chosen={s.headphone?.name ?? null} onClose={() => setChoosing(false)} onChoose={(m) => void forHeadphones({ headphone: readHeadphone(m) })} />,
+        <HeadphoneDialog open={choosing} chosen={s.headphone?.name ?? null} onClose={() => setChoosing(false)} onChoose={(m) => void choose(m)} />,
         document.querySelector(".shell") ?? document.body,
       )}
     </>
@@ -148,19 +168,14 @@ function OutputRow({ output }: { output: string | null }) {
                 ...(known || output === null ? [] : [{ value: output, label: t.outputDeviceDisconnected }]),
               ]
         }
-        onChange={(v) => void updateSettings({ headphoneOutput: v || null })}
+        onChange={(v) => {
+          const s = settingsStore.get()
+          void updateSettings({ headphoneOutput: v || null, ...(v && s && { headphonesKnown: remember(s.headphonesKnown, v, s.headphone) }) })
+        }}
         onOpen={() => void load()}
       />
     </div>
   )
-}
-
-/** The list is read once, when it is first asked for: it is long, and most never open it. */
-let models: Promise<HeadphoneModel[]> | null = null
-function loadModels(): Promise<HeadphoneModel[]> {
-  models ??= import("../data/headphones.txt?raw").then((m) => readModels(m.default))
-  models.catch(() => (models = null))
-  return models
 }
 
 function HeadphoneDialog({ open, chosen, onClose, onChoose }: { open: boolean; chosen: string | null; onClose: () => void; onChoose: (m: HeadphoneModel) => void }) {

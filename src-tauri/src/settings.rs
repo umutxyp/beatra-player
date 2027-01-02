@@ -46,7 +46,8 @@ pub struct Settings {
     /// How fast songs play (audio/speed.rs): 0.5 to 2 in steps of 0.05, 1 by
     /// default. Like the effects, played only when the plan includes them.
     pub play_speed: f32,
-    /// Sound enhancement (audio/enhance.rs), off by default: the switch for all of it.
+    /// Sound enhancement (audio/enhance.rs): the switch for all of it. On by
+    /// default since 0.3.32 (settings_version 6): at an ordinary volume it changes nothing.
     pub enhance: bool,
     /// Its part for low volume: what the ear hears less of comes up as the sound is turned down.
     pub enhance_low_volume: bool,
@@ -57,6 +58,10 @@ pub struct Settings {
     pub headphone: Option<Headphone>,
     /// The output (as `output_device`) the headphones' two parts play on; none: on any.
     pub headphone_output: Option<String>,
+    /// The headphones met so far, by their output, and the model of each: its
+    /// correction comes on when the music moves there (src/lib/headphones.ts).
+    /// None: the listener took it off, or did not say which model it is.
+    pub headphones_known: Vec<KnownHeadphones>,
     /// At another speed the songs keep their pitch; else it goes along, as on a tape.
     pub keep_pitch: bool,
     /// Perceived volume 0..1 (squared on the way out). Full by default: with
@@ -133,6 +138,17 @@ pub struct Headphone {
     pub filters: Vec<Filter>,
 }
 
+/// An output that is headphones, and their model when it is known.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct KnownHeadphones {
+    pub output: String,
+    #[serde(default)]
+    pub headphone: Option<Headphone>,
+}
+
+/// The most headphones remembered: the ones met last.
+const MAX_KNOWN_HEADPHONES: usize = 12;
+
 /// The longest headphone name kept (AutoEq's are at most about 90 characters).
 const MAX_HEADPHONE_NAME: usize = 160;
 
@@ -172,8 +188,23 @@ pub const MAX_DEVICE_ID: usize = 512;
 
 /// The current settings_version: 1 made 5 s of crossfade the default, 2
 /// turned Show on Discord on, 3 made full volume the default, 4 turned the
-/// equalizer on, 5 turned the song notifications off.
-const SETTINGS_VERSION: u32 = 5;
+/// equalizer on, 5 turned the song notifications off, 6 turned the sound
+/// enhancement on and made the offline cache fit the disk.
+const SETTINGS_VERSION: u32 = 6;
+
+/// The offline cache of new installs, unless there is room for more (`cache_for_disk`).
+const DEFAULT_CACHE_MB: u64 = 2048;
+
+/// The offline cache a disk with this much free (bytes) gets by itself: 10 GB
+/// from 200 GB free, 5 GB from 60 GB, else 2 GB. The listener can choose another.
+fn cache_for_disk(free: Option<u64>) -> u64 {
+    const GB: u64 = 1 << 30;
+    match free.unwrap_or(0) / GB {
+        200.. => 10_240,
+        60.. => 5_120,
+        _ => DEFAULT_CACHE_MB,
+    }
+}
 
 /// The volume of new installs.
 const DEFAULT_VOLUME: f32 = 1.0;
@@ -199,13 +230,14 @@ impl Default for Settings {
             fx_amount: DEFAULT_FX_AMOUNT,
             play_speed: 1.0,
             keep_pitch: true,
-            enhance: false,
+            enhance: true,
             enhance_low_volume: true,
             headphone_stage: false,
             headphone: None,
             headphone_output: None,
+            headphones_known: Vec::new(),
             volume: DEFAULT_VOLUME,
-            cache_limit_mb: 2048,
+            cache_limit_mb: DEFAULT_CACHE_MB,
             mini_on_top: true,
             auto_update: true,
             developer_mode: false,
@@ -276,6 +308,16 @@ impl Settings {
             self.notifications = false;
             self.settings_version = 5;
         }
+        // Sound enhancement came out off (0.3.31) and is on by default since:
+        // every file gets it on once, unless something in it was already
+        // chosen. Turned off afterwards, it stays off. (The cache's part of
+        // this step is in `load`: it needs the disk.)
+        if self.settings_version < 6 {
+            if self.enhance_low_volume && !self.headphone_stage && self.headphone.is_none() {
+                self.enhance = true;
+            }
+            self.settings_version = 6;
+        }
         // The 30 languages of the Beatra website and bot (src/lib/i18n.ts).
         let languages = [
             "auto", "en", "tr", "de", "fr", "es", "it", "pt", "ru", "uk", "pl", "nl", "sv", "no", "da", "fi", "ro", "ja", "ko", "zh-CN",
@@ -302,6 +344,12 @@ impl Settings {
         self.output_device = self.output_device.filter(|id| device_id_ok(id));
         self.headphone_output = self.headphone_output.filter(|id| device_id_ok(id));
         self.headphone = self.headphone.filter(Headphone::valid);
+        self.headphones_known.retain(|k| device_id_ok(&k.output));
+        for known in self.headphones_known.iter_mut() {
+            known.headphone = known.headphone.take().filter(Headphone::valid);
+        }
+        let extra = self.headphones_known.len().saturating_sub(MAX_KNOWN_HEADPHONES);
+        self.headphones_known.drain(..extra);
         // Appearance: anything unknown is the default.
         if !THEMES.contains(&self.theme.as_str()) {
             self.theme = "system".into();
@@ -350,7 +398,8 @@ impl SettingsStore {
             .unwrap_or_else(|_| std::env::temp_dir().join("beatra-desktop"));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join("settings.json");
-        let current = match std::fs::read(&path) {
+        let mut new = false;
+        let mut current = match std::fs::read(&path) {
             Ok(bytes) => match serde_json::from_slice::<Settings>(&bytes) {
                 Ok(settings) => settings,
                 Err(e) => {
@@ -366,9 +415,18 @@ impl SettingsStore {
                     Settings::default()
                 }
             },
-            Err(_) => Settings::default(),
+            Err(_) => {
+                new = true;
+                Settings::default()
+            }
+        };
+        // The cache was 2 GB by default whatever the disk: a file still at
+        // exactly that (and a new install) gets what fits the disk, once.
+        if (new || current.settings_version < 6) && current.cache_limit_mb == DEFAULT_CACHE_MB {
+            let free = app.path().app_cache_dir().ok().and_then(|d| d.ancestors().find_map(|d| fs4::available_space(d).ok()));
+            current.cache_limit_mb = cache_for_disk(free);
         }
-        .sanitized();
+        let current = current.sanitized();
         Self { path, current: Mutex::new(current), writing: Mutex::new(()) }
     }
 
@@ -517,7 +575,7 @@ mod integrations {
 
 #[cfg(test)]
 mod crossfade_default {
-    use super::{Settings, MAX_DEVICE_ID, SETTINGS_VERSION};
+    use super::{cache_for_disk, KnownHeadphones, Settings, MAX_DEVICE_ID, MAX_KNOWN_HEADPHONES, SETTINGS_VERSION};
 
     #[test]
     fn new_and_old_files_get_five_seconds_once() {
@@ -686,9 +744,24 @@ mod crossfade_default {
     }
 
     #[test]
-    fn sound_enhancement_is_off_and_checked() {
-        let old = serde_json::from_str::<Settings>(r#"{"volume":0.5,"settingsVersion":5}"#).unwrap().sanitized();
-        assert!(!old.enhance && old.enhance_low_volume && !old.headphone_stage && old.headphone.is_none() && old.headphone_output.is_none());
+    fn sound_enhancement_is_on_unless_turned_off_and_checked() {
+        let read = |json: &str| serde_json::from_str::<Settings>(json).unwrap().sanitized();
+        assert!(Settings::default().enhance);
+        // Files from before it, and 0.3.31's with its default: on, once.
+        for old in [r#"{"volume":0.5,"settingsVersion":4}"#, r#"{"volume":0.5,"settingsVersion":5}"#, r#"{"enhance":false,"enhanceLowVolume":true,"settingsVersion":5}"#] {
+            let s = read(old);
+            assert!(s.enhance && s.enhance_low_volume && !s.headphone_stage && s.headphone.is_none() && s.headphone_output.is_none(), "{old}");
+            assert_eq!(s.settings_version, SETTINGS_VERSION);
+        }
+        // Something in it chosen and the whole switched off, or switched off since: off.
+        for off in [
+            r#"{"enhance":false,"enhanceLowVolume":false,"settingsVersion":5}"#,
+            r#"{"enhance":false,"headphoneStage":true,"settingsVersion":5}"#,
+            r#"{"enhance":false,"headphone":{"name":"A","filters":[{"kind":"p","hz":105,"gain":6,"q":0.7}]},"settingsVersion":5}"#,
+            r#"{"enhance":false,"settingsVersion":6}"#,
+        ] {
+            assert!(!read(off).enhance, "{off}");
+        }
         let kept = serde_json::from_str::<Settings>(
             r#"{"enhance":true,"headphoneStage":true,"headphone":{"name":"Sennheiser HD 650","filters":[{"kind":"l","hz":105,"gain":6.4,"q":0.7}]},"headphoneOutput":"coreaudio:AB-CD"}"#,
         )
@@ -709,6 +782,25 @@ mod crossfade_default {
             let s = s.sanitized();
             assert!(s.headphone.is_none() && s.headphone_output.is_none(), "{bad}");
         }
+    }
+
+    #[test]
+    fn headphones_met_are_remembered_and_checked() {
+        let one = |i: usize| format!(r#"{{"output":"coreaudio:{i}","headphone":{{"name":"H{i}","filters":[{{"kind":"p","hz":105,"gain":6,"q":0.7}}]}}}}"#);
+        let many: Vec<String> = (0..20).map(one).collect();
+        let s = serde_json::from_str::<Settings>(&format!(r#"{{"headphonesKnown":[{}]}}"#, many.join(","))).unwrap().sanitized();
+        assert_eq!(s.headphones_known.len(), MAX_KNOWN_HEADPHONES);
+        assert_eq!(s.headphones_known.last().unwrap().output, "coreaudio:19");
+        // A broken model is none; a broken output goes.
+        let s = serde_json::from_str::<Settings>(r#"{"headphonesKnown":[{"output":"coreaudio:a"},{"output":"coreaudio:b","headphone":{"name":"","filters":[]}},{"output":"nonsense"}]}"#).unwrap().sanitized();
+        assert_eq!(s.headphones_known, ["coreaudio:a", "coreaudio:b"].map(|o| KnownHeadphones { output: o.into(), headphone: None }));
+        assert!(Settings::default().headphones_known.is_empty());
+    }
+
+    #[test]
+    fn the_cache_fits_the_disk() {
+        const GB: u64 = 1 << 30;
+        assert_eq!([None, Some(0), Some(59 * GB), Some(60 * GB), Some(199 * GB), Some(200 * GB), Some(4000 * GB)].map(cache_for_disk), [2048, 2048, 2048, 5120, 5120, 10_240, 10_240]);
     }
 
     #[test]

@@ -477,13 +477,19 @@
     "searchTitle": "Hangi kulaklığı kullanıyorsun?",
     "searchPlaceholder": "Marka ve model, örn. Sony WH-1000XM4",
     "searchHint": "{count} modelden fazlası var, hepsi bağımsız incelemelerde ölçüldü.",
-    "credit": "Ölçümler: AutoEq"
+    "credit": "Ölçümler: AutoEq",
+    "modelAuto": "Birçok kablosuz ve USB kulaklık kendiliğinden ayarlanır. Kabloluysa modelini buradan seç.",
+    "found": "Ses, {name} için ayarlandı"
   },
   "news": {
+    "readyTitle": "Baştan daha iyi ses",
+    "readyText": "Ses iyileştirme artık kendiliğinden açık: Sesi kıstığında müzik baslarını ve tizlerini koruyor. İstersen Ayarlar → Ses'ten kapatabilirsin.",
+    "knowsTitle": "Kulaklığını tanıyor",
+    "knowsText": "Windows ve macOS'te kablosuz ya da USB kulaklığını tak; Beatra tanıyorsa sesi tam o modele göre ayarlar. Kablolu kulaklığın modelini kendin seçebilirsin.",
     "roomTitle": "Ayarlar artık kendi penceresinde",
     "roomText": "Ayarlar artık bulunduğun sayfanın üzerinde açılıyor, bütün bölümler de yanda. Kapattığında kaldığın yerdesin.",
     "fullerTitle": "Ses kısıkken bile dolgun",
-    "fullerText": "Ses iyileştirme, kısık seste kulağından kaçan basları ve tizleri geri getiriyor. Başlangıçta kapalı; Ayarlar → Ses'ten açabilirsin.",
+    "fullerText": "Ses iyileştirme, kısık seste kulağından kaçan basları ve tizleri geri getiriyor. Ayarlar → Ses'te bulabilirsin.",
     "tunedTitle": "Kulaklığına göre ayarlı",
     "tunedText": "5.500'den fazla model arasından kendininkini seç, Beatra kulaklığının sese kattığı rengi dengelesin. İstersen müzik kafanın içinden değil, hoparlörden geliyormuş gibi de çalabilir.",
     "onwardTitle": "Aradığın şarkıdan sonra da isabetli",
@@ -1065,5 +1071,14 @@
     "errTooMany": "Çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar dene.",
     "errSignIn": "Aboneliğini yönetmek için yeniden giriş yap.",
     "errOffline": "Beatra'ya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene."
+  },
+  "aboutApp": {
+    "text": "Beatra, müziğinin tek adresi. Şarkı, albüm ve sanatçı ara, çalma listelerini sakla, sözleri şarkıyla birlikte takip et, bilgisayarındaki müzik dosyalarını da buradan dinle. Kitaplığın beatra.app'te de aynı; Beatra botu ise Discord'da arkadaşlarınla birlikte müzik çalar.",
+    "company": "Beatra'yı, İngiltere ve Galler'de kayıtlı bir yazılım şirketi olan Codeshare Technology Ltd geliştiriyor ve işletiyor. Web, telefon, bilgisayar ve televizyon için kendi ürünlerimizi tasarlıyor, yapıyor ve ayakta tutuyoruz.",
+    "companyNumber": "Şirket numarası: {number}",
+    "code": "Kodu herkes okuyabilir, denetleyebilir ve geliştirilmesine katkıda bulunabilir. Kulaklık ölçümleri AutoEq projesinden gelir.",
+    "support": "Destek sunucusu",
+    "privacy": "Gizlilik Politikası",
+    "terms": "Kullanım Şartları"
   }
 }

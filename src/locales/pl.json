@@ -408,13 +408,19 @@
     "searchTitle": "Jakich słuchawek używasz?",
     "searchPlaceholder": "Marka i model, np. Sony WH-1000XM4",
     "searchHint": "Ponad {count} modeli zmierzonych przez niezależnych recenzentów.",
-    "credit": "Pomiary: AutoEq"
+    "credit": "Pomiary: AutoEq",
+    "modelAuto": "Wiele słuchawek bezprzewodowych i USB ustawia się samo. Jeśli masz przewodowe, wybierz model tutaj.",
+    "found": "Dźwięk dopasowany do {name}"
   },
   "news": {
+    "readyTitle": "Lepszy dźwięk od początku",
+    "readyText": "Ulepszanie dźwięku jest teraz od razu włączone: muzyka zachowuje basy i wysokie tony, gdy ją ściszysz. Możesz je wyłączyć w Ustawienia → Dźwięk.",
+    "knowsTitle": "Rozpoznaje Twoje słuchawki",
+    "knowsText": "Podłącz słuchawki bezprzewodowe lub USB w systemie Windows albo macOS. Jeśli Beatra je zna, dopasuje dźwięk dokładnie do tego modelu. Model słuchawek przewodowych wybierzesz sam.",
     "roomTitle": "Ustawienia we własnym oknie",
     "roomText": "Ustawienia otwierają się teraz nad stroną, na której jesteś, a wszystkie sekcje są z boku. Po zamknięciu wracasz dokładnie tam, gdzie byłeś.",
     "fullerTitle": "Pełny dźwięk nawet po ściszeniu",
-    "fullerText": "Ulepszanie dźwięku przywraca basy i wysokie tony, które przy małej głośności słabo słychać. Jest wyłączone, dopóki nie włączysz go w Ustawienia → Dźwięk.",
+    "fullerText": "Ulepszanie dźwięku przywraca basy i wysokie tony, które przy małej głośności słabo słychać. Znajdziesz je w Ustawienia → Dźwięk.",
     "tunedTitle": "Dźwięk dopasowany do Twoich słuchawek",
     "tunedText": "Wybierz swój model spośród ponad 5500, a Beatra wyrówna to, jak zabarwia on dźwięk. Muzyka może też brzmieć tak, jakby płynęła z głośników, a nie z wnętrza głowy.",
     "onwardTitle": "Szukasz utworu, dalej gra podobnie",
@@ -1069,5 +1075,14 @@
     "errTooMany": "Zbyt wiele prób. Odczekaj kilka minut i spróbuj ponownie.",
     "errSignIn": "Zaloguj się ponownie, aby zarządzać subskrypcją.",
     "errOffline": "Nie udało się połączyć z Beatra. Sprawdź połączenie i spróbuj ponownie."
+  },
+  "aboutApp": {
+    "text": "Beatra to jedno miejsce na całą Twoją muzykę. Szukaj utworów, albumów i wykonawców, trzymaj tu swoje playlisty, śledź teksty piosenek i słuchaj plików muzycznych z komputera. Twoja biblioteka jest taka sama na beatra.app, a bot Beatra gra muzykę Tobie i znajomym na Discordzie.",
+    "company": "Beatrę tworzy i prowadzi Codeshare Technology Ltd, firma programistyczna zarejestrowana w Anglii i Walii. Projektujemy, budujemy i rozwijamy własne produkty na strony WWW, telefony, komputery i telewizory.",
+    "companyNumber": "Numer firmy: {number}",
+    "code": "Każdy może przeczytać kod, sprawdzić go i pomóc go ulepszyć. Pomiary słuchawek pochodzą z projektu AutoEq.",
+    "support": "Serwer wsparcia",
+    "privacy": "Polityka prywatności",
+    "terms": "Regulamin"
   }
 }

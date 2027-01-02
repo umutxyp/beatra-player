@@ -30,7 +30,7 @@ fn cubic_down_db(place: f64) -> f64 {
 }
 
 #[cfg(target_os = "macos")]
-mod imp {
+pub(super) mod imp {
     use std::ffi::c_void;
     use std::mem::size_of;
     use std::ptr::{null, NonNull};
@@ -50,7 +50,7 @@ mod imp {
         full: f64,
     }
 
-    fn read<T: Copy>(object: AudioObjectID, selector: u32, scope: u32, element: u32, mut value: T) -> Option<T> {
+    pub(in crate::audio) fn read<T: Copy>(object: AudioObjectID, selector: u32, scope: u32, element: u32, mut value: T) -> Option<T> {
         let address = AudioObjectPropertyAddress { mSelector: selector, mScope: scope, mElement: element };
         let mut size = size_of::<T>() as u32;
         // SAFETY: the property's value is a T (the callers' choice of selector),
@@ -61,7 +61,7 @@ mod imp {
         (status == 0 && size as usize == size_of::<T>()).then_some(value)
     }
 
-    fn device_of(uid: &str) -> Option<AudioObjectID> {
+    pub(in crate::audio) fn device_of(uid: &str) -> Option<AudioObjectID> {
         let uid = CFString::from_str(uid);
         let wanted: *const CFString = &*uid;
         let address = AudioObjectPropertyAddress {
