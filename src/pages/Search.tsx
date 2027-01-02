@@ -5,7 +5,7 @@ import { peek } from "../lib/cache"
 import { authStore, navigate } from "../lib/app"
 import { ipc } from "../lib/ipc"
 import { useStore } from "../lib/store"
-import { artworkAt, trackKey } from "../lib/format"
+import { artworkAt } from "../lib/format"
 import { parseYouTubeLink } from "../lib/links"
 import { mayBeAgeGated } from "../lib/age-gate"
 import { lower } from "../lib/text"
@@ -276,14 +276,14 @@ export function Search({ q = "", category }: { q?: string; category?: SearchCate
                 <div className="section-head">
                   <h2>{t.topResult}</h2>
                 </div>
-                <TopCard top={top} songs={results.songs} onPicked={picked} />
+                <TopCard top={top} songs={results.songs} q={results.q} onPicked={picked} />
               </section>
               {side.length > 0 && (
                 <section>
                   <div className="section-head">
                     <h2>{t.songs}</h2>
                   </div>
-                  <TrackList tracks={side} context={`s-top:${results.q}`} playContext={{ type: "search", name: results.q }} onPlayTrack={songPicked} />
+                  <TrackList tracks={side} context={`s-top:${results.q}`} single playContext={{ type: "search", name: results.q }} onPlayTrack={songPicked} />
                 </section>
               )}
             </div>
@@ -293,7 +293,7 @@ export function Search({ q = "", category }: { q?: string; category?: SearchCate
                 <div className="section-head">
                   <h2>{t.songs}</h2>
                 </div>
-                <TrackList tracks={side} context={`s-top:${results.q}`} playContext={{ type: "search", name: results.q }} onPlayTrack={songPicked} />
+                <TrackList tracks={side} context={`s-top:${results.q}`} single playContext={{ type: "search", name: results.q }} onPlayTrack={songPicked} />
               </section>
             )
           )}
@@ -330,7 +330,7 @@ export function Search({ q = "", category }: { q?: string; category?: SearchCate
                   {t.seeAll}
                 </button>
               </div>
-              <TrackList tracks={results.songs.slice(4)} context={`s-songs:${results.q}`} playContext={{ type: "search", name: results.q }} onPlayTrack={(track, i) => songPicked(track, i + 4)} />
+              <TrackList tracks={results.songs.slice(4)} context={`s-songs:${results.q}`} single playContext={{ type: "search", name: results.q }} onPlayTrack={(track, i) => songPicked(track, i + 4)} />
             </section>
           )}
 
@@ -354,7 +354,7 @@ export function Search({ q = "", category }: { q?: string; category?: SearchCate
 
       {searching && remote && results && !empty && filter === "songs" &&
         (results.songs.length ? (
-          <TrackList tracks={results.songs} context={`s-all-songs:${results.q}`} playContext={{ type: "search", name: results.q }} onPlayTrack={songPicked} />
+          <TrackList tracks={results.songs} context={`s-all-songs:${results.q}`} single playContext={{ type: "search", name: results.q }} onPlayTrack={songPicked} />
         ) : (
           <EmptyState compact {...noSongs} />
         ))}
@@ -498,7 +498,7 @@ function LibraryResults({ query }: { query: string }) {
           <div className="section-head">
             <h2>{t.likedSongs}</h2>
           </div>
-          <TrackList tracks={songs} context={`s-lib:${shown}`} playContext={{ type: "liked", name: t.likedSongs }} />
+          <TrackList tracks={songs} context={`s-lib:${shown}`} single playContext={{ type: "liked", name: t.likedSongs }} />
         </section>
       )}
       {files.length > 0 && (
@@ -525,7 +525,7 @@ function LibraryResults({ query }: { query: string }) {
   )
 }
 
-function TopCard({ top, songs, onPicked }: { top: TopResult; songs: Track[]; onPicked: (type: "artist" | "song" | "playlist" | "video", id: string | null | undefined, position: number) => void }) {
+function TopCard({ top, songs, q, onPicked }: { top: TopResult; songs: Track[]; q: string; onPicked: (type: "artist" | "song" | "playlist" | "video", id: string | null | undefined, position: number) => void }) {
   const t = useT()
   if (top.type === "artist") {
     const a = top.artist
@@ -574,11 +574,11 @@ function TopCard({ top, songs, onPicked }: { top: TopResult; songs: Track[]; onP
     )
   }
   const song = top.song
-  const list = [song, ...songs.filter((s) => s !== song && trackKey(s) !== trackKey(song))]
   const play = () => {
     if (song.songId) onPicked("song", song.songId, 0)
     else onPicked("video", song.videoId, 0)
-    playTracks(list, 0)
+    // Not the other results after it: the radio goes on with its artist and the ones close to it.
+    playTracks([song], 0, { context: { type: "search", name: q } })
   }
   return (
     <div className="top-card" role="button" tabIndex={0} onClick={play} onKeyDown={(e) => activate(e, play)}>

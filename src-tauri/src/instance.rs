@@ -54,6 +54,12 @@ pub fn preflight() -> Start {
     } else if requested {
         log::warn!("repair: asked for in Settings");
     }
+    // Usually no other copy is there, and then there is nothing to look at: the
+    // tools below each take a moment, before the window can open.
+    #[cfg(target_os = "windows")]
+    if !asked && !copy_running() {
+        return Start { repair: requested };
+    }
     let me = std::process::id();
     let mut closed = 0;
     let sign = read_sign();
@@ -92,6 +98,30 @@ pub fn preflight() -> Start {
         log::warn!("repair: closed {closed} stuck or extra cop{}", if closed == 1 { "y" } else { "ies" });
     }
     Start { repair: asked || requested }
+}
+
+/// Another copy holds the single-instance plugin's mutex, also one that is
+/// stuck. Anything but a clear "no such mutex" counts as yes.
+#[cfg(target_os = "windows")]
+fn copy_running() -> bool {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn OpenMutexW(access: u32, inherit: i32, name: *const u16) -> isize;
+        fn CloseHandle(handle: isize) -> i32;
+    }
+    const SYNCHRONIZE: u32 = 0x0010_0000;
+    const FILE_NOT_FOUND: i32 = 2;
+    // tauri-plugin-single-instance: "<identifier>-sim".
+    let name: Vec<u16> = "app.beatra.desktop-sim\0".encode_utf16().collect();
+    // SAFETY: a zero-ended name that outlives the call; the handle is closed once.
+    unsafe {
+        let handle = OpenMutexW(SYNCHRONIZE, 0, name.as_ptr());
+        if handle == 0 {
+            return std::io::Error::last_os_error().raw_os_error() != Some(FILE_NOT_FOUND);
+        }
+        CloseHandle(handle);
+    }
+    true
 }
 
 /// Waits a few seconds for a copy's sign of life to move on (longer than
@@ -224,8 +254,41 @@ fn quiet(cmd: &mut std::process::Command) -> &mut std::process::Command {
     cmd.stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null())
 }
 
+/// How long one of the system's tools may take. They run before the window
+/// opens, so one that hangs must not keep Beatra from starting.
+const TOOL_LIMIT: Duration = Duration::from_secs(5);
+
+/// What a tool prints; nothing when it fails or takes too long.
 fn output(cmd: &mut std::process::Command) -> String {
-    quiet(cmd).output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
+    use std::io::Read;
+    let Ok(mut child) = quiet(cmd).stdout(std::process::Stdio::piped()).spawn() else { return String::new() };
+    let Some(mut pipe) = child.stdout.take() else { return String::new() };
+    // Read while it runs: a full pipe would hold it up.
+    let text = std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        let _ = pipe.read_to_end(&mut bytes);
+        bytes
+    });
+    if !ended_well(&mut child, TOOL_LIMIT) {
+        return String::new();
+    }
+    String::from_utf8_lossy(&text.join().unwrap_or_default()).into_owned()
+}
+
+/// Waits for a tool to end, at most `limit`, then ends it. True when it ended by itself, without an error.
+fn ended_well(child: &mut std::process::Child, limit: Duration) -> bool {
+    let until = std::time::Instant::now() + limit;
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return status.success(),
+            Ok(None) if std::time::Instant::now() < until => std::thread::sleep(Duration::from_millis(10)),
+            _ => break,
+        }
+    }
+    log::warn!("start-up check: a system tool gave no answer within {} s", limit.as_secs());
+    let _ = child.kill();
+    let _ = child.wait();
+    false
 }
 
 /// The process exists and runs this same program.
@@ -281,9 +344,9 @@ fn others(all: bool) -> Vec<u32> {
 /// Ends a copy (with its web view processes) and waits briefly for it to go.
 fn kill(pid: u32) -> bool {
     #[cfg(target_os = "windows")]
-    let ok = quiet(std::process::Command::new(system_tool("taskkill")).args(["/PID", &pid.to_string(), "/T", "/F"])).status().is_ok_and(|s| s.success());
+    let ok = quiet(std::process::Command::new(system_tool("taskkill")).args(["/PID", &pid.to_string(), "/T", "/F"])).spawn().is_ok_and(|mut c| ended_well(&mut c, TOOL_LIMIT));
     #[cfg(not(target_os = "windows"))]
-    let ok = quiet(std::process::Command::new("kill").args(["-9", &pid.to_string()])).status().is_ok_and(|s| s.success());
+    let ok = quiet(std::process::Command::new("kill").args(["-9", &pid.to_string()])).spawn().is_ok_and(|mut c| ended_well(&mut c, TOOL_LIMIT));
     for _ in 0..30 {
         if !is_beatra(pid) {
             return true;
@@ -303,6 +366,21 @@ fn system_tool(name: &str) -> std::path::PathBuf {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    /// A tool that hangs is ended after the limit, one that answers is read to the end.
+    #[cfg(unix)]
+    #[test]
+    fn a_tool_that_hangs_is_given_up() {
+        let started = std::time::Instant::now();
+        let mut hung = std::process::Command::new("/bin/sleep").arg("30").spawn().unwrap();
+        assert!(!ended_well(&mut hung, Duration::from_millis(200)));
+        assert!(started.elapsed() < Duration::from_secs(5));
+        let long = output(std::process::Command::new("/bin/sh").args(["-c", "i=0; while [ $i -lt 20000 ]; do echo 0123456789; i=$((i+1)); done"]));
+        assert_eq!(long.len(), 20_000 * 11);
+        assert_eq!(output(&mut std::process::Command::new("/no/such/tool")), "");
+    }
+
     #[test]
     fn tasklist_rows() {
         let row = "\"Beatra.exe\",\"4242\",\"Console\",\"1\",\"85,312 K\"";

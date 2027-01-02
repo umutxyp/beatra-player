@@ -20,7 +20,7 @@
  */
 
 import { EQ_FREQUENCIES, EQ_PRESETS, EQ_Q, LIMITER, db, eqDesign, eqPreampDb, fadeCurve, limiterMakeupDb } from "./dsp"
-import { cleanSpeed, BUTTERWORTH_Q_DB, FREEVERB_PRESETS, FX_DEFAULT_AMOUNT, freeverbImpulse, fxFraction, fxParams, isFxMode, panLevelCurve, softClipCurve } from "./dsp-fx"
+import { cleanSpeed, BUTTERWORTH_Q_DB, FREEVERB_PRESETS, FX_DEFAULT_AMOUNT, freeverbImpulse, fxFraction, fxParams, isFxMode, panGainCurve, softClipCurve } from "./dsp-fx"
 import type { FreeverbPresetName, FxMode, FxParams } from "./dsp-fx"
 import { devlog, originOf } from "../lib/devlog"
 import type { Bands } from "../lib/beat-core"
@@ -791,42 +791,28 @@ export class AudioEngine implements PlaybackEngine {
 
     switch (p.mode) {
       case "8d": {
-        // Web Audio's equal-power panner swung by a slow sine, plus a little room.
-        const pan = add(ctx.createStereoPanner())
-        pan.pan.value = 0
-        const side = add(ctx.createOscillator())
-        side.frequency.value = p.rateHz
+        // Each ear's level follows a slow sine; the sound itself is not touched.
+        const mid = narrow(p.side)
+        const split = add(ctx.createChannelSplitter(2))
+        const merge = add(ctx.createChannelMerger(2))
+        const swing = add(ctx.createOscillator())
+        swing.frequency.value = p.rateHz
         const depth = gain(p.depth)
-        side.connect(depth).connect(pan.pan)
-        // As loud at the side as in the middle: the level follows the pan.
-        const steady = gain(0)
-        const level = add(ctx.createWaveShaper())
-        level.curve = panLevelCurve()
-        depth.connect(level).connect(gain(p.level)).connect(steady.gain)
-        // Duller behind the head: a cosine, from nothing in front to all of it at the back.
-        const rear = add(ctx.createBiquadFilter())
-        rear.type = "highshelf"
-        rear.frequency.value = p.rearHz
-        rear.gain.value = -p.rearDb / 2
-        const front = add(ctx.createOscillator())
-        front.setPeriodicWave(ctx.createPeriodicWave(new Float32Array([0, 1]), new Float32Array([0, 0]), { disableNormalization: true }))
-        front.frequency.value = p.rateHz
-        const swing = gain(p.rearDb / 2)
-        front.connect(swing).connect(rear.gain)
-        const at = ctx.currentTime
-        for (const osc of [side, front]) {
-          osc.start(at)
-          oscs.push(osc)
+        swing.connect(depth)
+        mid.node.connect(split)
+        for (const ear of [0, 1] as const) {
+          const curve = add(ctx.createWaveShaper())
+          curve.curve = panGainCurve(ear)
+          const level = gain(0)
+          depth.connect(curve).connect(gain(p.level)).connect(level.gain)
+          split.connect(level, ear)
+          level.connect(merge, 0, ear)
         }
-        input.connect(rear).connect(pan).connect(steady).connect(out)
-        const wet = gain(p.wet)
-        input.connect(mono()).connect(reverb("room")).connect(wet).connect(out)
+        swing.start(ctx.currentTime)
+        oscs.push(swing)
+        merge.connect(out)
         update = (q, now) => {
-          if (q.mode !== "8d") return
-          glide(depth.gain, q.depth, now)
-          glide(rear.gain, -q.rearDb / 2, now)
-          glide(swing.gain, q.rearDb / 2, now)
-          glide(wet.gain, q.wet, now)
+          if (q.mode === "8d") glide(depth.gain, q.depth, now)
         }
         break
       }

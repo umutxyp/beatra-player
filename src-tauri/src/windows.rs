@@ -97,6 +97,76 @@ fn follow_system_theme(window: &WebviewWindow) {
     });
 }
 
+/// The page's own process can die: no memory left, a fault in the graphics
+/// driver, more likely after days in the tray. WebView2 and WebKitGTK then leave
+/// an empty window that answers nothing until the app is restarted, so the page
+/// is loaded again (Tauri does it by itself on macOS). Not without end: a page
+/// that dies each time it loads is left alone after the third time in five minutes.
+#[cfg(not(target_os = "macos"))]
+fn reload_after_crash(window: &WebviewWindow) {
+    // By label: see follow_system_theme.
+    let (app, label) = (window.app_handle().clone(), window.label().to_string());
+    let crashed = move |why: String| {
+        if !may_reload(std::time::Instant::now()) {
+            return log::error!("{label}: the page's process ended again ({why}), not loading it once more");
+        }
+        log::error!("{label}: the page's process ended ({why}), loading the page again");
+        // Not from inside the web view's own event.
+        let (app, label) = (app.clone(), label.clone());
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            if let Some(window) = app.get_webview_window(&label) {
+                let _ = window.reload();
+            }
+        });
+    };
+    #[cfg(target_os = "linux")]
+    let _ = window.with_webview(move |webview| {
+        use webkit2gtk::WebViewExt;
+        webview.inner().connect_web_process_terminated(move |_, reason| crashed(format!("{reason:?}")));
+    });
+    #[cfg(target_os = "windows")]
+    let _ = window.with_webview(move |webview| {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{COREWEBVIEW2_PROCESS_FAILED_KIND, COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED};
+        use webview2_com::ProcessFailedEventHandler;
+        let handler = ProcessFailedEventHandler::create(Box::new(move |_, args| {
+            let mut kind = COREWEBVIEW2_PROCESS_FAILED_KIND::default();
+            if let Some(args) = args {
+                // SAFETY: a COM getter on the event's own arguments, with a place for its answer.
+                unsafe { args.ProcessFailedKind(&mut kind)? };
+            }
+            // The others (graphics, sound, network) are started again by WebView2 itself.
+            if kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED {
+                crashed("render process".into());
+            }
+            Ok(())
+        }));
+        let mut token = 0i64;
+        // SAFETY: COM calls on the web view's own thread (with_webview runs there).
+        unsafe {
+            if let Ok(core) = webview.controller().CoreWebView2() {
+                let _ = core.add_ProcessFailed(&handler, &mut token);
+            }
+        }
+    });
+}
+
+#[cfg(target_os = "macos")]
+fn reload_after_crash(_: &WebviewWindow) {}
+
+/// At most three reloads after a crash in five minutes.
+#[cfg(any(test, not(target_os = "macos")))]
+fn may_reload(now: std::time::Instant) -> bool {
+    static RELOADS: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
+    let Ok(mut reloads) = RELOADS.lock() else { return false };
+    reloads.retain(|t| now.saturating_duration_since(*t) < std::time::Duration::from_secs(300));
+    if reloads.len() >= 3 {
+        return false;
+    }
+    reloads.push(now);
+    true
+}
+
 /// 1280×820, or less on a small screen, so the title bar never starts off-screen.
 fn main_size(app: &AppHandle) -> (f64, f64) {
     let (mut w, mut h) = (1280.0, 820.0);
@@ -172,6 +242,7 @@ pub fn create_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     // "system": the colour the system is in now, and whenever it changes.
     paint_solid(&window);
     follow_system_theme(&window);
+    reload_after_crash(&window);
     Ok(window)
 }
 
@@ -511,6 +582,7 @@ pub fn toggle_mini(app: &AppHandle) -> AppResult<()> {
     });
     paint_solid(&mini);
     follow_system_theme(&mini);
+    reload_after_crash(&mini);
     place_mini(app, &mini);
     mini.show()?;
     if let Some(main) = app.get_webview_window("main") {
@@ -614,9 +686,7 @@ fn tray(app: &AppHandle) -> tauri::Result<()> {
                 // A check item ticks itself when clicked; the tick follows the
                 // player's answer instead (see `tray_now_playing`).
                 if matches!(id, "shuffle" | "repeat") {
-                    if let Some(tray) = app.try_state::<Tray>() {
-                        tray.refresh();
-                    }
+                    tray_refresh(app);
                 }
                 let _ = app.emit_to("main", "controls:action", json!({ "action": id, "value": null }));
             }
@@ -746,7 +816,21 @@ pub struct Tray {
     repeat: CheckMenuItem<tauri::Wry>,
 }
 
+/// Shows the labels and the song in the tray menu: in one go on the main
+/// thread, never waited for. From another thread each change of an item is a
+/// wait for the main thread, and one made with the locks held stopped the whole
+/// app for good when the menu was clicked at that moment.
+fn tray_refresh(app: &AppHandle) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(tray) = handle.try_state::<Tray>() {
+            tray.refresh();
+        }
+    });
+}
+
 impl Tray {
+    /// On the main thread only (see `tray_refresh`).
     fn refresh(&self) {
         let (Ok(labels), Ok(song)) = (self.labels.lock(), self.song.lock()) else { return };
         let text = |id: &str| menu_text(&tray_text(&labels, id));
@@ -787,7 +871,7 @@ pub fn tray_now_playing(app: &AppHandle, title: &str, artist: Option<&str>, stop
         }
         *song = next;
     }
-    tray.refresh();
+    tray_refresh(app);
 }
 
 // ── commands ─────────────────────────────────────────────────────────────────
@@ -940,7 +1024,7 @@ pub fn tray_labels(app: AppHandle, labels: HashMap<String, String>) -> AppResult
         changed.then(|| current.clone())
     };
     let Some(saved) = changed else { return Ok(()) };
-    tray.refresh();
+    tray_refresh(&app);
     if let Some(mini) = app.get_webview_window("mini") {
         let _ = mini.set_title(&mini_title(&saved));
     }
@@ -957,6 +1041,15 @@ pub fn tray_labels(app: AppHandle, labels: HashMap<String, String>) -> AppResult
 #[cfg(test)]
 mod tray_tests {
     use super::*;
+
+    #[test]
+    fn a_page_that_keeps_dying_is_left_alone() {
+        let start = std::time::Instant::now();
+        let at = |s: u64| start + std::time::Duration::from_secs(s);
+        assert!(may_reload(at(0)) && may_reload(at(10)) && may_reload(at(20)));
+        assert!(!may_reload(at(30)) && !may_reload(at(299)));
+        assert!(may_reload(at(301)));
+    }
 
     #[test]
     fn labels_and_song_lines() {

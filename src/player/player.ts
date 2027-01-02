@@ -320,6 +320,8 @@ async function loadIndex(index: number, opts: { autoplay?: boolean; fade?: boole
       keptCurrent = videoId
     }
     keepDownloads()
+    await engine.recover()
+    if (token !== loadToken) return
     const prepared = await prepareNative(videoId)
     // The embed needs the network as much as a download does.
     if (!prepared && isOffline()) throw new Error(OFFLINE)
@@ -484,7 +486,7 @@ const LOCAL_NEEDS_NATIVE = "local_needs_native"
 
 /** The native engine plays this session (it alone can read the listener's files). */
 async function nativeAvailable(): Promise<boolean> {
-  await engine.ready
+  await engine.recover()
   // The web engine was chosen (no working output, or switched off).
   if (!engine.usesNative) return false
   const status = await ipc.audioStatus().catch(() => null)
@@ -1477,7 +1479,8 @@ function maybeRefill(force = false): Promise<void> {
 async function fetchRadio(s: PlayerState, gen: number) {
   try {
     const seeds = radioSeeds(s.queue, s.index, isLocal)
-    const exclude = [...played, ...s.queue.map((x) => x.videoId).filter(Boolean)] as string[]
+    // The server takes 300: after a long evening the songs played first are the ones left out.
+    const exclude = [...new Set([...played, ...s.queue.map((x) => x.videoId).filter(Boolean)])].slice(-300) as string[]
     const more = await api.radio(seeds, exclude, 6)
     // The queue was replaced meanwhile: these picks were for the one before.
     if (gen !== queueGen) return

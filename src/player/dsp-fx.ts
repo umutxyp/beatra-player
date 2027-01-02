@@ -25,18 +25,17 @@ export function fxFraction(amount: number): number {
 
 /** 8D: a loud song pushed to one side stays clear of the limiter. */
 const PAN_LEVEL = 0.9
-/** 8D: behind the listener the highs (from here up) are duller, by this much at full depth. */
-const REAR_HZ = 4000
-const REAR_DB = 6
+/** 8D: how far the stereo is brought together, for good: what sits on one side is still heard at the other ear. */
+const PAN_SIDE = 0.5
 
 export type FxParams =
   | { mode: "off" }
   /**
-   * Equal-power panner swinging ±depth at rateHz, held at the same loudness
-   * (panLevel · level), its highs above rearHz dipping by rearDb at the back;
-   * plus `wet` of the ROOM reverb.
+   * Sides turned down to `side`, then each ear's level (panGains · level)
+   * swinging ±depth at rateHz: the sound goes from ear to ear, its tone and
+   * loudness stay.
    */
-  | { mode: "8d"; depth: number; rateHz: number; wet: number; level: number; rearHz: number; rearDb: number }
+  | { mode: "8d"; side: number; depth: number; rateHz: number; level: number }
   /** x·dry + wet·reverb_HALL(highpass(x)): the share of the hall grows, the loudness stays. */
   | { mode: "hall"; dry: number; wet: number; highpassHz: number }
   /** L' = c(M + kS), R' = c(M − kS); as a matrix: L' = same·L + cross·R, R' = cross·L + same·R. */
@@ -53,7 +52,7 @@ export function fxParams(mode: FxMode, a: number): FxParams {
   a = Number.isFinite(a) ? Math.max(0, Math.min(1, a)) : FX_DEFAULT_AMOUNT / 100
   switch (mode) {
     case "8d":
-      return { mode, depth: 0.35 + 0.55 * a, rateHz: 0.12, wet: 0.1 + 0.15 * a, level: PAN_LEVEL, rearHz: REAR_HZ, rearDb: REAR_DB * (0.35 + 0.55 * a) }
+      return { mode, side: PAN_SIDE, depth: 0.6 + 0.35 * a, rateHz: 0.15, level: PAN_LEVEL }
     case "hall":
       return { mode, dry: Math.sqrt(1 - 0.5 * a * a), wet: 0.28 * a, highpassHz: 150 }
     case "wide": {
@@ -114,28 +113,17 @@ export function biquadMagnitude(c: Biquad, f: number, rate: number): number {
 // ── 8D panner ────────────────────────────────────────────────────────────
 
 /**
- * Web Audio's StereoPannerNode for a stereo input (the Web Audio spec's
- * equal-power panning): one side is turned down and moved into the other.
+ * How loud each ear hears the sound at p (−1 left … 0 in the middle … 1
+ * right): equal power, so it is as loud at the side as in the middle.
  */
-export function panStereo(l: number, r: number, p: number): [number, number] {
-  p = Math.max(-1, Math.min(1, p))
-  const x = p <= 0 ? p + 1 : p
-  const gL = Math.cos((x * Math.PI) / 2)
-  const gR = Math.sin((x * Math.PI) / 2)
-  return p <= 0 ? [l + r * gL, r * gR] : [l * gL, r + l * gR]
+export function panGains(p: number): [number, number] {
+  const x = ((Math.max(-1, Math.min(1, p)) + 1) * Math.PI) / 4
+  return [Math.SQRT2 * Math.cos(x), Math.SQRT2 * Math.sin(x)]
 }
 
-/**
- * What keeps a song as loud at the side as in the middle: panned, its two
- * channels add up in one ear.
- */
-export function panLevel(p: number): number {
-  return 1 / Math.sqrt(1 + Math.sin((Math.min(1, Math.abs(p)) * Math.PI) / 2))
-}
-
-/** panLevel over p = −1…1, for a WaveShaperNode fed with the pan itself. */
-export function panLevelCurve(n = 1025): Float32Array<ArrayBuffer> {
-  return Float32Array.from({ length: n }, (_, i) => panLevel((2 * i) / (n - 1) - 1))
+/** panGains of one ear (0 left, 1 right) over p = −1…1, for a WaveShaperNode fed with the pan itself. */
+export function panGainCurve(ear: 0 | 1, n = 1025): Float32Array<ArrayBuffer> {
+  return Float32Array.from({ length: n }, (_, i) => panGains((2 * i) / (n - 1) - 1)[ear])
 }
 
 // ── Freeverb ─────────────────────────────────────────────────────────────

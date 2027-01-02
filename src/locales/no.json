@@ -390,6 +390,10 @@
   "whatsNewNotes": "Fullstendige versjonsmerknader",
   "whatsNewDone": "Fortsett",
   "news": {
+    "onwardTitle": "Søk etter en låt, og få mer av det samme",
+    "onwardText": "Spill en låt fra Søk, så fortsetter musikken med den samme artisten og lignende, ikke med resten av treffene.",
+    "eightTitle": "8D som virkelig beveger seg",
+    "eightText": "Lyden vandrer nå helt fra det ene øret til det andre, og låten beholder sin egen klang. Best med hodetelefoner.",
     "tintTitle": "Vinduet får fargen til omslaget",
     "tintText": "Åpne en spilleliste, et album eller en artist, så får hele vinduet, også menyer og sangtekster, fargene fra omslaget. Artistsider åpner nå med et stort bilde.",
     "playerTitle": "En ny fullskjermspiller",

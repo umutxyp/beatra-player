@@ -234,7 +234,7 @@ function TrackShelf({ title, tracks, loading, context, playContext, onAll }: { t
       ) : (
         <Shelf>
           {tracks!.map((tr, i) => (
-            <TrackCard key={`${context}:${i}`} track={tr} list={tracks!} index={i} context={context} playContext={playContext} />
+            <TrackCard key={`${context}:${i}`} track={tr} index={i} context={context} playContext={playContext} />
           ))}
         </Shelf>
       )}

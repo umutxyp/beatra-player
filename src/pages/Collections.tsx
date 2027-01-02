@@ -112,6 +112,8 @@ function Collection({
   const order = useMemo(() => (tracks ? viewOrder(tracks, sort, filter, lang) : []), [tracks, sort, filter, lang])
   const plain = !sort && !filter.trim()
   const shown = useMemo(() => (tracks ? (plain ? tracks : order.map((i) => tracks[i])) : null), [tracks, order, plain])
+  // With a filter typed in, a song found plays where it stands in the list, which goes on from there.
+  const whole = useMemo(() => (tracks && filter.trim() ? viewOrder(tracks, sort, "", lang).map((i) => tracks[i]) : undefined), [tracks, sort, filter, lang])
   const length = tracks ? totalLength(tracks, t) : null
   const meta = tracks ? [plural(t.songCount, tracks.length), length, visibility].filter(Boolean).join(" · ") : ""
 
@@ -189,6 +191,7 @@ function Collection({
               <TrackList
                 tracks={shown!}
                 indexes={plain ? undefined : order}
+                whole={whole}
                 context={context}
                 playContext={playContext}
                 onReorder={plain ? onReorder : undefined}
@@ -421,7 +424,7 @@ function PlaylistSuggestions({ playlist, tracks }: { playlist: { id: string; nam
     const from = round ? tracks : seeds.current
     seeds.current = from
     const ask = from.length
-      ? api.radio(shuffle(from).slice(0, 5), from.map((x) => x.videoId).filter(Boolean) as string[], 12)
+      ? api.radio(shuffle(from).slice(0, 5), from.map((x) => x.videoId).filter(Boolean) as string[], 12, { mix: true })
       : api.home().then((h) => (h.topSongs.length ? h.topSongs : h.forYou).slice(0, 12))
     ask.then(
       (songs) => alive && setPicks({ songs: songs.map((s) => ({ ...s, radio: undefined })), failed: false }),
@@ -452,12 +455,12 @@ function PlaylistSuggestions({ playlist, tracks }: { playlist: { id: string; nam
     )
   }
 
-  const row = (track: Track, i: number, list: Track[]) => {
+  const row = (track: Track, i: number) => {
     const k = trackKey(track)
     const done = added.has(k) || inList.has(k)
     return (
       <div key={`${k}:${i}`} className="suggest-row">
-        <button className="s-main" onClick={() => playTracks(list, i)} aria-label={`${t.play}: ${track.title}`}>
+        <button className="s-main" onClick={() => playTracks([track], 0)} aria-label={`${t.play}: ${track.title}`}>
           <Art className="t-art" src={track.artwork} small />
           <span className="t-text">
             <span className="t-title">{track.title}</span>
@@ -499,7 +502,7 @@ function PlaylistSuggestions({ playlist, tracks }: { playlist: { id: string; nam
           ) : !found.songs?.length ? (
             <div className="suggest-note">{t.noResults}</div>
           ) : (
-            found.songs.map((s, i, list) => row(s, i, list))
+            found.songs.map(row)
           )}
         </div>
       )}
@@ -523,7 +526,7 @@ function PlaylistSuggestions({ playlist, tracks }: { playlist: { id: string; nam
         ) : !shownPicks.length ? (
           <div className="suggest-note">{t.empty}</div>
         ) : (
-          shownPicks.map((s, i, list) => row(s, i, list))
+          shownPicks.map(row)
         )}
       </div>
     </section>

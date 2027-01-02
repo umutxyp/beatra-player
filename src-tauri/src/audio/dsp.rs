@@ -137,7 +137,6 @@ impl Param {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Kind {
-    HighShelf,
     Peaking,
     /// Second-order lowpass/highpass (the sound effects use them with
     /// q = 1/√2, Butterworth); `gain_db` plays no part.
@@ -176,18 +175,6 @@ pub fn coefficients(kind: Kind, f0: f64, gain_db: f64, q: f64, rate: f64) -> Coe
             let alpha = sin / (2.0 * q);
             let (b0, b1) = if kind == Kind::LowPass { ((1.0 - cos) / 2.0, 1.0 - cos) } else { ((1.0 + cos) / 2.0, -(1.0 + cos)) };
             (b0, b1, b0, 1.0 + alpha, -2.0 * cos, 1.0 - alpha)
-        }
-        Kind::HighShelf => {
-            let alpha = sin / 2.0 * SQRT_2;
-            let s = 2.0 * a.sqrt() * alpha;
-            (
-                a * (a + 1.0 + (a - 1.0) * cos + s),
-                -2.0 * a * (a - 1.0 + (a + 1.0) * cos),
-                a * (a + 1.0 + (a - 1.0) * cos - s),
-                a + 1.0 - (a - 1.0) * cos + s,
-                2.0 * (a - 1.0 - (a + 1.0) * cos),
-                a + 1.0 - (a - 1.0) * cos - s,
-            )
         }
     };
     if !a0.is_finite() || a0.abs() < 1e-12 {
@@ -517,21 +504,15 @@ mod tests {
 
     #[test]
     fn biquads_follow_the_web_audio_formulas() {
-        // A peaking filter has exactly its gain at its centre; shelves reach theirs at the ends.
+        // A peaking filter has exactly its gain at its centre.
         for rate in [44100.0, 48000.0] {
             for g in [-12.0, -3.0, 4.5, 12.0] {
                 let c = coefficients(Kind::Peaking, 1000.0, g, EQ_Q, rate);
                 assert!(close(20.0 * magnitude(&c, 1000.0, rate).log10(), g, 1e-9));
-                let high = coefficients(Kind::HighShelf, 16000.0, g, EQ_Q, rate);
-                assert!(close(20.0 * magnitude(&high, rate / 2.0, rate).log10(), g, 1e-6));
-                // Half the gain at the shelf frequency (S = 1).
-                assert!(close(20.0 * magnitude(&high, 16000.0, rate).log10(), g / 2.0, 1e-6));
             }
-            // 0 dB is a pass-through for every kind.
-            for kind in [Kind::HighShelf, Kind::Peaking] {
-                let c = coefficients(kind, 500.0, 0.0, EQ_Q, rate);
-                assert!(close(c.b0, 1.0, 1e-12) && close(c.b1, c.a1, 1e-12) && close(c.b2, c.a2, 1e-12));
-            }
+            // 0 dB is a pass-through.
+            let c = coefficients(Kind::Peaking, 500.0, 0.0, EQ_Q, rate);
+            assert!(close(c.b0, 1.0, 1e-12) && close(c.b1, c.a1, 1e-12) && close(c.b2, c.a2, 1e-12));
         }
         // Known values (RBJ cookbook / Web Audio): peaking, 1 kHz, +6 dB, Q √2, 48 kHz.
         let c = coefficients(Kind::Peaking, 1000.0, 6.0, EQ_Q, 48000.0);

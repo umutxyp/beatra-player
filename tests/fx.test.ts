@@ -17,9 +17,8 @@ import {
   SPEED_MODES,
   SPEED_PRESETS,
   cleanSpeed,
-  panLevel,
-  panLevelCurve,
-  panStereo,
+  panGainCurve,
+  panGains,
   softClipCurve,
   speedFor,
   speedMode,
@@ -49,12 +48,10 @@ test("every effect's numbers follow the spec", () => {
   assert.deepEqual(fxParams("off", a), { mode: "off" })
   const d8 = fxParams("8d", a)
   assert.ok(d8.mode === "8d")
-  close(d8.depth, 0.35 + 0.55 * a)
-  close(d8.wet, 0.1 + 0.15 * a)
-  assert.equal(d8.rateHz, 0.12)
+  close(d8.depth, 0.6 + 0.35 * a)
+  assert.equal(d8.side, 0.5)
+  assert.equal(d8.rateHz, 0.15)
   assert.equal(d8.level, 0.9)
-  assert.equal(d8.rearHz, 4000)
-  close(d8.rearDb, 6 * (0.35 + 0.55 * a))
   const hall = fxParams("hall", a)
   assert.ok(hall.mode === "hall")
   close(hall.dry, Math.sqrt(1 - 0.5 * a * a))
@@ -118,17 +115,28 @@ test("Butterworth: −3 dB at the corner, flat in the pass band, falling 12 dB p
 
 // ── 8D ──────────────────────────────────────────────────────────────────────
 
-test("the 8D panner is Web Audio's equal-power stereo panner", () => {
-  // Centre: unchanged.
-  assert.deepEqual(panStereo(0.5, -0.25, 0).map((v) => Number(v.toFixed(12))), [0.5, -0.25])
-  // Hard left: everything in the left channel.
-  const [l, r] = panStereo(0.5, 0.25, -1)
-  close(l, 0.75, 1e-12)
-  close(r, 0, 1e-12)
-  // Hard right.
-  const [l2, r2] = panStereo(0.5, 0.25, 1)
-  close(l2, 0, 1e-12)
-  close(r2, 0.75, 1e-12)
+test("8D: from one ear to the other, as loud all the way", () => {
+  for (let p = -1; p <= 1; p += 0.05) {
+    const [l, r] = panGains(p)
+    close((l ** 2 + r ** 2) / 2, 1, 1e-12)
+    assert.ok(p < -0.01 ? l > r : p > 0.01 ? r > l : Math.abs(l - r) < 0.02, `${p}`)
+  }
+  close(panGains(-1)[1], 0, 1e-12)
+  close(panGains(1)[0], 0, 1e-12)
+  // At the amount a new install starts with, the far ear hears it 15 dB softer: clearly the other side.
+  const d8 = fxParams("8d", 0.6)
+  assert.ok(d8.mode === "8d")
+  const [near, far] = panGains(-d8.depth)
+  assert.ok(20 * Math.log10(near / far) > 15)
+})
+
+test("8D: the curves the web engine uses are the same gains", () => {
+  for (const ear of [0, 1] as const) {
+    const curve = panGainCurve(ear)
+    close(curve[(curve.length - 1) / 2], 1, 1e-7)
+    close(curve[0], panGains(-1)[ear], 1e-7)
+    close(curve[curve.length - 1], panGains(1)[ear], 1e-7)
+  }
 })
 
 // ── Freeverb ────────────────────────────────────────────────────────────────
@@ -255,19 +263,6 @@ test("the soft clip keeps full scale and silence, and is odd and rising", () => 
   }
   const straight = softClipCurve(0, 5)
   assert.deepEqual([...straight], [-1, -0.5, 0, 0.5, 1])
-})
-
-test("8D is as loud at the side as in the middle", () => {
-  // A song in the middle, panned: the two ears' power stays what it was.
-  for (let p = -1; p <= 1; p += 0.05) {
-    const [l, r] = panStereo(1, 1, p)
-    const g = panLevel(p)
-    close(((l * g) ** 2 + (r * g) ** 2) / 2, 1, 1e-9)
-  }
-  const curve = panLevelCurve()
-  close(curve[(curve.length - 1) / 2], 1, 1e-7)
-  close(curve[0], panLevel(-1), 1e-7)
-  close(curve[curve.length - 1], panLevel(1), 1e-7)
 })
 
 // ── speed ───────────────────────────────────────────────────────────────────

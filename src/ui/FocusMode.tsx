@@ -316,15 +316,10 @@ const Progress = memo(function Progress() {
   const t = useT()
   const position = useVisibleStore(timeStore, (s) => Math.floor(s.position))
   const duration = useVisibleStore(timeStore, (s) => Math.floor(s.duration))
-  const playing = useStore(playerStore, (s) => s.playing)
-  // A step of a second glides over that second; a seek or a new song jumps.
-  const last = useRef(position)
-  const glide = playing && position - last.current > 0 && position - last.current <= 1.5
-  last.current = position
   return (
     <div className="focus-progress">
       <span>{formatTime(position)}</span>
-      <Slider className={glide ? "glide" : ""} label={t.seekBar} value={Math.min(position, duration)} max={duration} onCommit={seek} tip={formatTime} valueText={(v) => `${formatTime(v)} / ${formatTime(duration)}`} />
+      <Slider label={t.seekBar} value={Math.min(position, duration)} max={duration} onCommit={seek} tip={formatTime} valueText={(v) => `${formatTime(v)} / ${formatTime(duration)}`} />
       <span>{formatTime(duration)}</span>
     </div>
   )

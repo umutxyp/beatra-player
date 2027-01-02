@@ -459,6 +459,10 @@
   "whatsNewNotes": "Full release notes",
   "whatsNewDone": "Continue",
   "news": {
+    "onwardTitle": "Search for a song, then more like it",
+    "onwardText": "Play a song from Search and the music goes on with the same artist and similar ones, not with the rest of the results.",
+    "eightTitle": "8D that really moves",
+    "eightText": "The sound now travels all the way from one ear to the other, and the song keeps its own tone. Best with headphones.",
     "tintTitle": "The window takes the cover's colour",
     "tintText": "Open a playlist, an album or an artist and the whole window, menus and lyrics included, takes the colours of its cover. Artist pages now open with a large photo.",
     "playerTitle": "A new full-screen player",

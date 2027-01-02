@@ -48,6 +48,8 @@ export interface ApiResponse<T = any> {
 
 export const ipc = {
   authStatus: () => invoke<AuthStatus>("auth_status"),
+  /** Who was signed in last time: from the kept profile, without the keychain or the server. */
+  authLast: () => invoke<AuthStatus["user"]>("auth_last"),
   signIn: () => invoke<AuthStatus>("auth_sign_in"),
   cancelSignIn: () => invoke<void>("auth_cancel_sign_in"),
   signOut: () => invoke<void>("auth_sign_out"),

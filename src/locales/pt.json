@@ -390,6 +390,10 @@
   "whatsNewNotes": "Notas da versão completas",
   "whatsNewDone": "Continuar",
   "news": {
+    "onwardTitle": "Busque uma música e siga no mesmo clima",
+    "onwardText": "Toque uma música pela busca e o som continua com o mesmo artista e outros parecidos, não com o resto dos resultados.",
+    "eightTitle": "Um 8D que se move de verdade",
+    "eightText": "O som agora viaja por completo de um ouvido ao outro, e a música mantém o próprio timbre. Melhor com fones.",
     "tintTitle": "A janela assume a cor da capa",
     "tintText": "Abra uma playlist, um álbum ou um artista e a janela inteira, com os menus e a letra, assume as cores da capa. As páginas de artista agora abrem com uma foto grande.",
     "playerTitle": "Um novo player em tela cheia",

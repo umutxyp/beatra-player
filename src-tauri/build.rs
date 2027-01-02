@@ -23,6 +23,7 @@ fn main() {
         tauri_build::AppManifest::new().commands(&[
             // account
             "auth_status",
+            "auth_last",
             "auth_sign_in",
             "auth_cancel_sign_in",
             "auth_sign_out",

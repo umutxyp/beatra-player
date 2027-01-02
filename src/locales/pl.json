@@ -390,6 +390,10 @@
   "whatsNewNotes": "Pełne informacje o wydaniu",
   "whatsNewDone": "Dalej",
   "news": {
+    "onwardTitle": "Szukasz utworu, dalej gra podobnie",
+    "onwardText": "Włącz utwór z wyszukiwania, a muzyka pójdzie dalej z tym samym artystą i podobnymi, a nie z resztą wyników.",
+    "eightTitle": "8D, które naprawdę się porusza",
+    "eightText": "Dźwięk przechodzi teraz całkowicie z jednego ucha do drugiego, a utwór zachowuje swoją barwę. Najlepiej w słuchawkach.",
     "tintTitle": "Okno przybiera kolor okładki",
     "tintText": "Gdy otworzysz playlistę, album lub wykonawcę, całe okno razem z menu i tekstem piosenki przybiera kolory okładki. Strony wykonawców zaczynają się teraz od dużego zdjęcia.",
     "playerTitle": "Nowy odtwarzacz pełnoekranowy",

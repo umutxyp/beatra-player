@@ -390,6 +390,10 @@
   "whatsNewNotes": "Buong release notes",
   "whatsNewDone": "Magpatuloy",
   "news": {
+    "onwardTitle": "Maghanap ng kanta, tapos mga katulad nito",
+    "onwardText": "Mag-play ng kanta mula sa Search at tutuloy ang musika sa parehong artist at mga kahawig nito, hindi sa iba pang resulta.",
+    "eightTitle": "8D na talagang gumagalaw",
+    "eightText": "Buo nang lumilipat ang tunog mula sa isang tainga papunta sa kabila, at hindi nagbabago ang timbre ng kanta. Pinakamaganda kapag naka-headphones.",
     "tintTitle": "Kumukuha ng kulay ng cover ang window",
     "tintText": "Magbukas ng playlist, album, o artist at kukunin ng buong window, pati mga menu at lyrics, ang mga kulay ng cover. May malaking larawan na ngayon sa itaas ng mga page ng artist.",
     "playerTitle": "Bagong full-screen na player",

@@ -40,6 +40,22 @@ export function refreshAuth(): Promise<void> {
   return checking
 }
 
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/**
+ * The sign-in at the start. The keychain and the server may take seconds to
+ * answer; after a moment whoever was signed in last time sees the app, and the
+ * answer decides when it comes (signed out elsewhere: the sign-in page). With
+ * nobody known, nothing is claimed: the window waits for the answer.
+ */
+export async function startAuth(): Promise<void> {
+  const answer = refreshAuth()
+  await Promise.race([answer, wait(400)])
+  if (authStore.get().ready) return
+  const last = await Promise.race([ipc.authLast().catch(() => null), wait(1000).then(() => null)])
+  if (last && !authStore.get().ready) authStore.set({ ready: true, signedIn: true, offline: false, user: { ...last, avatar: imageUrl(last.avatar) } })
+}
+
 async function checkAuth() {
   const before = authStore.get()
   try {
@@ -159,7 +175,9 @@ langStore.subscribe(sendTrayLabels)
 export async function loadSettings() {
   const s = await ipc.settingsGet()
   settingsStore.set(s)
-  void setLanguage(s.language).then(sendTrayLabels, sendTrayLabels)
+  const words = setLanguage(s.language).then(sendTrayLabels, sendTrayLabels)
+  // The first page is drawn in the listener's language, unless its words are slow to come.
+  await Promise.race([words, wait(500)])
   return s
 }
 

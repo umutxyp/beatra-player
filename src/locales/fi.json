@@ -390,6 +390,10 @@
   "whatsNewNotes": "Kaikki julkaisutiedot",
   "whatsNewDone": "Jatka",
   "news": {
+    "onwardTitle": "Hae kappale ja kuule lisää samanlaista",
+    "onwardText": "Soita kappale hausta, niin musiikki jatkuu samalla artistilla ja samankaltaisilla, ei muilla hakutuloksilla.",
+    "eightTitle": "8D, joka todella liikkuu",
+    "eightText": "Ääni kulkee nyt kokonaan korvasta toiseen, ja kappaleen oma sointi säilyy. Parhaimmillaan kuulokkeilla.",
     "tintTitle": "Ikkuna saa kansikuvan värin",
     "tintText": "Kun avaat soittolistan, albumin tai artistin, koko ikkuna valikoineen ja sanoituksineen saa kansikuvan värit. Artistisivut avautuvat nyt suurella valokuvalla.",
     "playerTitle": "Uusi koko näytön soitin",

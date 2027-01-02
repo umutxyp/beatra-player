@@ -459,6 +459,10 @@
   "whatsNewNotes": "Tüm sürüm notları",
   "whatsNewDone": "Devam",
   "news": {
+    "onwardTitle": "Aradığın şarkıdan sonra da isabetli",
+    "onwardText": "Aramadan bir şarkı aç; müzik öteki arama sonuçlarıyla değil, aynı sanatçı ve benzerleriyle devam etsin.",
+    "eightTitle": "Gerçekten dolaşan 8D",
+    "eightText": "Ses artık bir kulağından diğerine tam olarak gidip geliyor, şarkının tınısı ise değişmiyor. En iyisi kulaklıkla.",
     "tintTitle": "Pencere kapağın rengine bürünüyor",
     "tintText": "Bir çalma listesi, albüm ya da sanatçı açtığında menüler ve sözler dahil bütün pencere kapağın renklerini alıyor. Sanatçı sayfaları da artık büyük bir fotoğrafla açılıyor.",
     "playerTitle": "Yepyeni tam ekran oynatıcı",

@@ -675,7 +675,7 @@ async fn watch(app: AppHandle, shared: &'static Shared) {
     // stay silent the web view itself is stuck; a fresh start is on them alone.
     if let Verdict::Bad(why) = judged().await {
         log::error!("interface: the release's own pages do not show either ({why}): starting again");
-        app.restart();
+        crate::relaunch::restart(&app);
     }
     shared.settled.store(true, Ordering::Release);
 }

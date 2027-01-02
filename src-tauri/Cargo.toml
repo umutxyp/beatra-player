@@ -1,6 +1,6 @@
 [package]
 name = "beatra-player"
-version = "0.3.29"
+version = "0.3.30"
 description = "Beatra for Windows, macOS and Linux"
 authors = ["Beatra"]
 license = "MIT"
@@ -99,6 +99,10 @@ windows-version = "0.101"
 # (windows.rs, `memory_follow`). Both already in the tree through wry, same versions.
 webview2-com = "0.39"
 windows-core = "0.62"
+# The thread that fills the sound card's buffer runs ahead of ordinary ones
+# (cpal leaves it at normal priority without this): on a busy, weak computer it
+# was called late, which is heard as crackling.
+cpal = { version = "0.18", features = ["realtime"] }
 
 # Linux: the browser launchers (xdg-open, gio, …) in the open crate's order,
 # started by browser.rs itself with the AppImage's environment taken out.

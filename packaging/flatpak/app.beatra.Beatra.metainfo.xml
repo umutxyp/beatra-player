@@ -108,6 +108,18 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.30" date="2027-01-02">
+      <description>
+        <p>After a song from Search the radio goes on with its artist and similar ones, 8D really moves from ear to ear, and the app starts faster and works less.</p>
+        <ul>
+          <li>A song played from Search is followed by the same artist and similar ones, not by the other results</li>
+          <li>8D goes all the way from one ear to the other and leaves the tone of the song alone</li>
+          <li>Focus mode and Now Playing need much less of the processor</li>
+          <li>If the page's process ends, the window loads again by itself</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.30</url>
+    </release>
     <release version="0.3.29" date="2027-01-02">
       <description>
         <p>The window takes the colours of the cover, and a new full-screen player with much larger lyrics.</p>

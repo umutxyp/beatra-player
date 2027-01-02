@@ -369,6 +369,8 @@ export function installPreview() {
     convertFileSrc: (p: string, scheme?: string) => (scheme === "img" ? atob(p.replace(/-/g, "+").replace(/_/g, "/")) : p),
     invoke: async (cmd: string, args: any) => {
       switch (cmd) {
+        case "auth_last":
+          return signedIn ? user : null
         case "auth_status":
           return { signedIn, offline: false, user: signedIn ? user : null }
         case "settings_get":

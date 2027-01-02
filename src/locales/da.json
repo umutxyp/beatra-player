@@ -390,6 +390,10 @@
   "whatsNewNotes": "Alle udgivelsesnoter",
   "whatsNewDone": "Fortsæt",
   "news": {
+    "onwardTitle": "Søg efter en sang, og få mere i samme stil",
+    "onwardText": "Afspil en sang fra Søg, så fortsætter musikken med den samme kunstner og lignende, ikke med resten af resultaterne.",
+    "eightTitle": "8D, der virkelig bevæger sig",
+    "eightText": "Lyden vandrer nu hele vejen fra det ene øre til det andet, og sangen beholder sin egen klang. Bedst med hovedtelefoner.",
     "tintTitle": "Vinduet får coverets farve",
     "tintText": "Åbn en playliste, et album eller en kunstner, og hele vinduet, også menuer og sangtekster, får coverets farver. Kunstnersider åbner nu med et stort foto.",
     "playerTitle": "En ny fuldskærmsafspiller",

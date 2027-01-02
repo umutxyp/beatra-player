@@ -213,6 +213,31 @@ html:has(.focus-view) .toasts {
     transform: rotate(360deg) translateX(-20vmax) rotate(360deg) scaleX(-1);
   }
 }
+/* Ten small steps a second instead of sixty smaller ones: a step is under the
+   blur's own softness, and focus mode, which stays open for hours, costs half
+   to a third (measured in Chromium, which draws it on Windows; without a
+   graphics card it took a whole core). Not on macOS, whose web view hands
+   even movement to the system and would compute steps itself. */
+html[data-platform="windows"] .amb-1,
+html[data-platform="linux"] .amb-1 {
+  animation-timing-function: steps(800);
+}
+html[data-platform="windows"] .amb-2,
+html[data-platform="linux"] .amb-2 {
+  animation-timing-function: steps(1150);
+}
+html[data-platform="windows"] .amb-3,
+html[data-platform="linux"] .amb-3 {
+  animation-timing-function: steps(850);
+}
+html[data-platform="windows"] .fb-photo-img,
+html[data-platform="linux"] .fb-photo-img {
+  animation-timing-function: steps(360);
+}
+html[data-platform="windows"] .focus-colon,
+html[data-platform="linux"] .focus-colon {
+  animation-timing-function: steps(6);
+}
 /* A soft vignette and a touch of shade, so white words read on any cover. */
 .amb-shade {
   position: absolute;
@@ -475,10 +500,6 @@ html[dir="rtl"] .fb-photo-shade {
 }
 .focus-view:not(.idle) .focus-progress .slider .knob {
   opacity: 1;
-}
-.focus-progress .slider.glide:not(.dragging) .fill,
-.focus-progress .slider.glide:not(.dragging) .knob-rail {
-  transition: transform 1s linear;
 }
 /* In the control bar (the Minimal theme). */
 .focus-bar .focus-progress {
@@ -1368,8 +1389,6 @@ html[data-power="lite"] .focus-custom {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
-  .focus-progress .slider.glide:not(.dragging) .fill,
-  .focus-progress .slider.glide:not(.dragging) .knob-rail,
   .focus-stage {
     transition: none;
   }

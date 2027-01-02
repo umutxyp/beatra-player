@@ -521,7 +521,8 @@ pub async fn update_restart(app: AppHandle, state: State<'_, AppState>) -> AppRe
     }
     #[cfg(not(target_os = "windows"))]
     {
-        app.restart();
+        crate::relaunch::restart(&app);
+        Ok(())
     }
 }
 

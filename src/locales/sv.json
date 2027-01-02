@@ -390,6 +390,10 @@
   "whatsNewNotes": "Fullständiga versionsanteckningar",
   "whatsNewDone": "Fortsätt",
   "news": {
+    "onwardTitle": "Sök en låt och få mer i samma stil",
+    "onwardText": "Spela en låt från Sök så fortsätter musiken med samma artist och liknande, inte med resten av träffarna.",
+    "eightTitle": "8D som verkligen rör sig",
+    "eightText": "Ljudet vandrar nu hela vägen från ena örat till det andra, och låten behåller sin egen klang. Bäst i hörlurar.",
     "tintTitle": "Fönstret får omslagets färg",
     "tintText": "Öppna en spellista, ett album eller en artist så får hela fönstret, med menyer och låttexter, omslagets färger. Artistsidor öppnas nu med ett stort foto.",
     "playerTitle": "En ny helskärmsspelare",

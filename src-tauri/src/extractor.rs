@@ -126,6 +126,8 @@ pub struct ExtractorBridge {
     max_kbps: AtomicU32,
     /// Requests in a row that got no answer at all: a hung or crashed resolver page.
     silent: AtomicU32,
+    /// How many times the resolver window was opened (which one a wait was for).
+    opened: AtomicU64,
 }
 
 /// After this many unanswered requests in a row the resolver window is rebuilt.
@@ -140,6 +142,7 @@ impl Default for ExtractorBridge {
             cache: Mutex::new(HashMap::new()),
             max_kbps: AtomicU32::new(0),
             silent: AtomicU32::new(0),
+            opened: AtomicU64::new(0),
         }
     }
 }
@@ -227,8 +230,23 @@ impl ExtractorBridge {
             .background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled)
             .on_page_load(|w, p| crate::windows::hidden_page_log(&w, &p))
             .build()?;
+        self.opened.fetch_add(1, Ordering::AcqRel);
         crate::windows::hidden_console_to_stdout(&window);
         Ok(window)
+    }
+
+    /// A resolver page that never came up is closed, so the next song opens a
+    /// fresh one; left there, every song waited for it in vain until a restart.
+    /// Not when another song has opened a new one meanwhile.
+    fn close_unready(&self, app: &AppHandle, opened: u64) {
+        let _one_at_a_time = WINDOW_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        if *self.ready_tx.borrow() || self.opened.load(Ordering::Acquire) != opened {
+            return;
+        }
+        if let Some(window) = app.get_webview_window("extractor") {
+            log::warn!("resolver window closed: the next song opens a fresh one");
+            let _ = window.destroy();
+        }
     }
 
     /// The plan's bitrate cap in kbps (0: none), for the diagnostic log.
@@ -274,6 +292,7 @@ impl ExtractorBridge {
             log::error!("resolve {video_id}: resolver window could not open: {e:?}");
             return Err(e);
         }
+        let opened = self.opened.load(Ordering::Acquire);
         let mut ready = self.ready_tx.subscribe();
         if !*ready.borrow() {
             tokio::time::timeout(READY_TIMEOUT, ready.wait_for(|r| *r))
@@ -281,6 +300,7 @@ impl ExtractorBridge {
                 .map_err(|_| {
                     log::error!("resolve {video_id}: resolver window never became ready (timeout)");
                     crate::interface::resolver_failed(app);
+                    self.close_unready(app, opened);
                     AppError::Timeout
                 })?
                 .map_err(|_| AppError::Internal)?;

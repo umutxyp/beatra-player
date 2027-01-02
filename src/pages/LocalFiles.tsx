@@ -141,6 +141,9 @@ export function LocalFiles() {
   const order = useMemo(() => (listed ? viewOrder(listed, sort, "", lang) : []), [listed, sort, lang])
   const shown = useMemo(() => (listed ? (sort ? order.map((i) => listed[i]) : listed) : null), [listed, order, sort])
 
+  // With a filter typed in, a song found plays where it stands among all of them, which go on from there.
+  const whole = useMemo(() => (tracks && !openNow && filter.trim() ? (sort ? viewOrder(tracks, sort, "", lang).map((i) => tracks[i]) : tracks) : undefined), [tracks, openNow, filter, sort, lang])
+
   const context: PlayContext = openNow ? { type: "local", name: openNow.name } : { type: "local", name: t.localFiles }
   const meta = useMemo(() => (tracks ? [plural(t.songCount, tracks.length), totalLength(tracks, t)].filter(Boolean).join(" · ") : ""), [tracks, t])
   const playable = (tab === "songs" || openNow) && !!shown?.length
@@ -203,7 +206,7 @@ export function LocalFiles() {
         )}
         <TrackListHeader sort={sort} onSort={(by) => setSort(by ? nextSort(sort, by) : null)} />
         {shown?.length ? (
-          <TrackList tracks={shown} context={`local:${openNow?.key ?? "all"}`} playContext={context} />
+          <TrackList tracks={shown} whole={whole} context={`local:${openNow?.key ?? "all"}`} playContext={context} />
         ) : (
           <div className="empty">{fill(t.noFilterMatches, { q: filter.trim() })}</div>
         )}

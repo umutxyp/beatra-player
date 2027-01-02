@@ -578,6 +578,14 @@ pub async fn auth_status(app: AppHandle, state: State<'_, AppState>) -> AppResul
     }
 }
 
+/// Who was signed in last time, from the profile kept for offline: no keychain
+/// and no server, so the window does not stay empty while `auth_status` waits
+/// for them. None when nobody was; `auth_status` has the last word either way.
+#[tauri::command(async)]
+pub fn auth_last(state: State<'_, AppState>) -> Option<Value> {
+    state.auth.read_account()
+}
+
 #[tauri::command]
 pub async fn auth_sign_in(app: AppHandle, window: tauri::WebviewWindow, state: State<'_, AppState>) -> AppResult<AuthStatus> {
     let listener = TcpListener::bind(("127.0.0.1", 0)).await?;

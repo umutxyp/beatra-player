@@ -6,7 +6,7 @@
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
-use symphonia::core::codecs::audio::well_known::CODEC_ID_OPUS;
+use symphonia::core::codecs::audio::well_known::{CODEC_ID_MP3, CODEC_ID_OPUS};
 use symphonia::core::codecs::audio::{AudioDecoder, AudioDecoderOptions};
 use symphonia::core::errors::{Error as SymError, SeekErrorKind};
 use symphonia::core::formats::probe::Hint;
@@ -175,6 +175,9 @@ pub struct SymphoniaSource {
     pending: Option<Packet>,
     /// The demuxer has read to the end of the file.
     ended: bool,
+    /// An MP3 without a length in its header: Symphonia guesses one from the
+    /// first frames and marks everything after it as padding. It is played.
+    guessed_end: bool,
     /// What it was opened from, to start afresh (see `seek`).
     media: Media,
     waiting: Arc<AtomicBool>,
@@ -240,6 +243,7 @@ impl SymphoniaSource {
             .ok_or_else(|| SourceError::Unsupported("no audio codec parameters".into()))?
             .clone();
         let time_base = track.time_base;
+        let guessed_end = params.codec == CODEC_ID_MP3 && track.padding.is_none();
         let (decoder, rate, codec) = if params.codec == CODEC_ID_OPUS {
             let head = params.extra_data.as_deref().unwrap_or_default();
             let opus = Opus::new(head, time_base, track.delay)?;
@@ -288,6 +292,7 @@ impl SymphoniaSource {
             bad_packets: 0,
             pending: None,
             ended: false,
+            guessed_end,
             media: media.clone(),
             waiting,
         };
@@ -310,7 +315,13 @@ impl SymphoniaSource {
         loop {
             match self.format.next_packet() {
                 Ok(Some(p)) if p.track_id != self.track_id => {}
-                Ok(Some(p)) => return Ok(Some(p)),
+                Ok(Some(mut p)) => {
+                    if self.guessed_end {
+                        p.dur = p.dur.saturating_add(p.trim_end);
+                        p.trim_end = symphonia::core::units::Duration::ZERO;
+                    }
+                    return Ok(Some(p));
+                }
                 Ok(None) | Err(SymError::ResetRequired) => break,
                 Err(SymError::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof && failure_of(&e).is_none() => break,
                 Err(e) => return Err(sym_error(e, &self.abort)),
@@ -660,6 +671,31 @@ pub mod tests {
             let rest = decode_all(&mut src).len() / 2;
             assert!((rest as f64 / 44100.0 - 0.5).abs() < slack, "{path:?}: {rest} frames after the seek");
         }
+    }
+
+    /// An MP3 without a length in its header (old encoders, cut files): the
+    /// guess from its first frames is too short when the song gets quieter, and
+    /// what came after it was thrown away.
+    #[test]
+    fn an_mp3_without_a_length_plays_to_its_end() {
+        // Noise for five seconds, then nearly silent: a high bitrate first, a low one after.
+        let out = std::env::temp_dir().join(format!("beatra-mp3-guess-{}.mp3", std::process::id()));
+        let made = std::process::Command::new("ffmpeg")
+            .args(["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "aevalsrc=if(lt(t\\,5)\\,0.3*(random(0)-0.5)\\,0.001*sin(2*PI*300*t)):s=44100:d=20"])
+            .args(["-c:a", "libmp3lame", "-q:a", "0", "-write_xing", "0", "-id3v2_version", "0"])
+            .arg(&out)
+            .output();
+        if !made.is_ok_and(|m| m.status.success()) {
+            eprintln!("ffmpeg could not make an MP3: skipped");
+            return;
+        }
+        let total = std::fs::metadata(&out).unwrap().len();
+        let m = Media { video_id: "local:test".into(), path: out.clone(), total, mime: "audio/mpeg".into(), cached: true, progress: Arc::new(super::super::source::Complete) };
+        let mut src = SymphoniaSource::open(&m, Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false))).unwrap();
+        let guessed = src.duration().unwrap_or(0.0);
+        let seconds = decode_all(&mut src).len() as f64 / 2.0 / 44100.0;
+        let _ = std::fs::remove_file(&out);
+        assert!((seconds - 20.0).abs() < 0.15, "played {seconds} s of 20 (guessed {guessed})");
     }
 
     /// Opus, as YouTube sends it (WebM, Cues before the music) and as an Ogg

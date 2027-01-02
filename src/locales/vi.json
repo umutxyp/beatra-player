@@ -390,6 +390,10 @@
   "whatsNewNotes": "Ghi chú phát hành đầy đủ",
   "whatsNewDone": "Tiếp tục",
   "news": {
+    "onwardTitle": "Tìm một bài, nghe tiếp đúng gu",
+    "onwardText": "Phát một bài từ Tìm kiếm, nhạc sẽ tiếp tục với cùng nghệ sĩ và các nghệ sĩ tương tự, không phải với các kết quả còn lại.",
+    "eightTitle": "8D thật sự chuyển động",
+    "eightText": "Âm thanh giờ đi trọn từ tai này sang tai kia, còn âm sắc của bài hát vẫn giữ nguyên. Hay nhất khi đeo tai nghe.",
     "tintTitle": "Cửa sổ mang màu của ảnh bìa",
     "tintText": "Mở một danh sách phát, album hay nghệ sĩ, cả cửa sổ, gồm menu và lời bài hát, sẽ mang màu của ảnh bìa. Trang nghệ sĩ giờ mở đầu bằng một bức ảnh lớn.",
     "playerTitle": "Trình phát toàn màn hình mới",

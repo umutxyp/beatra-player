@@ -37,6 +37,7 @@ mod nowplaying_file;
 mod plays;
 mod premium;
 mod presence;
+mod relaunch;
 mod retry_queue;
 mod saved_pages;
 mod settings;
@@ -194,6 +195,7 @@ pub fn run() {
         .invoke_handler({
             let handler: Box<dyn Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync> = Box::new(tauri::generate_handler![
             auth::auth_status,
+            auth::auth_last,
             auth::auth_sign_in,
             auth::auth_cancel_sign_in,
             auth::auth_sign_out,
@@ -484,5 +486,6 @@ fn repair_restart(app: tauri::AppHandle) -> error::AppResult<()> {
         error::AppError::Internal
     })?;
     log::warn!("repair: restarting");
-    app.restart()
+    relaunch::restart(&app);
+    Ok(())
 }

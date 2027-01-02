@@ -8,7 +8,7 @@
 //! samples untouched (not even read), and a change of effect crossfades the
 //! old one into the new one, so neither clicks.
 
-use std::f64::consts::{FRAC_1_SQRT_2, PI};
+use std::f64::consts::{FRAC_1_SQRT_2, PI, SQRT_2};
 
 use super::dsp::{coefficients, BiquadState, Coefs, Kind, Param};
 
@@ -46,13 +46,13 @@ const FADE_FRAMES: usize = 2048;
 const MAX_FADING: usize = 4;
 /// Butterworth: q = 1/√2 (−3.0103 dB in Web Audio's lowpass/highpass Q).
 const BUTTERWORTH_Q: f64 = FRAC_1_SQRT_2;
-/// 8D: how fast the sound circles (Hz).
-const PAN_HZ: f64 = 0.12;
+/// 8D: how fast the sound goes from ear to ear and back (Hz).
+const PAN_HZ: f64 = 0.15;
 /// Turned down a little: a loud song pushed to one side stays clear of the limiter.
 const PAN_LEVEL: f64 = 0.9;
-/// Behind the listener the highs (from here up, Hz) are duller, by this much at full depth (dB).
-const REAR_HZ: f64 = 4000.0;
-const REAR_DB: f64 = 6.0;
+/// 8D: the stereo is brought together this far, and stays so: an instrument
+/// that sits on one side is still heard when the sound is at the other ear.
+const PAN_SIDE: f64 = 0.5;
 /// Concert hall: the reverb is fed from here up (Hz), so the bass stays firm.
 const HALL_HP_HZ: f64 = 150.0;
 /// Vocals down: the bass (on the middle) is kept below this (Hz).
@@ -71,6 +71,7 @@ pub struct Preset {
     pub pre_delay: f64,
 }
 
+#[cfg(test)]
 pub const ROOM: Preset = Preset { room: 0.55, damp: 0.5, pre_delay: 0.0 };
 pub const HALL: Preset = Preset { room: 0.88, damp: 0.35, pre_delay: 0.025 };
 pub const SMALL: Preset = Preset { room: 0.5, damp: 0.7, pre_delay: 0.0 };
@@ -218,35 +219,18 @@ impl Freeverb {
 
 // ── the effects ──────────────────────────────────────────────────────────────
 
-/// Web Audio's StereoPannerNode for a stereo input (the spec's equal-power
-/// panning): one side is turned down and moved into the other.
-#[inline]
-pub fn pan_stereo(l: f64, r: f64, p: f64) -> (f64, f64) {
-    let p = p.clamp(-1.0, 1.0);
-    if p <= 0.0 {
-        let x = (p + 1.0) * PI / 2.0;
-        (l + r * x.cos(), r * x.sin())
-    } else {
-        let x = p * PI / 2.0;
-        (l * x.cos(), r + l * x.sin())
-    }
-}
-
-/// What keeps a song as loud at the side as in the middle: panned, its two
-/// channels add up in one ear (dsp-fx.ts `panLevel`).
-#[inline]
-pub fn pan_level(p: f64) -> f64 {
-    1.0 / (1.0 + (p.abs().min(1.0) * PI / 2.0).sin()).sqrt()
-}
-
+/// 8D: how far to the sides the sound goes (1: all of it in one ear).
 fn pan_depth(a: f64) -> f64 {
-    0.35 + 0.55 * a
+    0.6 + 0.35 * a
 }
 
-/// The dullness behind the head: none in front (phase 0), all of it at the back.
-fn rear_coefs(phase: f64, a: f64, rate: f64) -> Coefs {
-    let back = (1.0 - (2.0 * PI * phase).cos()) / 2.0;
-    coefficients(Kind::HighShelf, REAR_HZ, -REAR_DB * pan_depth(a) * back, 1.0, rate)
+/// How loud each ear hears the sound at `p` (−1 left … 0 in the middle … 1
+/// right): equal power, so it is as loud at the side as in the middle. Only
+/// the two levels move; the sound itself is the same all the way round.
+#[inline]
+pub fn pan_gains(p: f64) -> (f64, f64) {
+    let (sin, cos) = ((p.clamp(-1.0, 1.0) + 1.0) * PI / 4.0).sin_cos();
+    (SQRT_2 * cos, SQRT_2 * sin)
 }
 
 /// Brings the two sides together: `side` 1 is the stereo as it was, 0 mono.
@@ -280,7 +264,7 @@ fn sane(states: &mut [BiquadState]) {
 /// One effect with its own state.
 enum Proc {
     Off,
-    EightD { phase: f64, rear: Coefs, state: [BiquadState; 2], verb: Box<Freeverb> },
+    EightD { phase: f64 },
     Hall { hp: Coefs, state: [BiquadState; 1], verb: Box<Freeverb> },
     Wide,
     Karaoke { lp: Coefs, state: [BiquadState; 1] },
@@ -295,7 +279,7 @@ impl Proc {
         let af = a as f64;
         match mode {
             Mode::Off => Proc::Off,
-            Mode::EightD => Proc::EightD { phase: 0.0, rear: rear_coefs(0.0, af, r), state: Default::default(), verb: Box::new(Freeverb::new(rate, ROOM)) },
+            Mode::EightD => Proc::EightD { phase: 0.0 },
             Mode::Hall => Proc::Hall { hp: butterworth(Kind::HighPass, HALL_HP_HZ, r), state: Default::default(), verb: Box::new(Freeverb::new(rate, HALL)) },
             Mode::Wide => Proc::Wide,
             Mode::Karaoke => Proc::Karaoke { lp: butterworth(Kind::LowPass, KARAOKE_LP_HZ, r), state: Default::default() },
@@ -315,10 +299,6 @@ impl Proc {
     /// The filters follow the amount (every FX_STEP frames).
     fn update(&mut self, a: f32, rate: f64) {
         match self {
-            Proc::EightD { phase, rear, state, .. } => {
-                *rear = rear_coefs(*phase, a as f64, rate);
-                sane(state);
-            }
             Proc::Hall { state, .. } | Proc::Karaoke { state, .. } => sane(state),
             Proc::Lofi { applied, hp, lp, state } => {
                 if *applied != a {
@@ -340,10 +320,6 @@ impl Proc {
 
     fn reset_state(&mut self) {
         match self {
-            Proc::EightD { state, verb, .. } => {
-                *state = Default::default();
-                verb.clear();
-            }
             Proc::Hall { state, verb, .. } => {
                 *state = Default::default();
                 verb.clear();
@@ -354,7 +330,8 @@ impl Proc {
                 *state = Default::default();
                 verb.clear();
             }
-            Proc::Off | Proc::Wide => {}
+            // (8D goes on from where it is: a seek does not throw the sound to another ear.)
+            Proc::Off | Proc::Wide | Proc::EightD { .. } => {}
         }
     }
 
@@ -363,17 +340,14 @@ impl Proc {
     fn tick(&mut self, l: f64, r: f64, a: f64, rate: f64) -> (f64, f64) {
         match self {
             Proc::Off => (l, r),
-            Proc::EightD { phase, rear, state, verb } => {
-                let wet = 0.10 + 0.15 * a;
-                let p = pan_depth(a) * (2.0 * PI * *phase).sin();
-                let level = PAN_LEVEL * pan_level(p);
-                let (pl, pr) = pan_stereo(state[0].process(rear, l), state[1].process(rear, r), p);
+            Proc::EightD { phase } => {
+                let (gl, gr) = pan_gains(pan_depth(a) * (2.0 * PI * *phase).sin());
                 *phase += PAN_HZ / rate;
                 if *phase >= 1.0 {
                     *phase -= 1.0;
                 }
-                let (vl, vr) = verb.tick((l + r) * 0.5);
-                (level * pl + wet * vl, level * pr + wet * vr)
+                let (l, r) = narrow(l, r, PAN_SIDE);
+                (PAN_LEVEL * gl * l, PAN_LEVEL * gr * r)
             }
             Proc::Hall { hp, state, verb } => {
                 // The share of the hall grows, the loudness stays.
@@ -789,31 +763,51 @@ mod tests {
     }
 
     #[test]
-    fn eight_d_pans_along_the_formula() {
-        let mut fx = Effects::new(RATE);
-        fx.set(Mode::EightD, 60.0, RATE);
-        // L = −R: the mono input of the reverb is 0, so only the panner is heard.
-        let n = RATE as usize * 9;
-        let mut buf = [0.5f32, -0.5].repeat(n);
-        run(&mut fx, &mut buf);
-        let depth = 0.35 + 0.55 * 0.6f32 as f64;
-        for i in (FADE_FRAMES..n).step_by(997) {
-            let p = depth * (2.0 * PI * 0.12 * i as f64 / RATE as f64).sin();
-            let (x, left) = if p <= 0.0 { (p + 1.0, true) } else { (p, false) };
-            let (gl, gr) = ((x * PI / 2.0).cos(), (x * PI / 2.0).sin());
-            let (l, r) = if left { (0.5 - 0.5 * gl, -0.5 * gr) } else { (0.5 * gl, -0.5 + 0.5 * gr) };
-            // As loud at the side as in the middle. (The highs behind the head: nothing of a constant.)
-            let level = 0.9 / (1.0 + (p.abs() * PI / 2.0).sin()).sqrt();
-            let (l, r) = (l * level, r * level);
-            assert!((buf[i * 2] as f64 - l).abs() < 1e-3, "frame {i}: {} vs {l}", buf[i * 2]);
-            assert!((buf[i * 2 + 1] as f64 - r).abs() < 1e-3, "frame {i}: {} vs {r}", buf[i * 2 + 1]);
+    fn eight_d_goes_from_ear_to_ear_and_leaves_the_sound_alone() {
+        for (amount, side_db) in [(0.0, 8.0), (60.0, 15.0), (100.0, 25.0)] {
+            let mut fx = Effects::new(RATE);
+            fx.set(Mode::EightD, amount, RATE);
+            // Two rounds of a low and a high tone, each on its own side.
+            let n = (RATE as f64 * 2.0 / PAN_HZ) as usize;
+            let tone = |hz: f64, i: usize| 0.3 * (2.0 * PI * hz * i as f64 / RATE as f64).sin();
+            let mut buf: Vec<f32> = (0..n).flat_map(|i| [(tone(200.0, i) + 0.2 * tone(8000.0, i)) as f32, (0.2 * tone(200.0, i) + tone(8000.0, i)) as f32]).collect();
+            run(&mut fx, &mut buf);
+            // How much of a tone an ear hears over 50 ms.
+            let part = |at: usize, ch: usize, hz: f64| {
+                let w = RATE as usize / 20;
+                let (mut re, mut im) = (0.0, 0.0);
+                for i in at..at + w {
+                    let (s, c) = (2.0 * PI * hz * i as f64 / RATE as f64).sin_cos();
+                    re += buf[i * 2 + ch] as f64 * c;
+                    im += buf[i * 2 + ch] as f64 * s;
+                }
+                2.0 * re.hypot(im) / w as f64
+            };
+            let db = |v: f64| 20.0 * v.log10();
+            let (mut most_right, mut most_left, mut loud) = (f64::MIN, f64::MIN, Vec::new());
+            let mut tone_of = [Vec::new(), Vec::new()];
+            for at in (RATE as usize / 2..n - RATE as usize / 20).step_by(RATE as usize / 10) {
+                let low = [part(at, 0, 200.0), part(at, 1, 200.0)];
+                let high = [part(at, 0, 8000.0), part(at, 1, 8000.0)];
+                // Left and right as the ear compares them: both tones together.
+                let ear = |c: usize| low[c].powi(2) + high[c].powi(2);
+                most_right = most_right.max(10.0 * (ear(1) / ear(0)).log10());
+                most_left = most_left.max(10.0 * (ear(0) / ear(1)).log10());
+                loud.push(10.0 * (ear(0) + ear(1)).log10());
+                for c in 0..2 {
+                    tone_of[c].push(db(high[c] / low[c]));
+                }
+            }
+            assert!(most_right > side_db && most_left > side_db, "{amount}: {most_left:.1} dB left, {most_right:.1} dB right");
+            let spread = |v: &[f64]| v.iter().fold(f64::MIN, |a, b| a.max(*b)) - v.iter().fold(f64::MAX, |a, b| a.min(*b));
+            // The highs against the lows never change in an ear, nor the loudness: nothing but where it comes from.
+            assert!(spread(&tone_of[0]) < 0.2 && spread(&tone_of[1]) < 0.2, "{amount}: the tone moves {:.2} / {:.2} dB", spread(&tone_of[0]), spread(&tone_of[1]));
+            assert!(spread(&loud) < 0.2, "{amount}: the loudness moves {:.2} dB", spread(&loud));
         }
-        // Centre, hard left and hard right of the panner itself.
-        assert_eq!(pan_stereo(0.3, 0.7, 0.0), (0.3 + 0.7 * (PI / 2.0).cos(), 0.7));
-        let (l, r) = pan_stereo(0.3, 0.7, -1.0);
-        assert!((l - 1.0).abs() < 1e-12 && r.abs() < 1e-12);
-        let (l, r) = pan_stereo(0.3, 0.7, 1.0);
-        assert!(l.abs() < 1e-12 && (r - 1.0).abs() < 1e-12);
+        let (l, r) = pan_gains(0.0);
+        assert!((l - 1.0).abs() < 1e-12 && (r - 1.0).abs() < 1e-12);
+        let (l, r) = pan_gains(1.0);
+        assert!(l.abs() < 1e-12 && (r - SQRT_2).abs() < 1e-12);
     }
 
     /// The first nonzero samples of the ROOM reverb's impulse response at

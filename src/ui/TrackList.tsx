@@ -3,6 +3,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "rea
 import { useStore } from "../lib/store"
 import { appearanceStore } from "../lib/theme"
 import { formatTime, trackKey } from "../lib/format"
+import { queueFor } from "../lib/queue-core"
 import { fill, plural, useT } from "../lib/i18n"
 import { followRows, type Sort, type SortBy } from "../lib/collection-core"
 import type { Track } from "../lib/types"
@@ -50,6 +51,8 @@ export function TrackList({
   showArt = true,
   context,
   playContext,
+  single,
+  whole,
   onPlayTrack,
   indexes,
   onReorder,
@@ -61,6 +64,10 @@ export function TrackList({
   context: string
   /** What the list is (a playlist, an artist…), shown as where the music plays from. */
   playContext?: PlayContext
+  /** Songs found, not a list to listen to: the one pressed plays alone and the radio goes on from it (queue-core.ts). */
+  single?: boolean
+  /** The list these are a part of (a filter is typed in): it goes on from the song pressed. */
+  whole?: Track[]
   /** A row was started (not paused): the search page reports which result was played. */
   onPlayTrack?: (track: Track, index: number) => void
   /**
@@ -191,18 +198,19 @@ export function TrackList({
   }, [tracks, currentKey, rowH])
 
   // The latest of everything the rows' actions need, read when they run.
-  const latest = useRef({ tracks, currentKey, onPlayTrack, onReorder, onRemove, saved, keyOf, selected, selectable, rowH, playContext })
-  latest.current = { tracks, currentKey, onPlayTrack, onReorder, onRemove, saved, keyOf, selected, selectable, rowH, playContext }
+  const latest = useRef({ tracks, currentKey, onPlayTrack, onReorder, onRemove, saved, keyOf, selected, selectable, rowH, playContext, single, whole })
+  latest.current = { tracks, currentKey, onPlayTrack, onReorder, onRemove, saved, keyOf, selected, selectable, rowH, playContext, single, whole }
   const actions = useMemo<RowActions>(
     () => ({
       play(i) {
-        const { tracks, currentKey, onPlayTrack, playContext } = latest.current
+        const { tracks, currentKey, onPlayTrack, playContext, single, whole } = latest.current
         const track = tracks[i]
         if (!track) return
         if (currentKey === trackKey(track) && currentTrack()) toggle()
         else {
           onPlayTrack?.(track, i)
-          playTracks(tracks, i, { context: playContext })
+          const queue = queueFor(tracks, i, { single, whole, isLocal: (x) => !!x.localId })
+          playTracks(queue.tracks, queue.index, { context: playContext })
         }
       },
       // Shift: from the last chosen row to this one; Cmd/Ctrl: this one in or out.

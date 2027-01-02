@@ -390,6 +390,10 @@
   "whatsNewNotes": "Alle Versionshinweise",
   "whatsNewDone": "Weiter",
   "news": {
+    "onwardTitle": "Einen Song suchen, Passendes hören",
+    "onwardText": "Spielst du einen Song aus der Suche, geht es mit demselben Künstler und ähnlichen weiter, nicht mit den übrigen Treffern.",
+    "eightTitle": "8D, das sich wirklich bewegt",
+    "eightText": "Der Klang wandert jetzt ganz von einem Ohr zum anderen, und der Song behält seinen eigenen Ton. Am besten mit Kopfhörern.",
     "tintTitle": "Das Fenster nimmt die Farbe des Covers an",
     "tintText": "Öffnest du eine Playlist, ein Album oder einen Künstler, nimmt das ganze Fenster samt Menüs und Songtexten die Farben des Covers an. Künstlerseiten beginnen jetzt mit einem großen Foto.",
     "playerTitle": "Ein neuer Vollbild-Player",

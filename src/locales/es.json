@@ -390,6 +390,10 @@
   "whatsNewNotes": "Notas de la versión completas",
   "whatsNewDone": "Continuar",
   "news": {
+    "onwardTitle": "Busca una canción y sigue en su línea",
+    "onwardText": "Pon una canción desde la búsqueda y la música sigue con el mismo artista y otros parecidos, no con el resto de los resultados.",
+    "eightTitle": "Un 8D que se mueve de verdad",
+    "eightText": "El sonido viaja ahora por completo de un oído al otro y la canción conserva su timbre. Mejor con auriculares.",
     "tintTitle": "La ventana toma el color de la portada",
     "tintText": "Abre una playlist, un álbum o un artista y toda la ventana, con los menús y la letra, toma los colores de la portada. Las páginas de artista ahora empiezan con una foto grande.",
     "playerTitle": "Un nuevo reproductor a pantalla completa",

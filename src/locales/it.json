@@ -390,6 +390,10 @@
   "whatsNewNotes": "Note di rilascio complete",
   "whatsNewDone": "Continua",
   "news": {
+    "onwardTitle": "Cerchi un brano, il resto gli somiglia",
+    "onwardText": "Avvia un brano dalla ricerca e la musica continua con lo stesso artista e con artisti simili, non con gli altri risultati.",
+    "eightTitle": "Un 8D che si muove davvero",
+    "eightText": "Ora il suono passa del tutto da un orecchio all’altro e il brano mantiene il suo timbro. Il massimo è in cuffia.",
     "tintTitle": "La finestra prende il colore della copertina",
     "tintText": "Apri una playlist, un album o un artista e tutta la finestra, menu e testi compresi, prende i colori della copertina. Le pagine degli artisti ora si aprono con una grande foto.",
     "playerTitle": "Un nuovo lettore a schermo intero",

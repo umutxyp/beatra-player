@@ -1,5 +1,5 @@
 import { listen } from "@tauri-apps/api/event"
-import { ipc, errorCode } from "../lib/ipc"
+import { ipc, errorCode, type AudioStatus } from "../lib/ipc"
 import { devlog } from "../lib/devlog"
 import { AudioEngine } from "./engine"
 import { BandQueue } from "../lib/beat-core"
@@ -283,6 +283,8 @@ export class NativeEngine implements PlaybackEngine {
 /** localStorage override for testing: "web" or "native". */
 const OVERRIDE_KEY = "beatra.audioEngine"
 const STATUS_TIMEOUT_MS = 5000
+/** Asking an engine that was given up once more: not long enough to hold a song up. */
+const RECOVER_TIMEOUT_MS = 1000
 
 /**
  * The engine the player uses: the native one when the system has a working
@@ -303,6 +305,11 @@ export class HybridEngine implements PlaybackEngine {
   private listeners = new Set<Listener>()
   private captureListener: ((msg: CaptureMessage) => void) | null = null
   private last: { url: string; opts: LoadOptions } | null = null
+  /** An Opus file failed it this session: AAC from then on. */
+  private opusFailed = false
+  /** It was given up (no output, or no answer in time): asked again before the next song. */
+  private lookAgain = false
+  private looking: Promise<void> | null = null
   private handedOff = false
   private volume: number | null = null
   private trackGain: number | null = null
@@ -332,35 +339,72 @@ export class HybridEngine implements PlaybackEngine {
       return
     }
     try {
-      const native = new NativeEngine()
-      await native.ready
-      let timer = 0
-      const timeout = new Promise<null>((resolve) => (timer = window.setTimeout(() => resolve(null), STATUS_TIMEOUT_MS)))
-      const status = await Promise.race([ipc.audioStatus(), timeout])
-      clearTimeout(timer)
+      const status = await this.status(STATUS_TIMEOUT_MS)
       if (!status) {
+        this.lookAgain = true
         devlog.warn(`audio engine: web (the native engine did not answer within ${STATUS_TIMEOUT_MS / 1000} s)`)
         return
       }
       if (!status.available) {
+        this.lookAgain = !status.disabled
         devlog.info("audio engine: web (native", status.disabled ? "off" : `output unavailable: ${status.error ?? "no device"}`, ")")
         return
       }
-      this.native = native
-      this.nativeOk = true
-      this.nativeOpus = status.opus === true
-      this.current = native
-      native.on((t) => this.fromNative(t))
-      native.onCapture((msg) => this.captureListener?.(msg))
-      if (this.volume !== null) native.setVolume(this.volume)
-      if (this.trackGain !== null) native.setTrackGain(this.trackGain)
-      if (this.eq) native.setEq(...this.eq)
-      if (this.fx) native.setFx(...this.fx)
-      if (this.speed) native.setSpeed(...this.speed)
-      devlog.info(`audio engine: native · ${status.device ?? "default output"} · ${status.rate} Hz · ${status.channels} ch · ${status.format ?? ""}`)
+      // A page loaded afresh (its process ended): the song of before still plays in
+      // the engine, which this page knows nothing of.
+      await ipc.audioStop().catch(() => undefined)
+      this.current = await this.adopt(status)
     } catch (e) {
       devlog.warn("audio engine: web (native status failed:", errorCode(e), ")")
     }
+  }
+
+  private async status(withinMs: number): Promise<AudioStatus | null> {
+    let timer = 0
+    const timeout = new Promise<null>((resolve) => (timer = window.setTimeout(() => resolve(null), withinMs)))
+    try {
+      return await Promise.race([ipc.audioStatus(), timeout])
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  /** The native engine plays from the next song on, set as the web engine is. */
+  private async adopt(status: AudioStatus): Promise<NativeEngine> {
+    let native = this.native
+    if (!native) {
+      const made = new NativeEngine()
+      await made.ready
+      made.on((t) => this.fromNative(t))
+      made.onCapture((msg) => this.captureListener?.(msg))
+      native = this.native = made
+    }
+    this.nativeOk = true
+    this.nativeOpus = status.opus === true && !this.opusFailed
+    this.lookAgain = false
+    if (this.volume !== null) native.setVolume(this.volume)
+    if (this.trackGain !== null) native.setTrackGain(this.trackGain)
+    if (this.eq) native.setEq(...this.eq)
+    if (this.fx) native.setFx(...this.fx)
+    if (this.speed) native.setSpeed(...this.speed)
+    devlog.info(`audio engine: native · ${status.device ?? "default output"} · ${status.rate} Hz · ${status.channels} ch · ${status.format ?? ""}`)
+    return native
+  }
+
+  /**
+   * Before a song is fetched (which codec depends on the engine): when the
+   * native engine was given up, its output may be back (headphones plugged in
+   * again, the sound service restarted). Without this the web engine played
+   * on until the app was restarted.
+   */
+  async recover(): Promise<void> {
+    await this.ready
+    if (this.nativeOk || !this.lookAgain) return
+    this.looking ??= this.status(RECOVER_TIMEOUT_MS)
+      .then(async (status) => void (status?.available && (await this.adopt(status))))
+      .catch(() => undefined)
+      .finally(() => (this.looking = null))
+    await this.looking
   }
 
   /** The codec to fetch: Opus for the native engine with no bitrate cap (Premium), else AAC; the web engine: what the web view plays best (codec.ts). */
@@ -399,6 +443,7 @@ export class HybridEngine implements PlaybackEngine {
   /** The native output failed: the web engine carries the song on from the same spot. */
   private async handOff(native: NativeEngine) {
     this.nativeOk = false
+    this.lookAgain = true
     const last = this.last
     if (!last || this.handedOff) {
       this.emit("error")
@@ -440,12 +485,16 @@ export class HybridEngine implements PlaybackEngine {
         // this song again as AAC.
         devlog.warn("audio engine:", opts.videoId ?? url, "Opus could not be decoded natively → AAC from now on")
         this.nativeOpus = false
+        this.opusFailed = true
         this.native.stop()
         throw new Error(OPUS_UNSUPPORTED)
       }
       if (code !== "unsupported" && code !== "audio_output") throw e
       devlog.warn("audio engine:", opts.videoId ?? url, code === "unsupported" ? "is in a format the native engine cannot decode" : "has no native output", "→ web engine")
-      if (code === "audio_output") this.nativeOk = false
+      if (code === "audio_output") {
+        this.nativeOk = false
+        this.lookAgain = true
+      }
       this.native.stop()
       this.current = this.web
       await this.web.load(url, { ...opts, fadeSec: 0 })

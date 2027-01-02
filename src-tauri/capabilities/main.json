@@ -12,6 +12,7 @@
     "core:window:allow-is-maximized",
     "core:window:allow-is-fullscreen",
     "allow-auth-status",
+    "allow-auth-last",
     "allow-yt-fetch",
     "allow-auth-sign-in",
     "allow-auth-cancel-sign-in",

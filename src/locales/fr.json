@@ -390,6 +390,10 @@
   "whatsNewNotes": "Notes de version complètes",
   "whatsNewDone": "Continuer",
   "news": {
+    "onwardTitle": "Cherche un titre, la suite lui ressemble",
+    "onwardText": "Lance un titre depuis la recherche : la musique continue avec le même artiste et des artistes proches, pas avec le reste des résultats.",
+    "eightTitle": "Un 8D qui bouge vraiment",
+    "eightText": "Le son voyage maintenant entièrement d’une oreille à l’autre, et le titre garde son timbre. À écouter au casque.",
     "tintTitle": "La fenêtre prend la couleur de la pochette",
     "tintText": "Ouvre une playlist, un album ou un artiste : toute la fenêtre, menus et paroles compris, prend les couleurs de la pochette. Les pages d'artiste s'ouvrent désormais sur une grande photo.",
     "playerTitle": "Un nouveau lecteur plein écran",

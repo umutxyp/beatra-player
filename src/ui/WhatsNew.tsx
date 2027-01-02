@@ -29,6 +29,13 @@ interface Highlight {
 
 const RELEASES: { version: string; highlights: (t: Dict) => Highlight[] }[] = [
   {
+    version: "0.3.30",
+    highlights: (t) => [
+      { icon: <Radio size={22} />, title: t.news.onwardTitle, text: t.news.onwardText },
+      { icon: <Sliders size={22} />, title: t.news.eightTitle, text: t.news.eightText },
+    ],
+  },
+  {
     version: "0.3.29",
     highlights: (t) => [
       { icon: <Palette size={22} />, title: t.news.tintTitle, text: t.news.tintText },

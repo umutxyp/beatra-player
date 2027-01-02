@@ -10,7 +10,7 @@ import { Art, usePresence } from "./common"
 import { NOW_PLAYING_MS } from "./motion"
 import { ArtistLink } from "./Cards"
 import { Close, Focus, Heart, More, Radio, Sparkle } from "./icons"
-import { openFocusMode } from "./FocusMode"
+import { focusStore, openFocusMode } from "./FocusMode"
 import { featuresStore } from "../analysis/features"
 import { KEY_NAMES } from "../analysis/analyze"
 import { fill } from "../lib/i18n"
@@ -247,6 +247,13 @@ function CoverPicture({ art, name, onSharp }: { art: string | null; name: string
   )
 }
 
+/** The music plays and this is seen: under focus mode, which covers it, the light and the record rest. */
+function usePlayingInView() {
+  const playing = useStore(playerStore, (s) => s.playing)
+  const focus = useStore(focusStore)
+  return playing && !focus
+}
+
 /**
  * The cover without a frame: it fills its half of the window to the edges and
  * melts into the backdrop towards the lyrics and the title (two masks, one in
@@ -254,7 +261,7 @@ function CoverPicture({ art, name, onSharp }: { art: string | null; name: string
  * (ui/coverMotion.ts).
  */
 function MeltCover({ track, art, light = BACKDROP_DEFAULT }: { track: Track; art: string | null; light?: number }) {
-  const playing = useStore(playerStore, (s) => s.playing)
+  const playing = usePlayingInView()
   const aura = useRef<HTMLDivElement>(null)
   const none = useRef<HTMLDivElement>(null)
   useCoverGlow("glow", playing, trackKey(track), aura, none)
@@ -283,7 +290,7 @@ function MeltCover({ track, art, light = BACKDROP_DEFAULT }: { track: Track; art
 function BigCover({ track, art, motion }: { track: Track; art: string | null; motion: CoverMotion }) {
   // Playing or paused only moves the cover: read here, so pressing play does
   // not draw the whole view again (the lyrics, Up next) with it.
-  const playing = useStore(playerStore, (s) => s.playing)
+  const playing = usePlayingInView()
   const [sharp, setSharp] = useState<string | null>(null)
   const near = useRef<HTMLDivElement>(null)
   const far = useRef<HTMLDivElement>(null)

@@ -337,14 +337,18 @@ export const api = {
     return cached(homeKey(locale), { fresh: 3 * MINUTE, keep: 7 * DAY, persist: true }, () => loadHome(locale))
   },
 
-  /** Fresh every time: each request continues from what is queued now. */
-  async radio(seeds: Track[], exclude: string[], count = 6): Promise<Track[]> {
+  /**
+   * Fresh every time: each request continues from what is queued now. The first
+   * song leads; with `mix` all of them count alike (songs to add to a playlist).
+   */
+  async radio(seeds: Track[], exclude: string[], count = 6, opts: { mix?: boolean } = {}): Promise<Track[]> {
     const data = await call("POST", "/api/desktop/v1/radio", {
       body: {
         seeds: seeds.slice(0, 20).map((t) => ({ title: t.title, artist: t.artist, videoId: t.videoId, songId: t.songId, chosen: !t.radio })),
-        exclude: exclude.slice(0, 300),
+        exclude: exclude.slice(-300),
         count,
         locale: langStore.get(),
+        ...(opts.mix ? { mix: true } : {}),
       },
     })
     return normalizeTracks(data?.tracks).map((t) => ({ ...t, radio: true }))

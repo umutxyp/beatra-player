@@ -11,10 +11,11 @@ import { Play } from "./icons"
 import { useRef } from "react"
 import { scrolledRecently } from "../lib/scrolling"
 
-export function TrackCard({ track, list, index, context, playContext }: { track: Track; list: Track[]; index: number; context: string; playContext?: PlayContext }) {
+/** A song in a shelf: it plays alone, and the radio goes on from it (queue-core.ts). */
+export function TrackCard({ track, index, context, playContext }: { track: Track; index: number; context: string; playContext?: PlayContext }) {
   const t = useT()
   // One click anywhere on the card plays it (the artist name still opens the artist).
-  const play = () => playTracks(list, index, { context: playContext })
+  const play = () => playTracks([track], 0, { context: playContext })
   const slid = useRef(false)
   return (
     <div

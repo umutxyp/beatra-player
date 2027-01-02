@@ -27,15 +27,32 @@ pub fn expected_frames(input: u64, in_rate: u32, out_rate: u32) -> u64 {
     ((input as u128 * out_rate as u128 + in_rate as u128 / 2) / in_rate as u128) as u64
 }
 
+/// The filter's table: how many points it has per sample, and what happens
+/// between them. Two ordinary rates are a simple fraction (44.1 to 48 kHz is
+/// 160 for every 147), so every output sample falls on one of that many
+/// points: with exactly those in the table nothing is interpolated, which is
+/// half the work and less noise.
+fn table(in_rate: u32, out_rate: u32) -> (usize, SincInterpolationType) {
+    let (mut a, mut b) = (in_rate, out_rate);
+    while b != 0 {
+        (a, b) = (b, a % b);
+    }
+    match out_rate / a {
+        points @ 1..=640 => (points as usize, SincInterpolationType::Nearest),
+        _ => (256, SincInterpolationType::Linear),
+    }
+}
+
 impl Resampler {
     pub fn new(in_rate: u32, out_rate: u32) -> Self {
         let ratio = if in_rate == 0 { 1.0 } else { out_rate as f64 / in_rate as f64 };
         let inner = if in_rate == out_rate || in_rate == 0 || out_rate == 0 {
             None
         } else {
+            let (points, between) = table(in_rate, out_rate);
             let params = SincInterpolationParameters::new(128, WindowFunction::BlackmanHarris2)
-                .oversampling_factor(256)
-                .interpolation(SincInterpolationType::Linear);
+                .oversampling_factor(points)
+                .interpolation(between);
             match Async::<f32>::new_sinc(ratio, 1.0, &params, CHUNK, 2, FixedAsync::Input) {
                 Ok(r) => Some(r),
                 Err(e) => {
@@ -179,6 +196,59 @@ mod tests {
                 let (out, r) = run(a, b, frames, &[333, 1024, 7, 4096]);
                 assert_eq!((out.len() / 2) as u64, expected_frames(frames as u64, a, b), "{a} → {b}, {frames} frames");
                 assert_eq!(r.totals().1, expected_frames(frames as u64, a, b));
+            }
+        }
+    }
+
+    /// What is left once the tone itself is taken out, against the tone, in dB.
+    fn noise_db(in_rate: u32, out_rate: u32, hz: f64) -> f64 {
+        let w = |rate: u32| 2.0 * std::f64::consts::PI * hz / rate as f64;
+        let input: Vec<f32> = (0..in_rate as usize).flat_map(|i| [((w(in_rate) * i as f64).sin() * 0.5) as f32; 2]).collect();
+        let (mut r, mut out) = (Resampler::new(in_rate, out_rate), Vec::new());
+        r.push(&input, &mut out);
+        r.finish(&mut out);
+        let left: Vec<f64> = out.iter().step_by(2).map(|v| *v as f64).collect();
+        let (from, to) = (out_rate as usize / 10, out_rate as usize * 9 / 10);
+        let n = (to - from) as f64;
+        // The tone at this frequency that fits best (least squares), whatever the number of periods.
+        let (mut ss, mut cc, mut sc, mut vs, mut vc) = (0.0, 0.0, 0.0, 0.0, 0.0);
+        for (i, v) in left.iter().enumerate().take(to).skip(from) {
+            let (s, c) = (w(out_rate) * i as f64).sin_cos();
+            ss += s * s;
+            cc += c * c;
+            sc += s * c;
+            vs += v * s;
+            vc += v * c;
+        }
+        let det = ss * cc - sc * sc;
+        let (s, c) = ((vs * cc - vc * sc) / det, (vc * ss - vs * sc) / det);
+        let rest: f64 = left
+            .iter()
+            .enumerate()
+            .take(to)
+            .skip(from)
+            .map(|(i, v)| {
+                let (sin, cos) = (w(out_rate) * i as f64).sin_cos();
+                (v - s * sin - c * cos).powi(2)
+            })
+            .sum::<f64>()
+            / n;
+        10.0 * (rest / ((s * s + c * c) / 2.0)).log10()
+    }
+
+    #[test]
+    fn ordinary_rates_need_no_interpolation_and_stay_clean() {
+        assert_eq!(table(44100, 48000).0, 160);
+        assert_eq!(table(48000, 44100).0, 147);
+        assert_eq!(table(44100, 192000).0, 640);
+        assert!(matches!(table(44100, 48000).1, SincInterpolationType::Nearest));
+        // Rates without a small fraction between them keep the interpolated table.
+        assert!(matches!(table(44100, 47999).1, SincInterpolationType::Linear));
+        for (a, b) in [(44100, 48000), (48000, 44100), (44100, 96000), (22050, 48000), (44100, 192000), (44100, 47999)] {
+            for hz in [1000.0, 9000.0] {
+                let db = noise_db(a, b, hz);
+                let limit = if matches!(table(a, b).1, SincInterpolationType::Nearest) { -130.0 } else { -115.0 };
+                assert!(db < limit, "{a} → {b}, {hz} Hz: {db:.1} dB");
             }
         }
     }

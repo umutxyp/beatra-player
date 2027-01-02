@@ -38,7 +38,7 @@ import { ImportDialog } from "./ui/ImportDialog"
 import { StopSubscriptionDialog } from "./ui/SubscriptionSetting"
 import { AlertCircle, CheckCircle } from "./ui/states"
 import { shortcutKey } from "./lib/keys-core"
-import { FocusMode, toggleFocusMode } from "./ui/FocusMode"
+import { FocusMode, focusStore, toggleFocusMode } from "./ui/FocusMode"
 
 export function App() {
   // The last line of defence: without it a failure anywhere blanked the
@@ -64,7 +64,13 @@ function Root() {
   const ready = useStore(authStore, (a) => a.ready)
   const signedIn = useStore(authStore, (a) => a.signedIn)
   useEffect(startAnnouncements, [])
-  if (!ready) return null
+  // Not known yet who is signed in: the window can be moved and closed meanwhile.
+  if (!ready)
+    return (
+      <div data-tauri-drag-region style={{ height: "100vh" }}>
+        <WindowControls />
+      </div>
+    )
   if (!signedIn) return <Welcome />
   return <Main />
 }
@@ -155,6 +161,7 @@ function Main() {
   const nowOpen = useStore(uiStore, (s) => s.nowPlaying)
   const hasTrack = useStore(playerStore, (s) => s.index >= 0)
   const covered = nowOpen && hasTrack
+  const focus = useStore(focusStore)
   useShortcuts()
   const mainRef = useRef<HTMLElement>(null)
   useContainerWidthFallback(mainRef)
@@ -166,7 +173,7 @@ function Main() {
   const page = useMemo(() => pageFor(route), [route])
 
   return (
-    <div className="shell">
+    <div className="shell" data-focus={focus || undefined}>
       <SidebarPart inert={covered} />
       <main className="main" ref={mainRef} inert={covered}>
         {/* A page that fails leaves the rest of the window (and the music) alone; another page starts afresh. */}

@@ -390,6 +390,10 @@
   "whatsNewNotes": "Catatan rilis lengkap",
   "whatsNewDone": "Lanjutkan",
   "news": {
+    "onwardTitle": "Cari satu lagu, lanjut yang senada",
+    "onwardText": "Putar lagu dari Pencarian dan musik berlanjut dengan artis yang sama dan yang mirip, bukan dengan sisa hasil pencarian.",
+    "eightTitle": "8D yang benar-benar bergerak",
+    "eightText": "Suara kini berpindah penuh dari satu telinga ke telinga lain, dan warna suara lagunya tetap sama. Paling pas dengan headphone.",
     "tintTitle": "Jendela mengikuti warna sampul",
     "tintText": "Buka playlist, album, atau artis, dan seluruh jendela, termasuk menu dan lirik, mengikuti warna sampulnya. Halaman artis kini dibuka dengan foto besar.",
     "playerTitle": "Pemutar layar penuh yang baru",

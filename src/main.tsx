@@ -29,7 +29,7 @@ async function start() {
 
   const { createRoot } = await import("react-dom/client")
   const { App } = await import("./App")
-  const { detectPlatform, loadSettings, refreshAuth } = await import("./lib/app")
+  const { authStore, detectPlatform, loadSettings, startAuth } = await import("./lib/app")
   const { applyAudioSettings } = await import("./player/player")
 
   document.documentElement.dataset.platform = detectPlatform()
@@ -80,7 +80,7 @@ async function start() {
 
   // Everything is there and ran; from here on it waits for the settings and the sign-in.
   interfaceStage("running")
-  void Promise.allSettled([loadSettings().then(applyAudioSettings), refreshAuth()]).then(async () => {
+  void Promise.allSettled([loadSettings().then(applyAudioSettings), startAuth()]).then(async () => {
     // Settings decide the appearance from here on (with "From artwork", the playing song's cover).
     const [{ playerStore }, { settingsStore }] = await Promise.all([import("./player/player"), import("./lib/app")])
     const cover = () => {
@@ -99,7 +99,15 @@ async function start() {
     installAppearance(settingsStore, { get: cover, subscribe: playerStore.subscribe })
     const root = document.getElementById("root")!
     createRoot(root).render(<App />)
-    reportDrawn(root)
+    // Until it is known who is signed in the window is empty: that is not the app drawn yet.
+    if (authStore.get().ready) reportDrawn(root)
+    else {
+      const off = authStore.subscribe(() => {
+        if (!authStore.get().ready) return
+        off()
+        reportDrawn(root)
+      })
+    }
     void import("./lib/deeplink").then((d) => d.installDeepLinks())
     // ListenBrainz, Last.fm and the now playing file: they report only while turned on.
     void import("./lib/integrations").then((m) => m.startIntegrations())

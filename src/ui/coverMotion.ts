@@ -39,6 +39,9 @@ export function wantMeter(user: object, on: boolean) {
   void ipc.audioMeter(want).catch(() => {})
 }
 
+/** The glow is drawn this far apart at least (30 times a second, a little less so that no frame is missed by a hair). */
+const FRAME_MS = 30
+
 /**
  * The light in the cover's own colours behind the big cover in Now Playing:
  * where the frameless cover ("glow") melts into the backdrop, and around the
@@ -50,7 +53,9 @@ export function wantMeter(user: object, on: boolean) {
  * little with the drums. The light stays quiet on purpose: seen, not looked at.
  *
  * The loop runs only while the view is open, the music plays and the window is
- * in view; it then eases the light back to rest and stops. While the listener
+ * in view; it then eases the light back to rest and stops. It draws 30 times a
+ * second at most: on light this soft more is not seen, and drawing it is what
+ * Now Playing costs (a screen of 144 Hz drew it 144 times). While the listener
  * scrolls (the lyrics, the songs up next) it rests too, so every frame goes to
  * the scrolling, and it picks the music up again after. "still" runs nothing
  * here. `song`: another one is measured afresh.
@@ -76,17 +81,18 @@ export function useCoverGlow(motion: CoverMotion, playing: boolean, song: string
       show(near.current, 0.4 + g.body * 0.16 + g.kick * 0.12, 1 + g.body * 0.02 + g.kick * 0.02)
       show(far.current, 0.26 + g.body * 0.14 + g.kick * 0.07, 1 + g.body * 0.04 + g.kick * 0.03)
     }
-    // A modest device draws the glow at 30 frames a second.
-    const minDt = powerStore.get() === "lite" ? 30 : 0
+    // The screen's own frames, for the watch on how the device copes: the cap is ours.
+    let lastFrame = last
     const tick = (now: number) => {
       frame = 0
+      if (running && powerStore.get() !== "lite") watchFrame(now - lastFrame)
+      lastFrame = now
       const dt = now - last
-      if (dt < minDt) {
+      if (dt < FRAME_MS) {
         frame = requestAnimationFrame(tick)
         return
       }
       last = now
-      if (running && !minDt) watchFrame(dt)
       const g = running ? f.step(meter.bands(performance.now()), dt) : f.decay(dt)
       draw(g)
       // On while playing; once stopped, only until the glow is back at rest.
@@ -94,7 +100,7 @@ export function useCoverGlow(motion: CoverMotion, playing: boolean, song: string
     }
     const start = () => {
       if (!frame) {
-        last = performance.now()
+        last = lastFrame = performance.now()
         frame = requestAnimationFrame(tick)
       }
     }
