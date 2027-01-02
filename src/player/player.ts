@@ -497,8 +497,8 @@ async function loadLocal(track: Track, token: number, opts: { autoplay?: boolean
   loadingBehindAd = true
   const [native, info] = await Promise.all([nativeAvailable(), localIpc.track(id).catch(() => null)])
   await adOver()
-  loadingBehindAd = false
   if (token !== loadToken) return
+  loadingBehindAd = false
   if (!native) throw new Error(LOCAL_NEEDS_NATIVE)
   // No longer in the library: moved, deleted, or its folder was removed.
   if (!info) throw new Error("local_missing")
