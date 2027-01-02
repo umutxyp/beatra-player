@@ -3,8 +3,8 @@
 //! page looks the name up in its list of headphones (src/lib/headphones.ts),
 //! so their correction (enhance.rs) can come on by itself.
 
-use cpal::traits::{DeviceTrait, HostTrait};
-use cpal::{DeviceDescription, DeviceId, DeviceType, InterfaceType};
+use cpal::traits::DeviceTrait;
+use cpal::{DeviceDescription, DeviceType, InterfaceType};
 use serde::Serialize;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -30,11 +30,13 @@ pub struct OutputInfo {
 /// The longest name passed on.
 const MAX_NAME: usize = 160;
 
-pub fn look(id: &str) -> Option<OutputInfo> {
-    let parsed = id.parse::<DeviceId>().ok()?;
-    let device = cpal::default_host().device_by_id(&parsed)?;
+/// Asked by the device thread as it opens the output, which holds the device
+/// already: on Windows, cpal's devices do not outlive the thread that first
+/// asked for one, so no other thread looks them up for this.
+pub fn of(device: &cpal::Device) -> Option<OutputInfo> {
+    let id = device.id().ok()?;
     let about = device.description().ok()?;
-    let (kind, apple_model) = system_says(parsed.id()).unwrap_or((kind_of(&about), None));
+    let (kind, apple_model) = system_says(id.id()).unwrap_or((kind_of(&about), None));
     Some(OutputInfo { id: id.to_string(), name: about.name().trim().chars().take(MAX_NAME).collect(), kind, apple_model })
 }
 
@@ -122,15 +124,5 @@ mod tests {
         assert_eq!(mac_kind(code(b"hdmi"), None, "x"), Kind::Speakers);
         assert_eq!(mac_kind(code(b"blue"), None, "x"), Kind::Unknown);
         assert_eq!(mac_kind(code(b"usb "), None, "x"), Kind::Unknown);
-    }
-
-    /// The machine's own output, when it has one.
-    #[test]
-    fn this_computers_output() {
-        let Some(id) = cpal::default_host().default_output_device().and_then(|d| d.id().ok()) else { return };
-        let info = look(&id.to_string());
-        eprintln!("{info:?}");
-        assert!(info.is_some_and(|i| !i.name.is_empty()));
-        assert_eq!(look("nonsense"), None);
     }
 }

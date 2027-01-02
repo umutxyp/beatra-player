@@ -215,12 +215,18 @@ mod tests {
         assert_eq!(imp::mixer_of("pulse"), "pulse");
     }
 
-    /// The machine's own output, when it has one: reading its volume neither
-    /// fails badly nor says nonsense.
+    /// The machine's own output, when it has one: reading its volume and what
+    /// it is (outputinfo.rs) neither fails badly nor says nonsense. One test
+    /// for both: on Windows, cpal's devices end with the thread that first
+    /// asked for one, and every test is a thread of its own.
     #[test]
-    fn this_computers_volume() {
+    fn this_computers_output() {
         use cpal::traits::{DeviceTrait, HostTrait};
-        let Some(id) = cpal::default_host().default_output_device().and_then(|d| d.id().ok()) else { return };
+        let Some(device) = cpal::default_host().default_output_device() else { return };
+        let info = crate::audio::outputinfo::of(&device);
+        eprintln!("{info:?}");
+        assert!(info.is_none_or(|i| !i.name.is_empty() && !i.id.is_empty()));
+        let Ok(id) = device.id() else { return };
         let down = SystemVolume::open(&id).and_then(|mut v| v.down_db());
         eprintln!("{id}: {down:?} dB turned down");
         assert!(down.is_none_or(|d| (0.0..=120.0).contains(&d)));

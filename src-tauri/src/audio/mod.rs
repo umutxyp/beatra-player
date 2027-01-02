@@ -457,10 +457,9 @@ pub async fn audio_devices(engine: State<'_, AudioEngine>, app_state: State<'_, 
 /// The output the music comes out of now, described well enough to recognise
 /// headphones by (src/lib/headphones.ts). Stays on this computer.
 #[tauri::command(async)]
-pub async fn audio_output_info(engine: State<'_, AudioEngine>) -> AppResult<Option<outputinfo::OutputInfo>> {
+pub fn audio_output_info(engine: State<'_, AudioEngine>) -> Option<outputinfo::OutputInfo> {
     let status = engine.device_status(Duration::ZERO);
-    let Some(id) = status.id.filter(|_| status.available) else { return Ok(None) };
-    tauri::async_runtime::spawn_blocking(move || outputinfo::look(&id)).await.map_err(|_| AppError::Internal)
+    status.info.filter(|_| status.available)
 }
 
 #[derive(Serialize)]

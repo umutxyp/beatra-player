@@ -225,6 +225,9 @@ pub struct DeviceStatus {
     pub channels: u16,
     pub format: Option<String>,
     pub error: Option<String>,
+    /// What the output is (outputinfo.rs).
+    #[serde(skip)]
+    pub info: Option<super::outputinfo::OutputInfo>,
 }
 
 pub type StatusCell = Arc<(Mutex<DeviceStatus>, Condvar)>;
@@ -361,8 +364,9 @@ fn open_device(preferred: Option<&str>, errors: &SyncSender<DeviceMsg>, sink: &d
     let buffer = stream.buffer_size().map(|b| format!(", buffer {b} frames")).unwrap_or_default();
     let which = if chosen { "chosen" } else { "default" };
     log::info!("audio: {which} output device \"{name}\" opened: {rate} Hz, {channels} channels, {format}{buffer}");
+    let info = super::outputinfo::of(&device);
     if let Ok(mut s) = status.0.lock() {
-        *s = DeviceStatus { tried: true, available: true, device: Some(name.clone()), id: id.as_ref().map(|id| id.to_string()), rate, channels, format: Some(format.to_string()), error: None };
+        *s = DeviceStatus { tried: true, available: true, device: Some(name.clone()), id: id.as_ref().map(|id| id.to_string()), rate, channels, format: Some(format.to_string()), error: None, info };
     }
     status.1.notify_all();
     sink.link(OutputLink { producer, shared: shared.clone(), rate, device: name.clone(), id: id.as_ref().map(|id| id.to_string()) });
