@@ -2925,29 +2925,12 @@ html[data-platform="windows"] .side-body {
   font-size: 11.5px;
   color: var(--text-3);
 }
-.lyrics-timing .lt-label {
-  margin: 0 4px 0 6px;
-  white-space: nowrap;
-}
 /* In the side panel's title row, beside the close button. */
 .side-head-tools {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
-}
-/* Now Playing: the tabs on one side, the timing on the other. */
-.now-tabs-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-shrink: 0;
-  padding-right: 14px;
-}
-html[dir="rtl"] .now-tabs-row {
-  padding-right: 0;
-  padding-left: 14px;
 }
 .lyrics-timing .icon-btn {
   width: 24px;
@@ -3504,8 +3487,7 @@ html[data-platform="linux"] .now-view > .now-from {
 .now-view .right .lyrics .line.active {
   color: #fff;
 }
-.now-view .right .lyrics .source,
-.now-view .lyrics-timing {
+.now-view .right .lyrics .source {
   color: rgba(255, 255, 255, 0.6);
 }
 /* Above the faded bottom edge of the list. */
@@ -6287,13 +6269,19 @@ html[data-platform="macos"] .welcome {
 .dialog.shortcuts-sheet {
   width: min(680px, 100%);
 }
+/* Two columns of about the same height, one where the window is narrow. */
 .shortcut-groups {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-  gap: 6px 28px;
+  columns: 270px 2;
+  column-gap: 28px;
+}
+.shortcut-group {
+  break-inside: avoid;
+  padding-bottom: 6px;
 }
 .shortcut-group h3 {
-  margin: 8px 0 4px;
+  /* Padding, not margin: that is dropped at the top of the second column. */
+  margin: 0 0 4px;
+  padding-top: 8px;
   font-size: 11.5px;
   font-weight: 600;
   text-transform: uppercase;

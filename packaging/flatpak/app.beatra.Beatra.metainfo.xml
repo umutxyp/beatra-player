@@ -115,6 +115,7 @@
           <li>Going back in a song near its end no longer stops it, and skipping quickly no longer brings an older song back</li>
           <li>The Discord status is there at once when you switch it on again, and a Beatra link to a paused song plays it</li>
           <li>Signing in with another account starts at Home, and the ad notice stays behind open windows</li>
+          <li>The full-window player shows the lyrics alone; their timing is set in the lyrics panel</li>
         </ul>
       </description>
       <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.33</url>

@@ -68,6 +68,8 @@ function groups(t: Dict): { title: string; items: Item[] }[] {
       items: [
         { label: s.queue, combos: [["Q"]] },
         { label: s.lyrics, combos: [["J"]] },
+        { label: t.lyricsEarlier, combos: [["["]] },
+        { label: t.lyricsLater, combos: [["]"]] },
         { label: s.focusMode, combos: [["F"]] },
         { label: s.shortcuts, combos: [[m, "/"], ["?"]] },
         { label: s.close, combos: [[s.keyEsc]] },

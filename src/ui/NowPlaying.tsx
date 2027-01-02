@@ -5,7 +5,7 @@ import { useT } from "../lib/i18n"
 import { artworkAt, cachedImage, trackKey } from "../lib/format"
 import { playerStore, like, jumpTo } from "../player/player"
 import { setNowPlaying, uiStore, menuStore, openTrackMenu } from "./ui"
-import { ContextLink, LyricsTimingBar, LyricsView } from "./Panels"
+import { ContextLink, LyricsView } from "./Panels"
 import { Art, usePresence } from "./common"
 import { NOW_PLAYING_MS } from "./motion"
 import { ArtistLink } from "./Cards"
@@ -149,17 +149,13 @@ export function NowPlaying() {
         </div>
       </div>
       <div className="right">
-        <div className="now-tabs-row">
-          <div className="now-tabs" role="tablist" aria-label={t.nowPlaying}>
-            <button type="button" role="tab" id="now-tab-lyrics" aria-controls="now-pane" aria-selected={tab === "lyrics"} className={tab === "lyrics" ? "on" : ""} onClick={() => setTab("lyrics")} onKeyDown={tabKeys}>
-              {t.lyrics}
-            </button>
-            <button type="button" role="tab" id="now-tab-next" aria-controls="now-pane" aria-selected={tab === "next"} className={tab === "next" ? "on" : ""} onClick={() => setTab("next")} onKeyDown={tabKeys}>
-              {t.upNext}
-            </button>
-          </div>
-          {/* Lyrics running early or late for this song (synced lyrics only). */}
-          {tab === "lyrics" && <LyricsTimingBar />}
+        <div className="now-tabs" role="tablist" aria-label={t.nowPlaying}>
+          <button type="button" role="tab" id="now-tab-lyrics" aria-controls="now-pane" aria-selected={tab === "lyrics"} className={tab === "lyrics" ? "on" : ""} onClick={() => setTab("lyrics")} onKeyDown={tabKeys}>
+            {t.lyrics}
+          </button>
+          <button type="button" role="tab" id="now-tab-next" aria-controls="now-pane" aria-selected={tab === "next"} className={tab === "next" ? "on" : ""} onClick={() => setTab("next")} onKeyDown={tabKeys}>
+            {t.upNext}
+          </button>
         </div>
         {/* Keyed: the other tab starts at its top, not where this one was scrolled to. */}
         <div key={tab} className="now-pane scroll" id="now-pane" role="tabpanel" aria-labelledby={tab === "lyrics" ? "now-tab-lyrics" : "now-tab-next"}>

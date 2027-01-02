@@ -59,7 +59,7 @@ To sign out, open **Settings → Account** and click **Sign out**. If you sign o
 - **Queue**: use **Play next** or **Add to queue** on any song. Open the queue from the player bar: it shows **Next in queue** (what you added), **Next from** the list you started, **Autoplay** and this session's **History**. Drag songs to reorder them. **Shuffle** and **Repeat** are in the player bar.
 - **Playing from**: the queue and Now Playing show where the music comes from (a playlist, an artist, a mix or a search); click it to go back there.
 - **Radio**: when your queue runs out, the radio keeps going with recommendations. You can also start it from a song with **Start radio**. It prefers songs whose tempo and key follow on smoothly from the one before. It follows the songs you chose yourself, not its own picks.
-- **Lyrics**: shown for songs that have them, time-synced where available. Click a line to jump to it. If the lyrics run early or late, use **Timing** (−0.5 s / +0.5 s, or the **[** and **]** keys) to shift them for that song.
+- **Lyrics**: shown for songs that have them, time-synced where available. Click a line to jump to it. If the lyrics run early or late, shift them for that song with **−** and **+** at the top of the lyrics panel (half a second each time), or with the **[** and **]** keys.
 - **Now playing**: open the full-window view from the player bar.
 - **Focus mode** (F): A full-screen clock with your music. Theme: **Cover** · **Mountain dawn** · **City at night** · **Milky Way** · **Flip clock** · **Minimal** · **Your picture**
 - **Mini player**: a small window for when you want the music out of the way; it also shows the lyric line being sung. Turn on **Keep the mini player on top** in **Settings → General** to keep it above other windows.

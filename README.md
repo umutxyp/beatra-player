@@ -174,9 +174,10 @@ Everything Beatra does, by topic. Click one to open it.
 <details>
 <summary><b>On the screen</b>: lyrics, focus mode, look, settings, 30 languages</summary>
 
-- **Lyrics** – time-synced where available, in a full-window Now Playing view;
-  click a line to jump there, and shift the timing per song if it is off. The
-  cover fills its side of the window without a frame and melts into its own
+- **Lyrics** – time-synced where available, in a panel beside the page or in a
+  full-window Now Playing view; click a line to jump there, and shift the timing
+  per song if it is off (− and + in the panel, or the [ and ] keys). In the full
+  window the cover fills its side without a frame and melts into its own
   colours, with large lyrics beside it; or have it framed, or spinning like a
   record.
 - **Focus mode** – the whole screen becomes a big clock with the date and the

@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { useStore, useVisibleStore } from "../lib/store"
 import { fill, langStore, useT, type Dict } from "../lib/i18n"
 import { api, isOfflineError } from "../lib/api"
-import { authStore, navigate, type Route } from "../lib/app"
+import { authStore, dismissToast, navigate, toast, type Route } from "../lib/app"
 import { trackKey } from "../lib/format"
 import { useSongTint } from "../lib/page-tint"
 import type { Lyrics, Track } from "../lib/types"
@@ -83,7 +83,7 @@ export function SidePanel() {
             {view === "queue" ? t.queue : t.lyrics}
           </h3>
           <div className="side-head-tools">
-            {view === "lyrics" && <LyricsTimingBar compact />}
+            {view === "lyrics" && <LyricsTimingBar />}
             <button className="icon-btn" aria-label={t.close} onClick={() => uiStore.set((s) => ({ ...s, panel: null }))}>
               <Close size={16} />
             </button>
@@ -599,6 +599,39 @@ function useLyricsOffset(): { key: string; offset: number } {
   return { key, offset: getLyricsOffset(key) }
 }
 
+/** "−0.5 s" in the app's language. */
+function offsetText(t: Dict, lang: string, offset: number): string {
+  const sec = `${offset > 0 ? "+" : offset < 0 ? "−" : ""}${Math.abs(offset).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`
+  return fill(t.lyricsOffsetValue, { sec })
+}
+
+/**
+ * [ and ]: the lines come earlier or later, wherever the focus is while synced
+ * lyrics are on screen (AltGr types the two on some layouts). Not while typing,
+ * nor under a dialog, a menu or focus mode. Now Playing has no timing control,
+ * so a notice says where the timing stands.
+ */
+function useLyricsTimingKeys(on: boolean, songKey: string) {
+  const t = useT()
+  const lang = useStore(langStore)
+  useEffect(() => {
+    if (!on || !songKey) return
+    let notice = 0
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.key !== "[" && e.key !== "]") || e.metaKey || (e.ctrlKey && !e.altKey) || e.defaultPrevented) return
+      if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable], [role=combobox], [role=menu], [role=listbox]")) return
+      if (document.querySelector("[role=dialog][aria-modal=true], .focus-view")) return
+      e.preventDefault()
+      nudgeLyricsOffset(songKey, e.key === "[" ? -OFFSET_STEP : OFFSET_STEP)
+      if (!uiStore.get().nowPlaying) return
+      dismissToast(notice)
+      notice = toast(`${t.lyricsTiming} · ${offsetText(t, lang, getLyricsOffset(songKey))}`)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [on, songKey, t, lang])
+}
+
 export function LyricsView() {
   const t = useT()
   const { lyrics, loading, failed } = useLyrics()
@@ -633,8 +666,7 @@ export function LyricsView() {
   // What the listener does to the list (the wheel, a swipe, the scroll bar,
   // the scroll keys), not the list following the song, pauses the following.
   const hasSynced = !!synced
-  const offsetKeyRef = useRef(offsetKey)
-  offsetKeyRef.current = offsetKey
+  useLyricsTimingKeys(!!synced?.length, offsetKey)
   useEffect(() => {
     const list = box.current?.closest<HTMLElement>(".scroll")
     if (!list || !hasSynced) return
@@ -648,12 +680,6 @@ export function LyricsView() {
       if (e.target === list) hold()
     }
     const onKey = (e: KeyboardEvent) => {
-      // [ and ]: the lines come earlier or later (AltGr types them on some layouts).
-      if ((e.key === "[" || e.key === "]") && !e.metaKey && !(e.ctrlKey && !e.altKey) && !e.defaultPrevented) {
-        e.preventDefault()
-        nudgeLyricsOffset(offsetKeyRef.current, e.key === "[" ? -OFFSET_STEP : OFFSET_STEP)
-        return
-      }
       if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key) && !(e.target instanceof HTMLButtonElement && e.key === " ")) hold()
     }
     list.addEventListener("wheel", hold, { passive: true })
@@ -737,34 +763,26 @@ const Minus = ({ size = 14 }: { size?: number }) => (
 )
 
 /**
- * Lyrics running early or late for this song: −0.5 s, reset, +0.5 s (or [ and ]
- * in the lyrics). Kept per song on this computer (src/lib/lyricsOffset.ts).
- * Shown beside the lyrics (the side panel's title, Now Playing's tabs), out of
- * the scrolling list, and only for synced lyrics. `compact`: no "Timing" word.
+ * Lyrics running early or late for this song: −0.5 s, reset, +0.5 s (or [ and ],
+ * useLyricsTimingKeys). Kept per song on this computer (src/lib/lyricsOffset.ts).
+ * Shown in the side panel's title, out of the scrolling list, and only for
+ * synced lyrics. Now Playing has the keys alone: nothing beside its large words.
  */
-export function LyricsTimingBar({ compact = false }: { compact?: boolean }) {
+function LyricsTimingBar() {
   const t = useT()
   const lang = useStore(langStore)
   // The same cached answer the lyrics view has (no second request).
   const { lyrics } = useLyrics()
   const { key: songKey, offset } = useLyricsOffset()
   if (!songKey || !lyrics?.synced?.length) return null
-  const sec = `${offset > 0 ? "+" : offset < 0 ? "−" : ""}${Math.abs(offset).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`
-  const value = fill(t.lyricsOffsetValue, { sec })
+  const value = offsetText(t, lang, offset)
   return (
     <div
       className={`lyrics-timing ${offset ? "shifted" : ""}`}
       role="group"
       aria-label={t.lyricsTiming}
       title={t.lyricsTimingHint}
-      onKeyDown={(e) => {
-        if ((e.key === "[" || e.key === "]") && !e.metaKey && !(e.ctrlKey && !e.altKey)) {
-          e.preventDefault()
-          nudgeLyricsOffset(songKey, e.key === "[" ? -OFFSET_STEP : OFFSET_STEP)
-        }
-      }}
     >
-      {!compact && <span className="lt-label">{t.lyricsTiming}</span>}
       <button type="button" className="icon-btn" aria-label={t.lyricsEarlier} title={`${t.lyricsEarlier} ([)`} aria-keyshortcuts="[" onClick={() => nudgeLyricsOffset(songKey, -OFFSET_STEP)}>
         <Minus size={14} />
       </button>
