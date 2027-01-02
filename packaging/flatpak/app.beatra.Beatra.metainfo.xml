@@ -108,6 +108,17 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.33" date="2027-01-02">
+      <description>
+        <p>A round of fixes: seeking, downloads, covers, Discord and switching accounts.</p>
+        <ul>
+          <li>Going back in a song near its end no longer stops it, and skipping quickly no longer brings an older song back</li>
+          <li>The Discord status is there at once when you switch it on again, and a Beatra link to a paused song plays it</li>
+          <li>Signing in with another account starts at Home, and the ad notice stays behind open windows</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.33</url>
+    </release>
     <release version="0.3.32" date="2027-01-02">
       <description>
         <p>Sound enhancement is on from the start and takes much less off the level, the offline cache starts at a size that fits your disk, and Settings says more about Beatra.</p>
