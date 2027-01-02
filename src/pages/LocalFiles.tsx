@@ -3,7 +3,7 @@ import { useStore } from "../lib/store"
 import { fill, plural, useT, langStore, type Dict } from "../lib/i18n"
 import { shuffle } from "../lib/format"
 import { fold, nextSort, totalMinutes, viewOrder, type Sort } from "../lib/collection-core"
-import { navigate } from "../lib/app"
+import { openSettings } from "../lib/app"
 import type { Track } from "../lib/types"
 import type { LocalTrack } from "../lib/ipc"
 import { playTracks, type PlayContext } from "../player/player"
@@ -236,7 +236,7 @@ export function LocalFiles() {
               <button className="btn" disabled={scanning} onClick={rescanLocal}>
                 {t.localScanAgain}
               </button>
-              <button className="icon-btn" aria-label={t.localManageFolders} title={t.localManageFolders} onClick={() => navigate({ name: "settings" })}>
+              <button className="icon-btn" aria-label={t.localManageFolders} title={t.localManageFolders} onClick={() => openSettings("localFiles")}>
                 <Gear size={17} />
               </button>
               {!!tracks && tracks.length > 1 && (

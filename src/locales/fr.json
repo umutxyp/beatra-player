@@ -411,6 +411,8 @@
     "credit": "Mesures : AutoEq"
   },
   "news": {
+    "roomTitle": "Les paramètres dans leur propre fenêtre",
+    "roomText": "Les paramètres s’ouvrent maintenant par-dessus la page en cours, avec toutes les sections sur le côté. Ferme-les et tu te retrouves là où tu en étais.",
     "fullerTitle": "Un son plein, même à faible volume",
     "fullerText": "L’optimisation du son ramène les basses et les aigus que tes oreilles perdent à faible volume. Elle reste désactivée tant que tu ne l’actives pas dans Paramètres → Audio.",
     "tunedTitle": "Réglé pour ton casque",

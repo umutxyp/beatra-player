@@ -411,6 +411,8 @@
     "credit": "Metingen: AutoEq"
   },
   "news": {
+    "roomTitle": "Instellingen in een eigen venster",
+    "roomText": "Instellingen openen nu boven de pagina waar je bent, met alle onderdelen aan de zijkant. Sluit je ze, dan ben je weer precies waar je was.",
     "fullerTitle": "Vol geluid, ook als het zacht staat",
     "fullerText": "Geluidsoptimalisatie haalt de bas en de hoge tonen terug die je oren bij laag volume missen. Dit staat uit tot je het aanzet via Instellingen → Audio.",
     "tunedTitle": "Afgestemd op je koptelefoon",

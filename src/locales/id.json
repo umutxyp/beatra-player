@@ -411,6 +411,8 @@
     "credit": "Pengukuran: AutoEq"
   },
   "news": {
+    "roomTitle": "Pengaturan di jendelanya sendiri",
+    "roomText": "Pengaturan kini terbuka di atas halaman yang sedang kamu buka, dengan semua bagian di samping. Tutup, dan kamu kembali tepat di tempat semula.",
     "fullerTitle": "Suara tetap penuh di volume rendah",
     "fullerText": "Penyempurnaan suara mengembalikan bass dan treble yang kurang terdengar di volume rendah. Fitur ini nonaktif sampai kamu mengaktifkannya di Pengaturan → Audio.",
     "tunedTitle": "Disetel untuk headphone-mu",

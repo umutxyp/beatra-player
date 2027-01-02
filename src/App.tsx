@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useStore } from "./lib/store"
 import { useT } from "./lib/i18n"
-import { authStore, navStore, toastStore, goBack, goForward, navigate, currentRoute, dismissToast, holdToasts, type Route, type Toast } from "./lib/app"
+import { authStore, navStore, toastStore, goBack, goForward, navigate, openSettings, currentRoute, dismissToast, holdToasts, type Route, type Toast } from "./lib/app"
 import { toggle, next, previous, seek, timeStore, setVolume, playerStore, like, currentTrack, toggleShuffle, cycleRepeat, toggleMute } from "./player/player"
 import { Sidebar, WindowControls } from "./ui/Shell"
 import { AdNotice } from "./ui/AdNotice"
@@ -14,7 +14,7 @@ import { Welcome } from "./pages/Welcome"
 import { Home } from "./pages/Home"
 import { Search } from "./pages/Search"
 import { Liked, Playlists, PlaylistPage, Recent } from "./pages/Collections"
-import { Settings } from "./pages/Settings"
+import { SettingsWindow } from "./pages/Settings"
 import { UpdateCard } from "./ui/UpdateCard"
 import { startAnnouncements } from "./lib/announcements"
 import { Premium } from "./pages/Premium"
@@ -83,6 +83,7 @@ const PlayerBarPart = memo(PlayerBar)
 const SidePanelPart = memo(SidePanel)
 const NowPlayingPart = memo(NowPlaying)
 const TrackMenuPart = memo(TrackMenu)
+const SettingsWindowPart = memo(SettingsWindow)
 const PlaylistDialogPart = memo(PlaylistDialog)
 const ConfirmDialogPart = memo(ConfirmDialog)
 const ImportDialogPart = memo(ImportDialog)
@@ -112,8 +113,6 @@ function pageFor(route: Route) {
     case "playlist":
       // Keyed: the changes under way, and the list they show, are one playlist's.
       return <PlaylistPage key={route.id} id={route.id} />
-    case "settings":
-      return <Settings />
     case "premium":
       return <Premium />
     case "privacy":
@@ -182,6 +181,7 @@ function Main() {
         </ErrorBoundary>
       </main>
       <SidePanelPart />
+      <SettingsWindowPart />
       <PlaylistDialogPart />
       <ConfirmDialogPart />
       <ImportDialogPart />
@@ -403,14 +403,6 @@ function useShortcuts() {
         goForward()
       } else if (mod && (key === "f" || key === "l" || key === "k")) {
         e.preventDefault()
-        // In Settings (not under Now Playing), ⌘F looks through the settings; ⌘K is still for music.
-        const settings = key === "f" ? document.querySelector<HTMLInputElement>(".main:not([inert]) .settings-search input") : null
-        if (settings) {
-          settings.focus()
-          settings.select()
-          settings.closest(".page")?.scrollTo({ top: 0 })
-          return
-        }
         // On the search page already: it stays, with what was searched for,
         // and its field takes the typing (from over Now Playing too).
         const here = currentRoute()
@@ -422,7 +414,7 @@ function useShortcuts() {
         })
       } else if (mod && key === ",") {
         e.preventDefault()
-        navigate({ name: "settings" })
+        openSettings()
       }
     }
     const onMouse = (e: MouseEvent) => {

@@ -411,6 +411,8 @@
     "credit": "Medições: AutoEq"
   },
   "news": {
+    "roomTitle": "Configurações em uma janela própria",
+    "roomText": "As configurações agora abrem sobre a página em que você está, com todas as seções ao lado. Feche e você continua exatamente de onde estava.",
     "fullerTitle": "Som encorpado, mesmo bem baixinho",
     "fullerText": "O aprimoramento do som traz de volta os graves e os agudos que seus ouvidos perdem em volume baixo. Ele fica desativado até você ativar em Configurações → Áudio.",
     "tunedTitle": "Ajustado aos seus fones",

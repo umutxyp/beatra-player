@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useStore } from "../lib/store"
 import { useT } from "../lib/i18n"
 import { ipc } from "../lib/ipc"
-import { authStore, navStore, navigate, goBack, goForward, currentRoute, detectPlatform, toast } from "../lib/app"
+import { authStore, navStore, navigate, openSettings, goBack, goForward, currentRoute, detectPlatform, toast } from "../lib/app"
 import { myPlaylistsStore, loadMyPlaylists } from "./ui"
 import { openPlaylistMenu } from "./PlaylistMenu"
 import { api, failText } from "../lib/api"
@@ -127,7 +127,7 @@ export function Sidebar({ inert }: { inert?: boolean }) {
       </div>
 
       {user && (
-        <button className="account-chip" onClick={() => navigate({ name: "settings" })}>
+        <button className="account-chip" aria-haspopup="dialog" onClick={() => openSettings()}>
           <Art className="avatar" src={user.avatar} round name={user.name} />
           <div className="meta">
             <div className="name">{user.name}</div>

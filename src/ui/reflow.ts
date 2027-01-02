@@ -60,7 +60,6 @@ const BLOCKS = [
   ".collection-head > *",
   ".collection-head .actions > *",
   ".top-result > *",
-  ".settings-layout > *",
   ".settings > *",
   ".settings .setting > *",
 ].join(", ")

@@ -5,7 +5,7 @@ import { openLink } from "../lib/app"
 import { RELEASES_URL } from "../lib/update"
 import { versionsToShow } from "../lib/versions"
 import { Dialog } from "./Dialog"
-import { Chart, Clock, CloudOff, Discord, Download, Focus, Headphones, LinkIcon, ListMusic, Mic, Note, Palette, Radio, Search, Sliders, Sparkle, Volume } from "./icons"
+import { Chart, Clock, CloudOff, Discord, Download, Focus, Gear, Headphones, LinkIcon, ListMusic, Mic, Note, Palette, Radio, Search, Sliders, Sparkle, Volume } from "./icons"
 import { SpeedFast } from "./fx-icons"
 import { Keyboard } from "./states"
 import { FolderIcon } from "../pages/LocalFiles"
@@ -33,6 +33,7 @@ const RELEASES: { version: string; highlights: (t: Dict) => Highlight[] }[] = [
     highlights: (t) => [
       { icon: <Volume size={22} />, title: t.news.fullerTitle, text: t.news.fullerText },
       { icon: <Headphones size={22} />, title: t.news.tunedTitle, text: t.news.tunedText },
+      { icon: <Gear size={22} />, title: t.news.roomTitle, text: t.news.roomText },
     ],
   },
   {

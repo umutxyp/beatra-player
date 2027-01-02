@@ -257,6 +257,25 @@ export const Headphones = (p: P) => (
     <rect x="16" y="14" width="4.5" height="6.5" rx="1.75" />
   </Svg>
 )
+/** What is kept on the disk. */
+export const Drive = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 13.5 6.4 6a1.6 1.6 0 0 1 1.5-1.1h8.2A1.6 1.6 0 0 1 17.6 6l2.4 7.5" />
+    <rect x="3.5" y="13.5" width="17" height="5.5" rx="1.75" />
+    <path d="M16.8 16.25h.01" />
+  </Svg>
+)
+export const Wrench = (p: P) => (
+  <Svg {...p}>
+    <path d="M14.8 6.4a1 1 0 0 0 0 1.4l1.4 1.4a1 1 0 0 0 1.4 0l3.3-3.3a5.4 5.4 0 0 1-7.1 7.1l-6.2 6.2a1.9 1.9 0 0 1-2.8-2.8l6.2-6.2a5.4 5.4 0 0 1 7.1-7.1z" />
+  </Svg>
+)
+export const Info = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 11.2v5M12 7.9h.01" />
+  </Svg>
+)
 /** Locked (part of Premium): a small padlock. */
 export const Lock = (p: P) => (
   <Svg {...p}>

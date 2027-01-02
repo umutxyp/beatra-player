@@ -152,7 +152,7 @@ export function useSettingsFind(ref: RefObject<HTMLElement | null>, query: strin
 
   // Each new query is read from the top.
   useEffect(() => {
-    ref.current?.closest(".page")?.scrollTo({ top: 0 })
+    ref.current?.closest(".settings-scroll")?.scrollTo({ top: 0 })
   }, [ref, key])
 
   return key && found != null ? found.split(" ").filter(Boolean) : null

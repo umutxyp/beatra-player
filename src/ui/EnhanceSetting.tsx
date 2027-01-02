@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { useStore } from "../lib/store"
 import { fill, langStore, useT } from "../lib/i18n"
 import { ipc, type AudioDevices } from "../lib/ipc"
@@ -88,7 +89,11 @@ export function EnhanceSetting() {
           {headphones && <OutputRow output={s.headphoneOutput ?? null} />}
         </div>
       )}
-      <HeadphoneDialog open={choosing} chosen={s.headphone?.name ?? null} onClose={() => setChoosing(false)} onChoose={(m) => void forHeadphones({ headphone: readHeadphone(m) })} />
+      {/* Over the settings' window, not inside it. */}
+      {createPortal(
+        <HeadphoneDialog open={choosing} chosen={s.headphone?.name ?? null} onClose={() => setChoosing(false)} onChoose={(m) => void forHeadphones({ headphone: readHeadphone(m) })} />,
+        document.querySelector(".shell") ?? document.body,
+      )}
     </>
   )
 }

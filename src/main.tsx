@@ -42,11 +42,13 @@ async function start() {
   if (import.meta.env.DEV && "preview" in document.documentElement.dataset) {
     // #preview/<page>[/<extra>] opens that page, e.g. #preview/playlist, #preview/search/rain
     const [, page, extra] = location.hash.slice(1).split("?")[0].split("/")
-    const { navigate } = await import("./lib/app")
+    const { navigate, openSettings } = await import("./lib/app")
     if (page === "playlist") navigate({ name: "playlist", id: "p0" })
     else if (page === "search") navigate({ name: "search", q: extra ? decodeURIComponent(extra) : undefined })
     else if (page === "release") navigate({ name: "release", id: extra || "1001" })
     else if (page === "artist") navigate({ name: "artist", id: extra || "a00000000000000000000001" })
+    // #preview/settings[/<section>]: its window, over Home.
+    else if (page === "settings") openSettings(extra as never)
     else if (page && page !== "welcome") navigate({ name: page } as never)
     // ?np=1 shows a song in the player bar (paused), for screenshots.
     if (new URLSearchParams(location.hash.split("?")[1] ?? "").get("np")) {

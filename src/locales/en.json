@@ -480,6 +480,8 @@
     "credit": "Measurements: AutoEq"
   },
   "news": {
+    "roomTitle": "Settings in a window of their own",
+    "roomText": "Settings now open over the page you're on, with every section down the side. Close them and you're right where you were.",
     "fullerTitle": "Full sound, even turned down low",
     "fullerText": "Sound enhancement brings back the bass and high notes your ears lose at low volume. It's off until you switch it on in Settings → Audio.",
     "tunedTitle": "Tuned to your headphones",

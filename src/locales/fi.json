@@ -411,6 +411,8 @@
     "credit": "Mittaukset: AutoEq"
   },
   "news": {
+    "roomTitle": "Asetukset omassa ikkunassaan",
+    "roomText": "Asetukset avautuvat nyt avoinna olevan sivun päälle, ja kaikki osiot ovat sivussa. Kun suljet ne, olet juuri siinä missä olit.",
     "fullerTitle": "Täyteläinen ääni myös hiljaa kuunnellessa",
     "fullerText": "Äänenparannus palauttaa bassot ja diskantit, jotka jäävät hiljaa kuunnellessa kuulematta. Se on pois päältä, kunnes laitat sen päälle kohdassa Asetukset → Ääni.",
     "tunedTitle": "Viritetty kuulokkeillesi",

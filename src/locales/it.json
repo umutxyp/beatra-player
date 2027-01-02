@@ -411,6 +411,8 @@
     "credit": "Misurazioni: AutoEq"
   },
   "news": {
+    "roomTitle": "Impostazioni in una finestra tutta loro",
+    "roomText": "Le impostazioni ora si aprono sopra la pagina in cui ti trovi, con tutte le sezioni di lato. Chiudile e sei di nuovo dov’eri.",
     "fullerTitle": "Suono pieno, anche a volume basso",
     "fullerText": "L’ottimizzazione del suono recupera i bassi e gli alti che le tue orecchie perdono a basso volume. È disattivata finché non la attivi in Impostazioni → Audio.",
     "tunedTitle": "Su misura per le tue cuffie",

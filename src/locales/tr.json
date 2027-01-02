@@ -480,6 +480,8 @@
     "credit": "Ölçümler: AutoEq"
   },
   "news": {
+    "roomTitle": "Ayarlar artık kendi penceresinde",
+    "roomText": "Ayarlar artık bulunduğun sayfanın üzerinde açılıyor, bütün bölümler de yanda. Kapattığında kaldığın yerdesin.",
     "fullerTitle": "Ses kısıkken bile dolgun",
     "fullerText": "Ses iyileştirme, kısık seste kulağından kaçan basları ve tizleri geri getiriyor. Başlangıçta kapalı; Ayarlar → Ses'ten açabilirsin.",
     "tunedTitle": "Kulaklığına göre ayarlı",

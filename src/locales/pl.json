@@ -411,6 +411,8 @@
     "credit": "Pomiary: AutoEq"
   },
   "news": {
+    "roomTitle": "Ustawienia we własnym oknie",
+    "roomText": "Ustawienia otwierają się teraz nad stroną, na której jesteś, a wszystkie sekcje są z boku. Po zamknięciu wracasz dokładnie tam, gdzie byłeś.",
     "fullerTitle": "Pełny dźwięk nawet po ściszeniu",
     "fullerText": "Ulepszanie dźwięku przywraca basy i wysokie tony, które przy małej głośności słabo słychać. Jest wyłączone, dopóki nie włączysz go w Ustawienia → Dźwięk.",
     "tunedTitle": "Dźwięk dopasowany do Twoich słuchawek",

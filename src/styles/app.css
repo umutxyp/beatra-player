@@ -248,6 +248,9 @@ html[data-theme="light"] {
   /* The blur's cost grows with its radius on every frame drawn behind the
      glass; past about 30px the frost looks the same. */
   --glass-blur: blur(32px) saturate(180%);
+  /* The page behind the settings' window: out of focus, and dimmed a little (more where there is no blur). */
+  --far-blur: blur(14px);
+  --scrim-far: rgba(0, 0, 0, 0.28);
   /* The player bar. */
   --glass-a-bar: 0.9;
   /* Menus. */
@@ -257,6 +260,8 @@ html[data-theme="light"] {
 }
 html[data-platform="linux"] {
   --glass-blur: none;
+  --far-blur: none;
+  --scrim-far: var(--scrim);
   --glass-a-bar: 1;
   --glass-a-pop: 1;
   --glass-a-sheet: 1;
@@ -264,6 +269,8 @@ html[data-platform="linux"] {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
     --glass-blur: none;
+  --far-blur: none;
+  --scrim-far: var(--scrim);
     --glass-a-bar: 1;
       --glass-a-pop: 1;
     --glass-a-sheet: 1;
@@ -273,6 +280,8 @@ html[data-platform="linux"] {
    the frost, which costs on every frame drawn behind it. */
 html[data-power="lite"] {
   --glass-blur: none;
+  --far-blur: none;
+  --scrim-far: var(--scrim);
   --glass-a-bar: 1;
   --glass-a-pop: 1;
   --glass-a-sheet: 1;
@@ -280,6 +289,8 @@ html[data-power="lite"] {
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --glass-blur: none;
+  --far-blur: none;
+  --scrim-far: var(--scrim);
     --glass-a-bar: 1;
       --glass-a-pop: 1;
     --glass-a-sheet: 1;
@@ -4424,6 +4435,143 @@ html[dir="rtl"] .mood-tile::after {
 
 /* ── Settings (grouped inset lists) ────────────────────────────────────── */
 
+/* A window over the page one is on, which stays behind it out of focus: the
+   sections down its side, one shown at a time (pages/Settings.tsx). Under the
+   dialogs, which open over it. */
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 40px 24px 24px;
+}
+/* The page out of focus and dimmed: fades by its opacity (see .dialog-backdrop). */
+.settings-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--scrim-far);
+  -webkit-backdrop-filter: var(--far-blur);
+  backdrop-filter: var(--far-blur);
+  opacity: 0;
+  transition: opacity 0.24s ease;
+  pointer-events: none;
+}
+.settings-backdrop.open::before {
+  opacity: 1;
+}
+.settings-drag {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 36px;
+}
+/* What moves on the page behind it rests meanwhile. */
+html[data-behind] .main *,
+html[data-behind] .sidebar *,
+html[data-behind] .side-panel * {
+  animation-play-state: paused !important;
+}
+.settings-window {
+  display: grid;
+  grid-template-columns: clamp(172px, 24%, 216px) minmax(0, 1fr);
+  width: min(880px, 100%);
+  height: min(680px, 100%);
+  border-radius: 16px;
+  overflow: hidden;
+  outline: none;
+  background: var(--sheet);
+  box-shadow: var(--pop-ring), var(--shadow-sheet);
+  opacity: 0;
+  transform: scale(0.97) translateY(8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.settings-backdrop.open .settings-window {
+  opacity: 1;
+  transform: none;
+}
+.settings-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 10px 12px;
+  background: rgba(var(--ink-rgb), 0.035);
+  border-inline-end: 0.5px solid var(--hair);
+}
+.settings-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  margin-bottom: 10px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  text-align: start;
+}
+.settings-me .avatar {
+  width: 34px;
+  height: 34px;
+}
+.settings-me .meta {
+  display: grid;
+  min-width: 0;
+}
+.settings-me .name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-me .what {
+  color: var(--text-2);
+  font-size: 11.5px;
+}
+.settings-version {
+  flex: none;
+  min-height: 15px;
+  margin-top: auto;
+  padding: 10px 10px 0;
+  color: var(--text-3);
+  font-size: 11px;
+}
+.settings-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.settings-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 16px 10px 26px;
+}
+html[dir="rtl"] .settings-head {
+  padding: 18px 26px 10px 16px;
+}
+.settings-head h1 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 26px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .settings {
   max-width: 720px;
   min-width: 0;
@@ -4431,39 +4579,70 @@ html[dir="rtl"] .mood-tile::after {
      centres them rather than stretching them or leaving one side empty. */
   margin-inline: auto;
 }
-/* Wide windows: the sections down the side, kept in view (see Responsive),
-   the two together in the middle. */
-.settings-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-content: center;
-  gap: 32px;
+/* One section at a time, its name at the top of the window; a search shows all that it finds, named. */
+.settings[data-section-shown] .settings-group,
+.settings[data-section-shown] .settings-group h2 {
+  display: none;
 }
-/* The search and the sections. In a narrower window only the search is left,
-   on the title's line, at its end: both share the grid's one cell. */
-.settings-side {
-  grid-area: 1 / 1;
-  z-index: 1;
-  align-self: start;
-  width: 100%;
-  max-width: 720px;
-  margin-inline: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  pointer-events: none;
+.settings[data-section-shown="account"] [data-section="account"],
+.settings[data-section-shown="subscription"] [data-section="subscription"],
+.settings[data-section-shown="general"] [data-section="general"],
+.settings[data-section-shown="appearance"] [data-section="appearance"],
+.settings[data-section-shown="playback"] [data-section="playback"],
+.settings[data-section-shown="audio"] [data-section="audio"],
+.settings[data-section-shown="storage"] [data-section="storage"],
+.settings[data-section-shown="localFiles"] [data-section="localFiles"],
+.settings[data-section-shown="integrations"] [data-section="integrations"],
+.settings[data-section-shown="updates"] [data-section="updates"],
+.settings[data-section-shown="troubleshooting"] [data-section="troubleshooting"],
+.settings[data-section-shown="about"] [data-section="about"] {
+  display: block;
+  margin-bottom: 0;
+  animation: settings-in 0.2s ease;
 }
-.settings-side > * {
-  pointer-events: auto;
+/* A small window. */
+@media (max-width: 800px) {
+  .settings .setting {
+    flex-wrap: wrap;
+  }
+  .settings .eq {
+    gap: 2px;
+    padding: 12px 8px;
+  }
+  .settings-head,
+  html[dir="rtl"] .settings-head {
+    padding-inline: 18px 12px;
+  }
+  .settings-scroll {
+    padding-inline: 18px;
+  }
 }
-.settings-layout > .settings {
-  grid-area: 1 / 1;
-  width: 100%;
+@media (max-height: 620px) {
+  .settings-backdrop {
+    padding-block: 36px 16px;
+  }
+  .settings-side .settings-nav button {
+    height: 28px;
+  }
+  .settings-version {
+    display: none;
+  }
+}
+@keyframes settings-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings .settings-group {
+    animation: none !important;
+  }
 }
 .settings-search {
   position: relative;
-  width: min(220px, 48%);
-  margin-top: 2px;
+  flex: none;
+  margin-bottom: 10px;
 }
 .settings-search > svg {
   position: absolute;
@@ -4523,31 +4702,47 @@ html[dir="rtl"] .mood-tile::after {
   background-color: rgba(var(--accent-rgb), 0.28);
 }
 .settings-nav {
-  display: none;
+  display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
+  min-height: 0;
+  /* Room for the focus ring, which the scrolling would cut. */
+  margin: 0 -4px;
+  padding: 2px 4px;
+  overflow-y: auto;
 }
 .settings-nav button {
-  height: 30px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
   padding: 0 10px;
-  border-radius: 6px;
+  border-radius: 8px;
   text-align: start;
-  color: var(--text-2);
-  white-space: nowrap;
+}
+.settings-nav button span {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.settings-nav button:hover {
+.settings-nav button svg {
+  flex: none;
+  color: var(--text-2);
+}
+.settings-nav button:hover,
+.settings-me:hover {
   background: var(--fill);
-  color: var(--text);
 }
-.settings-nav button.on {
+.settings-nav button[aria-current],
+.settings-me[aria-current] {
   background: var(--fill-2);
-  color: var(--text);
+}
+.settings-nav button[aria-current] {
   font-weight: 600;
 }
-.settings-group h2:focus {
-  outline: none;
+.settings-nav button[aria-current] svg {
+  color: var(--accent);
 }
 .eq-block {
   border-top: 0.5px solid var(--hair);
@@ -4571,7 +4766,7 @@ html[dir="rtl"] .mood-tile::after {
   justify-content: flex-end;
   gap: 8px;
 }
-.enhance-actions .btn {
+.settings .setting .enhance-actions .btn {
   margin: 0;
 }
 .enhance-model svg {
@@ -5468,13 +5663,6 @@ html[data-platform="macos"] .welcome {
 @container main (min-width: 1950px) {
   .shelf { --cols: 8; }
 }
-@container main (min-width: 1000px) {
-  .settings-layout { grid-template-columns: 184px minmax(0, 720px); }
-  .settings-layout > .settings { grid-area: 1 / 2; }
-  .settings-side { position: -webkit-sticky; position: sticky; top: 64px; gap: 14px; align-items: stretch; }
-  .settings-search { width: 100%; }
-  .settings-nav { display: flex; }
-}
 @container main (max-width: 900px) {
   .shelf { --cols: 4; }
   .top-result { grid-template-columns: minmax(0, 1fr); }
@@ -5494,7 +5682,6 @@ html[data-platform="macos"] .welcome {
   .row-skeleton .sk-dur { visibility: hidden; }
   .collection-head { flex-direction: column; align-items: flex-start; }
   .filter-field { margin-left: 0; }
-  .settings .setting { flex-wrap: wrap; }
   .eq { gap: 2px; padding: 12px 8px; }
 }
 @container main (max-width: 480px) {
@@ -5528,11 +5715,6 @@ html[data-platform="macos"] .welcome {
 :where(.main[data-cq~="min1250"]) .shelf { --cols: 6; }
 :where(.main[data-cq~="min1600"]) .shelf { --cols: 7; }
 :where(.main[data-cq~="min1950"]) .shelf { --cols: 8; }
-:where(.main[data-cq~="min1000"]) .settings-layout { grid-template-columns: 184px minmax(0, 720px); }
-:where(.main[data-cq~="min1000"]) .settings-layout > .settings { grid-area: 1 / 2; }
-:where(.main[data-cq~="min1000"]) .settings-side { position: -webkit-sticky; position: sticky; top: 64px; gap: 14px; align-items: stretch; }
-:where(.main[data-cq~="min1000"]) .settings-search { width: 100%; }
-:where(.main[data-cq~="min1000"]) .settings-nav { display: flex; }
 :where(.main[data-cq~="max900"]) .shelf { --cols: 4; }
 :where(.main[data-cq~="max900"]) .top-result { grid-template-columns: minmax(0, 1fr); }
 :where(.main[data-cq~="max900"]) .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -5550,7 +5732,6 @@ html[data-platform="macos"] .welcome {
 :where(.main[data-cq~="max680"]) .row-skeleton .sk-dur { visibility: hidden; }
 :where(.main[data-cq~="max680"]) .filter-field { margin-left: 0; }
 :where(.main[data-cq~="max680"]) .collection-head { flex-direction: column; align-items: flex-start; }
-:where(.main[data-cq~="max680"]) .settings .setting { flex-wrap: wrap; }
 :where(.main[data-cq~="max680"]) .eq { gap: 2px; padding: 12px 8px; }
 :where(.main[data-cq~="max480"]) .shelf { --cols: 2; }
 

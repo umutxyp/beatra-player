@@ -411,6 +411,8 @@
     "credit": "Messdaten: AutoEq"
   },
   "news": {
+    "roomTitle": "Einstellungen im eigenen Fenster",
+    "roomText": "Die Einstellungen öffnen sich jetzt über der aktuellen Seite, mit allen Bereichen an der Seite. Schließt du sie, bist du genau da, wo du warst.",
     "fullerTitle": "Voller Klang, auch ganz leise",
     "fullerText": "Die Klangoptimierung holt die Bässe und Höhen zurück, die deinen Ohren bei geringer Lautstärke entgehen. Sie ist aus, bis du sie unter Einstellungen → Audio einschaltest.",
     "tunedTitle": "Auf deine Kopfhörer abgestimmt",

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { createStore, useStore } from "../lib/store"
 import { fill, plural, useT } from "../lib/i18n"
 import { api, failText, isPlaylistLimit } from "../lib/api"
@@ -9,21 +9,21 @@ import type { PlaylistSummary, Track } from "../lib/types"
 import { loadMyPlaylists } from "./ui"
 import { Switch, useEaseHeight, usePresence } from "./common"
 
-/**
- * A centred sheet over a dimmed window. Escape or a click outside closes it.
- * `className` is added to the sheet, for a sheet with a layout of its own.
- */
 /** The sheets open now, the last one on top. */
 const openDialogs: object[] = []
 
-export function Dialog({ open, title, onClose, children, className }: { open: boolean; title: string; onClose: () => void; children: ReactNode; className?: string }) {
-  const { mounted, shown } = usePresence(open, 220)
-  const box = useRef<HTMLDivElement>(null)
-  const content = useRef<HTMLDivElement>(null)
+/**
+ * The keys of a sheet over the window: Escape closes it, Tab stays inside it,
+ * and the focus goes back to what had it. Only the one on top answers.
+ * `keeps`: a key that something inside wants for itself first.
+ */
+export function useModalKeys(open: boolean, box: RefObject<HTMLElement | null>, onClose: () => void, keeps?: (e: KeyboardEvent) => boolean) {
   // The latest onClose, without re-running the effect below (it changes on
   // every render of the caller, and re-running would move the focus).
   const closeRef = useRef(onClose)
   closeRef.current = onClose
+  const keepsRef = useRef(keeps)
+  keepsRef.current = keeps
   useEffect(() => {
     if (!open) return
     const before = document.activeElement as HTMLElement | null
@@ -33,12 +33,12 @@ export function Dialog({ open, title, onClose, children, className }: { open: bo
     // What Tab can reach inside: no disabled or hidden fields (focus would leave the sheet).
     const reachable = () =>
       [...(box.current?.querySelectorAll<HTMLElement>("input, textarea, select, button, a[href], [tabindex]:not([tabindex='-1'])") ?? [])].filter(
-        (el) => !(el as HTMLInputElement).disabled && el.getClientRects().length > 0 && !el.closest("[inert]"),
+        (el) => el.tabIndex >= 0 && !(el as HTMLInputElement).disabled && el.getClientRects().length > 0 && !el.closest("[inert]"),
       )
     const onKey = (e: KeyboardEvent) => {
       // Only the sheet on top answers, and its Escape closes nothing under it
       // (Now Playing, another sheet). Caught before the page's own listeners.
-      if (!top()) return
+      if (!top() || keepsRef.current?.(e)) return
       if (e.key === "Escape") {
         // A menu (or a drop-down list) opened from inside the sheet closes first, on its own.
         if (document.querySelector(".menu:not([inert])")) return
@@ -73,7 +73,18 @@ export function Dialog({ open, title, onClose, children, className }: { open: bo
       // Give the focus back to what had it.
       before?.focus?.()
     }
-  }, [open])
+  }, [open, box])
+}
+
+/**
+ * A centred sheet over a dimmed window. Escape or a click outside closes it.
+ * `className` is added to the sheet, for a sheet with a layout of its own.
+ */
+export function Dialog({ open, title, onClose, children, className }: { open: boolean; title: string; onClose: () => void; children: ReactNode; className?: string }) {
+  const { mounted, shown } = usePresence(open, 220)
+  const box = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  useModalKeys(open, box, onClose)
   // Focus the first field (or the main button) once the sheet is in the page:
   // on the render that sets `open`, it is not mounted yet.
   useEffect(() => {

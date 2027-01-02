@@ -411,6 +411,8 @@
     "credit": "Målinger: AutoEq"
   },
   "news": {
+    "roomTitle": "Indstillinger i deres eget vindue",
+    "roomText": "Indstillingerne åbner nu oven på den side, du er på, med alle afsnit ude i siden. Luk dem, og du er præcis der, hvor du var.",
     "fullerTitle": "Fyldig lyd, også når du skruer ned",
     "fullerText": "Lydforbedring henter den bas og diskant frem, som ørerne mister ved lav lydstyrke. Den er slået fra, indtil du slår den til under Indstillinger → Lyd.",
     "tunedTitle": "Tilpasset dine hovedtelefoner",

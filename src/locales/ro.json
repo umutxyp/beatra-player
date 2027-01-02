@@ -411,6 +411,8 @@
     "credit": "Măsurători: AutoEq"
   },
   "news": {
+    "roomTitle": "Setările, în fereastra lor",
+    "roomText": "Setările se deschid acum peste pagina pe care ești, cu toate secțiunile în lateral. Le închizi și ești exact unde erai.",
     "fullerTitle": "Sunet plin, chiar și la volum mic",
     "fullerText": "Optimizarea sunetului readuce basul și înaltele pe care urechile tale le pierd la volum mic. E oprită până o pornești din Setări → Audio.",
     "tunedTitle": "Reglat pentru căștile tale",

@@ -331,7 +331,6 @@ export type Route =
   | { name: "local" }
   | { name: "playlist"; id: string }
   | { name: "recent" }
-  | { name: "settings" }
   | { name: "premium" }
   | { name: "privacy" }
   | { name: "user"; id: string }
@@ -380,6 +379,39 @@ function closeLayers() {
   return closed
 }
 
+/** The sections of Settings (pages/Settings.tsx), as its side list has them. */
+export type SettingsSection =
+  | "account"
+  | "subscription"
+  | "general"
+  | "appearance"
+  | "playback"
+  | "audio"
+  | "storage"
+  | "localFiles"
+  | "integrations"
+  | "updates"
+  | "troubleshooting"
+  | "about"
+
+/** The settings window, over whatever page is open, and the section it shows (the last one looked at, until the app quits). */
+export const settingsWindowStore = createStore<{ open: boolean; section: SettingsSection }>({ open: false, section: "general" })
+
+export function openSettings(section?: SettingsSection) {
+  closeLayers()
+  settingsWindowStore.set((s) => ({ open: true, section: section ?? s.section }))
+}
+
+export function showSettingsSection(section: SettingsSection) {
+  settingsWindowStore.set((s) => (s.section === section ? s : { ...s, section }))
+}
+
+export function closeSettings() {
+  settingsWindowStore.set((s) => (s.open ? { ...s, open: false } : s))
+}
+
+addLayer({ isOpen: () => settingsWindowStore.get().open, close: closeSettings })
+
 export function navigate(route: Route, replace = false) {
   closeLayers()
   navStore.set((s) => {
@@ -393,15 +425,15 @@ export function navigate(route: Route, replace = false) {
 }
 
 /**
- * A part of Settings to bring into view once the page shows (the quick
- * equalizer's "More in Settings"); the page clears it when it has.
+ * A part of Settings to bring into view once its window shows (the quick
+ * equalizer's "More in Settings"); the window clears it when it has.
  */
 export const settingsTargetStore = createStore<"equalizer" | "effects" | null>(null)
 
 /** Opens Settings at one of its parts, from Settings itself too. */
 export function openSettingsAt(target: "equalizer" | "effects") {
   settingsTargetStore.set(target)
-  navigate({ name: "settings" })
+  openSettings("audio")
 }
 
 export function goBack() {

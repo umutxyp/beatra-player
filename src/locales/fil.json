@@ -411,6 +411,8 @@
     "credit": "Mga sukat: AutoEq"
   },
   "news": {
+    "roomTitle": "Sariling window na ang Mga Setting",
+    "roomText": "Bumubukas na ngayon ang Mga Setting sa ibabaw ng page kung nasaan ka, at nasa gilid ang lahat ng seksyon. Isara mo at nandoon ka pa rin kung nasaan ka kanina.",
     "fullerTitle": "Buo ang tunog, kahit mahina",
     "fullerText": "Ibinabalik ng pagpapahusay ng tunog ang bass at treble na hindi na naririnig ng tainga mo kapag mahina ang tunog. Naka-off ito hangga't hindi mo ino-on sa Mga Setting → Audio.",
     "tunedTitle": "Nakatono sa headphones mo",

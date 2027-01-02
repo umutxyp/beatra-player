@@ -178,10 +178,10 @@ function Tiles<M extends string>({ label, modes, none, icons, names, hints, save
             onClick={() => choose(m)}
           >
             <span className="fx-ico" aria-hidden="true">
-              <Picture size={compact ? 22 : 26} />
+              <Picture size={compact ? 20 : 22} />
               {lock && (
                 <span className="fx-lock">
-                  <Lock size={10} strokeWidth={2.25} />
+                  <Lock size={9} strokeWidth={2.25} />
                 </span>
               )}
             </span>

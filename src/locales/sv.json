@@ -411,6 +411,8 @@
     "credit": "Mätningar: AutoEq"
   },
   "news": {
+    "roomTitle": "Inställningar i ett eget fönster",
+    "roomText": "Inställningarna öppnas nu ovanpå sidan du är på, med alla avsnitt vid sidan. Stäng dem så är du precis där du var.",
     "fullerTitle": "Fylligt ljud även på låg volym",
     "fullerText": "Ljudförbättring lyfter fram basen och diskanten som öronen tappar på låg volym. Den är av tills du slår på den under Inställningar → Ljud.",
     "tunedTitle": "Anpassat efter dina hörlurar",

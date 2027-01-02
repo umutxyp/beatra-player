@@ -411,6 +411,8 @@
     "credit": "Số đo: AutoEq"
   },
   "news": {
+    "roomTitle": "Cài đặt trong cửa sổ riêng",
+    "roomText": "Cài đặt giờ mở ngay trên trang bạn đang xem, với mọi mục nằm ở bên cạnh. Đóng lại là bạn vẫn ở đúng chỗ cũ.",
     "fullerTitle": "Vặn nhỏ mà vẫn đầy đặn",
     "fullerText": "Tăng cường âm thanh bù lại âm trầm và âm cao mà tai bạn bỏ lỡ ở âm lượng nhỏ. Tính năng này tắt cho đến khi bạn bật trong Cài đặt → Âm thanh.",
     "tunedTitle": "Tinh chỉnh theo tai nghe của bạn",
