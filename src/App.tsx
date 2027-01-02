@@ -38,6 +38,7 @@ import { ImportDialog } from "./ui/ImportDialog"
 import { StopSubscriptionDialog } from "./ui/SubscriptionSetting"
 import { AlertCircle, CheckCircle } from "./ui/states"
 import { shortcutKey } from "./lib/keys-core"
+import { useWindowTint } from "./lib/page-tint"
 import { FocusMode, focusStore, toggleFocusMode } from "./ui/FocusMode"
 
 export function App() {
@@ -94,6 +95,7 @@ const ShortcutsSheetPart = memo(ShortcutsSheet)
 const WhatsNewPart = memo(WhatsNew)
 const ToastsPart = memo(Toasts)
 const FocusModePart = memo(FocusMode)
+const WindowTintPart = memo(WindowTint)
 
 /** The page for a route, as an element. */
 function pageFor(route: Route) {
@@ -196,8 +198,15 @@ function Main() {
       <WhatsNewPart />
       <ToastsPart />
       <FocusModePart />
+      <WindowTintPart />
     </div>
   )
+}
+
+/** The window's colour follows the song that plays (lib/page-tint.ts). Draws nothing, so the window is not drawn again with it. */
+function WindowTint() {
+  useWindowTint(useStore(playerStore, (s) => s.queue[s.index]?.artwork ?? null))
+  return null
 }
 
 /**

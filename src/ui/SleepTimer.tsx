@@ -8,7 +8,7 @@ import { formatTime } from "../lib/format"
 import { playerStore } from "../player/player"
 import { SLEEP_MINUTES, setSleepTimer, sleepRemaining, sleepStore, type SleepChoice } from "../player/sleep"
 import { Check, Moon } from "./icons"
-import { useExit } from "./common"
+import { useExit, overWindow } from "./common"
 import { POP_EXIT_MS } from "./motion"
 import { useMenuBehaviour } from "./menu"
 
@@ -112,7 +112,7 @@ export function SleepTimer() {
             {SLEEP_MINUTES.map((m) => item(m, fill(t.sleepMinutes, { minutes: m }), sleep.mode === "time" && sleep.minutes === m))}
             {item("end", t.sleepEndOfSong, sleep.mode === "end", !hasTrack)}
           </div>,
-          document.body,
+          overWindow(),
         )}
     </>
   )

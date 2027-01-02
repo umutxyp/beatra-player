@@ -188,9 +188,10 @@ Everything Beatra does, by topic. Click one to open it.
   Part of Premium where beatra.app offers it.
 - **Look** – dark, light or following the system (the default), eight accent
   colours or one taken from the cover of the song playing, compact lists, and
-  frosted-glass menus and bars. On the page of a playlist, an album or an artist
-  the whole window takes the colours of its cover. On modest computers Beatra picks lighter
-  effects by itself, and while its window is hidden it draws nothing.
+  frosted-glass menus and bars. The whole window, menus and pop-ups included,
+  takes the colours of the cover: the page's on a playlist, an album or an artist,
+  a softer shade of the song playing everywhere else. On modest computers Beatra
+  picks lighter effects by itself, and while its window is hidden it draws nothing.
 - **Settings in a window of their own** – they open over the page you are on, with
   every section down the side; close them and you are right where you were. Type a
   word (⌘F or Ctrl+F) and the option is there.

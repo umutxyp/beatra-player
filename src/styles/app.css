@@ -253,10 +253,12 @@ html[data-theme="light"] {
   --scrim-far: rgba(0, 0, 0, 0.28);
   /* The player bar. */
   --glass-a-bar: 0.9;
-  /* Menus. */
-  --glass-a-pop: 0.9;
+  /* What is read over the page: nearly solid, so the faint words stay easy to
+     read (5:1) over the brightest cover (tests/theme.test.ts works it out).
+     Menus. */
+  --glass-a-pop: 0.97;
   /* Sheets, dialogs, toasts, the volume pop-up, cards over the page. */
-  --glass-a-sheet: 0.94;
+  --glass-a-sheet: 0.985;
 }
 html[data-platform="linux"] {
   --glass-blur: none;
@@ -334,15 +336,15 @@ html.theme-switching *::after {
 }
 
 /* ── The window in the colour of a cover ──────────────────────────────────
-   On a playlist's, album's, mix's or artist's page every grey of the window
-   becomes the cover's hue, exactly as light as it was (lib/page-tint.ts sets
-   --tint-… on .shell; lib/theme-core.ts works them out): the sidebar, the
-   page, the side panel, the player bar, menus, sheets and notices. Not Now
-   Playing and focus mode, nor what lies over Now Playing: they have the
-   colours of the song that plays. Beside a page without a colour, the panel
-   with the lyrics and the queue has the song's too (useSongTint). */
-.shell[data-tint] > :not(.now-view):not(.focus-view):not(.now-view.open + .winctl):not(.now-view.open ~ .player-bar),
-.side-panel[data-tint] {
+   Every grey of the window becomes the hue of a cover, exactly as light as it
+   was (lib/page-tint.ts sets --tint-… on .shell; lib/theme-core.ts works them
+   out): the sidebar, the page, the side panel, the player bar, menus,
+   pop-ups, sheets and notices. The cover is the page's (a playlist, an album,
+   a mix, an artist: data-tint="page"), or the playing song's, softer, on the
+   other pages ("song"). Not in Now Playing and focus mode, which have the
+   colours of the song that plays; what opens over Now Playing has them too.
+   All of it lies in .shell for this, pop-ups as well (ui/common.tsx overWindow). */
+.shell[data-tint] > :not(.now-view):not(.focus-view):not(.now-view.open + .winctl):not(.now-view.open ~ .player-bar) {
   --bg: rgb(var(--tint-bg));
   --bg-rgb: var(--tint-bg);
   --page-top: rgb(var(--tint-top));
@@ -358,6 +360,8 @@ html.theme-switching *::after {
   --sheet: rgba(var(--tint-sheet), var(--glass-a-sheet));
   --sheet-solid: rgb(var(--tint-sheet));
   --toast: rgba(var(--tint-toast), var(--glass-a-sheet));
+  --art-bg: rgb(var(--tint-art));
+  --art-round: rgb(var(--tint-art-round));
   --accent: var(--tint-accent);
   --accent-rgb: var(--tint-accent-rgb);
   --accent-hover: var(--tint-accent-hover);
@@ -367,8 +371,7 @@ html.theme-switching *::after {
   --selection: rgba(var(--tint-accent-rgb), 0.5);
 }
 /* The faintest text of the light theme is made for white; here it is a step darker. */
-html[data-theme="light"] .shell[data-tint] > :not(.now-view):not(.focus-view):not(.now-view.open + .winctl):not(.now-view.open ~ .player-bar),
-html[data-theme="light"] .side-panel[data-tint] {
+html[data-theme="light"] .shell[data-tint] > :not(.now-view):not(.focus-view):not(.now-view.open + .winctl):not(.now-view.open ~ .player-bar) {
   --text-3: #68686c;
   --selection: rgba(var(--tint-accent-rgb), 0.28);
 }
@@ -925,6 +928,22 @@ html[data-platform="windows"] .page {
   margin: 0 0 18px;
   padding-bottom: 14px;
   border-bottom: 0.5px solid var(--hair-strong);
+}
+/* Home and the other pages without a cover: the song's colour is strongest at
+   their top, as a page with a cover starts (.collection-head). */
+.shell[data-tint] .page-inner {
+  position: relative;
+  isolation: isolate;
+  --bleed: min(0px, calc((2000px + var(--sidebar-w) - 100vw) / 2));
+}
+.shell[data-tint] .page-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--bleed) auto;
+  z-index: -1;
+  height: 380px;
+  background: linear-gradient(var(--page-top), var(--bg));
+  pointer-events: none;
 }
 .home-greeting {
   overflow: hidden;
@@ -2600,7 +2619,7 @@ html[dir="rtl"] .artist-photo::after {
   letter-spacing: -0.02em;
 }
 .qeq-hz {
-  color: var(--text-3);
+  color: var(--text-2);
 }
 .qeq-note {
   margin: 0;
@@ -3734,7 +3753,7 @@ html[dir="rtl"] .menu .menu-search input {
 }
 .menu .sub-title {
   font-size: 11px;
-  color: var(--text-3);
+  color: var(--text-2);
   padding: 4px 9px 3px;
   font-weight: 600;
 }
@@ -4516,7 +4535,7 @@ html[data-behind] .side-panel * {
   min-height: 15px;
   margin-top: auto;
   padding: 10px 10px 0;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: 11px;
 }
 .settings-main {
@@ -5001,7 +5020,7 @@ html[dir="rtl"] .settings-head {
   justify-self: end;
   font-size: 11px;
   font-weight: 500;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 /* Settings → Integrations: the ListenBrainz token and the now playing template. */
@@ -5912,7 +5931,7 @@ html[data-platform="macos"] .welcome {
 }
 .premium-fine {
   margin: 0;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--fs-sm);
   text-align: center;
   max-width: 52ch;
@@ -6615,7 +6634,7 @@ html[dir="rtl"] .imp-progress span {
   display: grid;
   gap: 2px;
   min-height: 84px;
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--fs-sm);
 }
 .imp-recent li {
@@ -6711,7 +6730,7 @@ html[dir="rtl"] .imp-progress span {
   font-weight: 500;
 }
 .imp-none {
-  color: var(--text-3);
+  color: var(--text-2);
   font-size: var(--fs-sm);
 }
 .imp-badge {

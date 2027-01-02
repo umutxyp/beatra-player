@@ -77,7 +77,7 @@ export function pressToDrag(e: React.PointerEvent, make: () => DragSession) {
       ghost.setAttribute("aria-hidden", "true")
       const first = session.tracks[0]
       ghost.textContent = session.tracks.length > 1 ? plural(dict().songCount, session.tracks.length) : [first.title, first.artist].filter(Boolean).join(" · ")
-      document.body.appendChild(ghost)
+      ;(document.querySelector(".shell") ?? document.body).appendChild(ghost)
     }
     ev.preventDefault()
     if (ghost) ghost.style.transform = `translate(${x + 14}px, ${y + 10}px)`

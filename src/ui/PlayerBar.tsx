@@ -22,7 +22,7 @@ import { uiStore, togglePanel, setNowPlaying, openTrackMenu } from "./ui"
 import { adStore } from "../player/ads"
 import { planStore, showPremium } from "../lib/plan"
 import { navigate } from "../lib/app"
-import { Art, Slider, useExit } from "./common"
+import { Art, Slider, useExit, overWindow } from "./common"
 import { POP_EXIT_MS } from "./motion"
 import { ArtistLink } from "./Cards"
 import { SleepTimer } from "./SleepTimer"
@@ -331,7 +331,7 @@ const VolumeControl = memo(function VolumeControl() {
               <Volume size={16} level={shown} />
             </button>
           </div>,
-          document.body,
+          overWindow(),
         )}
     </div>
   )

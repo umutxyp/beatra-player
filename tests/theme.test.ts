@@ -1,6 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { ACCENTS, accentVars, backdropAccent, backdropLight, blendVars, contrast, fromHsl, luminance, parseHex, parseStored, pickTone, pickVivid, presetHex, toHex, toHsl, windowTint, type AccentVars, type RGB } from "../src/lib/theme-core.ts"
+import { readFileSync } from "node:fs"
+import { ACCENTS, accentVars, backdropAccent, backdropLight, blendTint, blendVars, contrast, fromHsl, luminance, parseHex, parseStored, pickTone, pickVivid, plainTint, presetHex, toHex, toHsl, windowTint, type AccentVars, type RGB } from "../src/lib/theme-core.ts"
 
 const hex = (h: string) => parseHex(h)!
 // The surfaces accent text sits on (app.css): dark cards and panels, the light sidebar and white.
@@ -115,6 +116,47 @@ test("the window in any cover's colour reads as it does in grey", () => {
       }
     }
   }
+})
+
+test("a menu's and a sheet's faint words read whatever cover lies behind", () => {
+  const css = readFileSync(new URL("../src/styles/app.css", import.meta.url), "utf8")
+  // The frosted values, in the first block that sets them (the others are solid).
+  const alpha = (name: string) => Number(new RegExp(`--glass-a-${name}: (0\\.\\d+);`).exec(css)![1])
+  const over = (top: RGB, a: number, under: RGB) => top.map((v, i) => v * a + under[i] * (1 - a)) as RGB
+  // --text-2, and the brightest and the darkest thing there can be behind.
+  const faint = { dark: [[235, 235, 245], 0.6], light: [[94, 94, 99], 1] } as const
+  for (const theme of ["dark", "light"] as const) {
+    const [ink, a] = faint[theme]
+    for (let h = 0; h < 360; h += 15) {
+      for (const soft of [false, true]) {
+        const v = windowTint(toHex(fromHsl(h, 0.8, 0.5)), null, theme, soft)
+        for (const [part, glass] of [["pop", "pop"], ["pop", "sheet"], ["sheet", "sheet"], ["toast", "sheet"]]) {
+          for (const behind of [[255, 255, 255], [0, 0, 0]] as RGB[]) {
+            const bg = over(v[`--tint-${part}`].split(",").map(Number) as RGB, alpha(glass), behind)
+            const ratio = contrast(over(ink as unknown as RGB, a, bg), bg)
+            assert.ok(ratio >= 4.5, `${theme} ${h} ${part}: ${ratio.toFixed(2)}`)
+          }
+        }
+      }
+    }
+  }
+})
+
+test("the window glides from one song's colour to the next, and from the greys", () => {
+  const a = windowTint("#3060c0", "#3060c0", "dark", true)
+  const b = windowTint("#c07020", "#f0a040", "dark", true)
+  const grey = plainTint("dark", "#1f72fe")
+  // The same parts in all of them, so nothing is left behind or jumps.
+  assert.deepEqual(Object.keys(a).sort(), Object.keys(grey).sort())
+  assert.deepEqual(blendTint(a, b, 1), b)
+  for (const from of [a, grey]) {
+    assert.deepEqual(blendTint(from, b, 0), from)
+    for (const value of Object.values(blendTint(from, b, 0.4))) assert.match(value, /^(#[0-9a-f]{6}|\d{1,3}, \d{1,3}, \d{1,3})$/)
+  }
+  // Softer than a page's own colour, as light.
+  const full = windowTint("#3060c0", "#3060c0", "dark")
+  const spread = (v: string) => Math.max(...v.split(",").map(Number)) - Math.min(...v.split(",").map(Number))
+  assert.ok(spread(a["--tint-bg"]) < spread(full["--tint-bg"]))
 })
 
 test("white words read on any cover blurred behind Now Playing", () => {

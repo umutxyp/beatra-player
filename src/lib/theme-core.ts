@@ -303,10 +303,13 @@ export function backdropAccent(hex: string): AccentVars {
 
 /** The greys of app.css a colour takes the place of, by theme: each part of the window under its name in --tint-<name>. */
 const GREYS = {
-  dark: { bg: "#1e1e1e", top: "#3b3b3b", raised: "#2a2a2a", sidebar: "#262626", bar: "#2b2b2b", panel: "#252525", surface: "#2c2c2e", card: "#2a2a2a", "card-hover": "#2f2f2f", pop: "#282828", sheet: "#2c2c2e", toast: "#323232" },
+  dark: { bg: "#1e1e1e", top: "#3b3b3b", raised: "#2a2a2a", sidebar: "#262626", bar: "#2b2b2b", panel: "#252525", surface: "#2c2c2e", card: "#2a2a2a", "card-hover": "#2f2f2f", pop: "#282828", sheet: "#2c2c2e", toast: "#323232", art: "#3a3a3c", "art-round": "#48484a" },
   // White has no room for a colour: a little under it, and the rest in step.
-  light: { bg: "#f5f5f5", top: "#dedede", raised: "#eaeaea", sidebar: "#ebebeb", bar: "#f0f0f0", panel: "#f1f1f1", surface: "#e9e9e9", card: "#ececec", "card-hover": "#e4e4e4", pop: "#f2f2f2", sheet: "#f4f4f4", toast: "#f7f7f7" },
+  light: { bg: "#f5f5f5", top: "#dedede", raised: "#eaeaea", sidebar: "#ebebeb", bar: "#f0f0f0", panel: "#f1f1f1", surface: "#e9e9e9", card: "#ececec", "card-hover": "#e4e4e4", pop: "#f2f2f2", sheet: "#f4f4f4", toast: "#f7f7f7", art: "#dcdcdc", "art-round": "#d0d0d0" },
 } as const
+
+/** How much of a page's colour the window has when the colour is only the playing song's. */
+const SOFT = 0.75
 
 /** The colour of this hue and saturation that is as light as `like` (the same luminance, so text reads on it as well). */
 function asLightAs(h: number, s: number, like: RGB): RGB {
@@ -324,15 +327,18 @@ function asLightAs(h: number, s: number, like: RGB): RGB {
  * The window drawn in the colour of a cover: every grey of it becomes that hue
  * at the same luminance, so everything on it reads as it does on the grey.
  * `tone` is the cover's main colour (pickTone), `accent` what takes the
- * accent's place: its vivid one (pickVivid), as a rule. Gives the custom properties
- * app.css draws from: --tint-<part> as "r, g, b", and --tint-accent….
+ * accent's place: its vivid one (pickVivid), as a rule. `soft`: less of the
+ * colour, for a window that only keeps company with the song (Home, Search).
+ * Gives the custom properties app.css draws from: --tint-<part> as "r, g, b",
+ * and --tint-accent….
  */
-export function windowTint(tone: string, accentHex: string | null, theme: Theme): Record<string, string> {
+export function windowTint(tone: string, accentHex: string | null, theme: Theme, soft = false): Record<string, string> {
   const [h, s] = toHsl(parseHex(tone) ?? [0, 0, 0])
   const dark = theme === "dark"
   // Never neon, and a pale cover still shows its colour.
-  const body = dark ? Math.min(0.42, Math.max(0.14, s * 0.8)) : Math.min(0.75, Math.max(0.3, s))
-  const top = dark ? Math.min(0.55, Math.max(0.16, s)) : body
+  const share = soft ? SOFT : 1
+  const body = (dark ? Math.min(0.42, Math.max(0.14, s * 0.8)) : Math.min(0.75, Math.max(0.3, s))) * share
+  const top = dark ? Math.min(0.55, Math.max(0.16, s)) * share : body
   const out: Record<string, string> = {}
   const of = {} as Record<keyof (typeof GREYS)["dark"], RGB>
   for (const [name, grey] of Object.entries(GREYS[theme]) as [keyof typeof of, string][]) {
@@ -350,6 +356,37 @@ export function windowTint(tone: string, accentHex: string | null, theme: Theme)
   out["--tint-on-accent"] = accent["--on-accent"]
   out["--tint-accent-2"] = accent["--accent-2"]
   out["--tint-accent-text"] = toHex(towardContrast(parseHex(accent["--accent"])!, of.top, 4.5, dark ? 1 : -1))
+  return out
+}
+
+/** The window without a colour, in windowTint's own terms: where a glide starts from the greys, or ends in them. */
+export function plainTint(theme: Theme, accentHex: string): Record<string, string> {
+  const accent = accentVars(accentHex)
+  const out: Record<string, string> = {}
+  for (const [name, grey] of Object.entries(GREYS[theme])) out[`--tint-${name}`] = parseHex(name === "top" ? GREYS[theme].bg : grey)!.join(", ")
+  out["--tint-accent"] = accent["--accent"]
+  out["--tint-accent-rgb"] = accent["--accent-rgb"]
+  out["--tint-accent-hover"] = accent["--accent-hover"]
+  out["--tint-on-accent"] = accent["--on-accent"]
+  out["--tint-accent-2"] = accent["--accent-2"]
+  out["--tint-accent-text"] = accent[theme === "dark" ? "--accent-text-dark" : "--accent-text-light"]
+  return out
+}
+
+/** Between two of windowTint's answers, `t` of the way (0..1). */
+export function blendTint(from: Record<string, string>, to: Record<string, string>, t: number): Record<string, string> {
+  const out = { ...to }
+  for (const [name, value] of Object.entries(to)) {
+    const was = from[name]
+    if (!was || was === value) continue
+    if (name === "--tint-on-accent") {
+      if (t < 0.5) out[name] = was
+      continue
+    }
+    const [a, b] = [was, value].map((v) => parseHex(v) ?? (v.split(",").map(Number) as RGB))
+    const mid = mix(a, b, t)
+    out[name] = value.startsWith("#") ? toHex(mid) : mid.map(Math.round).join(", ")
+  }
   return out
 }
 

@@ -9,7 +9,7 @@ import { radioStep } from "../lib/select-core"
 import { EQ_FREQUENCIES, EQ_MAX_DB, EQ_PRESETS, eqBandLabel, eqFlat, eqPresetShown, eqWithBand } from "../player/dsp"
 import { cleanSpeed } from "../player/dsp-fx"
 import { menuStyle } from "./menu"
-import { Switch, VSlider, useExit } from "./common"
+import { Switch, VSlider, useExit, overWindow } from "./common"
 import { POP_EXIT_MS } from "./motion"
 import { Sliders } from "./icons"
 import { EffectsPicker } from "./EffectsPicker"
@@ -132,7 +132,7 @@ export function QuickEq() {
               }}
             />
           </div>,
-          document.body,
+          overWindow(),
         )}
     </>
   )

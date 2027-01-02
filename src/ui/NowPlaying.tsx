@@ -15,7 +15,7 @@ import { featuresStore } from "../analysis/features"
 import { KEY_NAMES } from "../analysis/analyze"
 import { fill } from "../lib/i18n"
 import { artworkLargest } from "../lib/artwork-core"
-import { useCoverLook, useSongAccent } from "../lib/page-tint"
+import { useCoverLook, useSongAccent, useTintOver } from "../lib/page-tint"
 import { BACKDROP_DEFAULT } from "../lib/theme-core"
 import { settingsStore, toast, updateSettings } from "../lib/app"
 import { COVER_MOTIONS, isCoverMotion, useCoverGlow, type CoverMotion } from "./coverMotion"
@@ -81,6 +81,17 @@ export function NowPlaying() {
   }, [visible])
   const look = useCoverLook(mounted ? track?.artwork : null)
   useSongAccent(look, mounted)
+  // From when it covers the window until it starts to leave.
+  const [whole, setWhole] = useState(false)
+  useEffect(() => {
+    if (!shown) return
+    const timer = window.setTimeout(() => setWhole(true), NOW_PLAYING_MS)
+    return () => {
+      clearTimeout(timer)
+      setWhole(false)
+    }
+  }, [shown])
+  useTintOver(whole && open && !!track)
   if (!mounted || !track) return null
   const art = artworkAt(track.artwork, "lg")
   const motionNames: Record<CoverMotion, string> = { still: t.coverMotionStill, glow: t.coverMotionGlow, vinyl: t.coverMotionVinyl }

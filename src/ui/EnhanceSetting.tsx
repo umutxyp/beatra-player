@@ -8,7 +8,7 @@ import { loadModels } from "../lib/headphones"
 import { chooseHeadphone, findModels, readHeadphone, remember, removeHeadphone, type HeadphoneModel } from "../lib/headphones-core"
 import { Dialog } from "./Dialog"
 import { Select } from "./Select"
-import { Switch } from "./common"
+import { Switch, overWindow } from "./common"
 import { Check, Headphones, Search } from "./icons"
 
 /** Where the measurements and the corrections come from. */
@@ -112,7 +112,7 @@ export function EnhanceSetting() {
       {/* Over the settings' window, not inside it. */}
       {createPortal(
         <HeadphoneDialog open={choosing} chosen={s.headphone?.name ?? null} onClose={() => setChoosing(false)} onChoose={(m) => void choose(m)} />,
-        document.querySelector(".shell") ?? document.body,
+        overWindow(),
       )}
     </>
   )

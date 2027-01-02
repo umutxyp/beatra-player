@@ -4,7 +4,6 @@ import { fill, langStore, useT, type Dict } from "../lib/i18n"
 import { api, isOfflineError } from "../lib/api"
 import { authStore, dismissToast, navigate, toast, type Route } from "../lib/app"
 import { trackKey } from "../lib/format"
-import { useSongTint } from "../lib/page-tint"
 import type { Lyrics, Track } from "../lib/types"
 import {
   playerStore,
@@ -39,7 +38,6 @@ export function SidePanel() {
   const panel = useStore(uiStore, (s) => s.panel)
   const nowOpen = useStore(uiStore, (s) => s.nowPlaying)
   const hasTrack = useStore(playerStore, (s) => s.index >= 0)
-  const song = useSongTint(useStore(playerStore, (s) => s.queue[s.index]?.artwork ?? null))
   const open = !!panel
   const { mounted, shown } = usePresence(open, LAYOUT_MS)
   // Now Playing covers the whole window: the panel keeps its place under it,
@@ -76,7 +74,7 @@ export function SidePanel() {
   }, [shown])
   if (!mounted || !view) return null
   return (
-    <aside ref={aside} {...song} className={`side-panel ${shown ? "open" : ""} ${covered ? "covered" : ""}`} aria-hidden={!open || covered} inert={!open || covered}>
+    <aside ref={aside} className={`side-panel ${shown ? "open" : ""} ${covered ? "covered" : ""}`} aria-hidden={!open || covered} inert={!open || covered}>
       <div className="side-inner">
         <div className="side-head" data-tauri-drag-region>
           <h3 key={view} className={swapped ? "side-swap" : undefined} data-tauri-drag-region>

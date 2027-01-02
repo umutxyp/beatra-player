@@ -3,7 +3,7 @@ import { createPortal } from "react-dom"
 import { placeMenu, type MenuPlace } from "../lib/menu-core"
 import { fold } from "../lib/collection-core"
 import { SELECT_MAX_H, TYPEAHEAD_MS, enabledFrom, moveIndex, typeAhead } from "../lib/select-core"
-import { useExit } from "./common"
+import { useExit, overWindow } from "./common"
 import { POP_EXIT_MS } from "./motion"
 import { Check, ChevronDown } from "./icons"
 
@@ -285,7 +285,7 @@ export function Select<T extends string>({
               </div>
             ))}
           </div>,
-          document.body,
+          overWindow(),
         )}
     </>
   )

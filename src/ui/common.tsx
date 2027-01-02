@@ -11,6 +11,13 @@ import { onBackOnline } from "../lib/app"
 import { interfaceStage } from "../lib/interface"
 
 /**
+ * Where a menu or a pop-up is put: in the window's own element, not beside it,
+ * so it has the window's colours (lib/page-tint.ts). The page itself where
+ * there is no window (the mini player).
+ */
+export const overWindow = () => document.querySelector(".shell") ?? document.body
+
+/**
  * Remote artwork. While it loads, or when there is none, a quiet tile of the
  * same shape stands in: initials for people, a small glyph for music. `small`:
  * a little square (a row, the player bar), loaded at a size to match.
