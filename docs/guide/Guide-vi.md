@@ -14,7 +14,7 @@ Beatra chạy trên:
 - macOS 10.14.6 (Mojave) trở lên
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 trở lên (bất kỳ bản nào có WebKitGTK 4.1)
 
-![Màn hình chính của Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![Màn hình chính của Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Cài đặt
 
@@ -50,7 +50,7 @@ Nếu bạn đóng thẻ trình duyệt hoặc bấm Hủy trên trang web, Beat
 
 Để đăng xuất, mở **Cài đặt → Tài khoản** và bấm **Đăng xuất**. Nếu bạn đăng xuất khỏi mọi thiết bị trên trang web, ứng dụng máy tính cũng bị đăng xuất.
 
-![Màn hình chào mừng với nút Tiếp tục với Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![Màn hình chào mừng với nút Tiếp tục với Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Nghe nhạc
 
@@ -61,6 +61,7 @@ Nếu bạn đóng thẻ trình duyệt hoặc bấm Hủy trên trang web, Beat
 - **Radio**: khi hàng đợi hết bài, radio tiếp tục với các bài được gợi ý. Bạn cũng có thể bắt đầu từ một bài hát bằng **Bắt đầu radio**. Radio ưu tiên những bài có nhịp độ và giọng nối tiếp tự nhiên với bài trước. Radio đi theo những bài bạn tự chọn, không phải những bài do nó chọn.
 - **Lời bài hát**: hiển thị với những bài có lời, chạy theo thời gian nếu có sẵn. Bấm vào một dòng để nhảy đến đoạn đó. Nếu lời chạy sớm hoặc trễ, dùng **Đồng bộ lời** (−0,5 giây / +0,5 giây, hoặc phím **[** và **]**) để chỉnh lại cho riêng bài đó.
 - **Đang phát**: mở giao diện toàn cửa sổ từ thanh phát nhạc.
+- **Chế độ tập trung** (F): Đồng hồ toàn màn hình cùng nhạc của bạn. Chủ đề: **Ảnh bìa** · **Bình minh trên núi** · **Thành phố về đêm** · **Dải Ngân Hà** · **Đồng hồ lật** · **Tối giản** · **Ảnh của bạn**
 - **Trình phát mini**: một cửa sổ nhỏ khi bạn muốn nhạc không chiếm chỗ; cửa sổ này cũng hiện dòng lời đang được hát. Bật **Luôn hiển thị trình phát mini trên cùng** trong **Cài đặt → Chung** để nó luôn nằm trên các cửa sổ khác.
 - **Hẹn giờ ngủ**: nút hình mặt trăng trên thanh phát nhạc sẽ dừng nhạc sau 15 đến 90 phút hoặc khi hết bài, âm lượng nhỏ dần một cách nhẹ nhàng.
 - **Phím tắt**: nhấn ⌘/ (macOS) hoặc Ctrl+/ (Windows, Linux) để xem tất cả. **Phím tắt toàn cục** trong **Cài đặt → Chung** cho phép bạn phát, tạm dừng và chuyển bài ngay cả khi đang dùng ứng dụng khác.
@@ -71,7 +72,11 @@ Nếu bạn đóng thẻ trình duyệt hoặc bấm Hủy trên trang web, Beat
 - **Thông báo**: bật **Hiện thông báo khi chuyển bài** nếu bạn muốn được báo mỗi khi có bài mới.
 - **Mở Beatra khi đăng nhập máy** sẽ khởi động ứng dụng cùng máy tính.
 
-![Một danh sách phát trong Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![Một danh sách phát trong Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![Đang phát](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Chế độ tập trung](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## Tổng kết nghe nhạc của bạn
 
@@ -97,7 +102,7 @@ Beatra tìm từng bài hát ngay từ máy tính của bạn và cho bạn xem 
 
 ## Tệp nhạc của riêng bạn
 
-Mở **Tệp trên máy** ở thanh bên và chọn **Thêm thư mục**, hoặc vào **Cài đặt → Tệp trên máy**. Beatra phát các tệp MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV và AIFF bằng cùng trình phát, bộ chỉnh âm và hiệu ứng chuyển tiếp mượt, đồng thời hiển thị chúng theo bài hát, album hoặc nghệ sĩ. Hiện chưa phát được tệp Opus.
+Mở **Tệp trên máy** ở thanh bên và chọn **Thêm thư mục**, hoặc vào **Cài đặt → Tệp trên máy**. Beatra phát các tệp MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, Opus, WAV và AIFF bằng cùng trình phát, bộ chỉnh âm và hiệu ứng chuyển tiếp mượt, đồng thời hiển thị chúng theo bài hát, album hoặc nghệ sĩ.
 
 Tệp của bạn chỉ nằm trên máy tính: tên tệp, thẻ và ảnh bìa không bao giờ được gửi đi đâu cả. Không thể thêm các tệp này vào danh sách phát Beatra hay đánh dấu đã thích, vì những thứ đó được lưu trong tài khoản của bạn.
 
@@ -105,11 +110,16 @@ Tệp của bạn chỉ nằm trên máy tính: tên tệp, thẻ và ảnh bìa
 
 Tất cả các tùy chọn này nằm trong **Cài đặt → Âm thanh**.
 
+![Tăng cường âm thanh](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **Chuẩn hóa âm lượng** phát mọi bài ở độ to gần như nhau, nên bạn không phải chỉnh âm lượng giữa các bài.
 - **Chuyển tiếp mượt** hòa bài này sang bài kế tiếp, từ 0 đến 12 giây. Ở mức 0, ứng dụng hiện **Tắt (liền mạch)**: các bài nối tiếp nhau không có khoảng lặng và không chồng lên nhau.
 - **Bộ chỉnh âm** có 10 dải tần. Chọn một **Cài đặt sẵn** (**Phẳng**, **Tăng bass**, **Tăng treble**, **Giọng hát**, **Điện tử**, **Acoustic**) hoặc tự kéo các dải tần, khi đó cài đặt sẵn chuyển thành **Tùy chỉnh**. Khi bạn tăng các dải tần, Beatra tự hạ mức tổng để âm thanh không bị rè. Bộ chỉnh âm được bật sẵn (ở chế độ phẳng, nên âm thanh vẫn giữ nguyên), và nút **Bộ chỉnh âm** trên thanh phát nhạc mở ngay tại chỗ chính công tắc, các cài đặt sẵn và các dải tần ấy, không cần vào Cài đặt.
 - **Tăng cường âm thanh** bù lại những gì bị mất giữa bài hát và tai bạn. Tính năng này mặc định tắt. **Âm thanh đầy đặn ở âm lượng nhỏ** bù lại âm trầm và âm cao, những phần mất đi trước tiên khi bạn giảm âm lượng. **Hiệu chỉnh tai nghe** cân bằng lại màu âm mà tai nghe của bạn tạo ra: chọn mẫu của bạn trong danh sách hơn 5.500 mẫu. **Âm thanh như loa trên tai nghe** để tai bên này cũng nghe được một chút âm thanh của bên kia. **Dùng với** đặt thiết bị dành cho hai tùy chọn cuối này; trên thiết bị khác, chúng tự tạm dừng. Nút **Bộ chỉnh âm** trên thanh phát nhạc cũng có công tắc này, để bạn so sánh.
+- **Hiệu ứng**: **Âm thanh 8D** (Âm thanh xoay quanh đầu bạn) · **Phòng hòa nhạc** (Như đang ở buổi hòa nhạc trực tiếp) · **Stereo rộng** (Âm thanh rộng và thoáng hơn) · **Karaoke** (Giọng hát lùi ra phía sau) · **Radio lo-fi** (Ấm áp như radio cũ) · **Tiệc nhà bên** (Nhạc vọng qua bức tường)
 - **Tốc độ**: Nghe bất kỳ bài hát nào ở kiểu slowed, chuyển động chậm, tăng tốc hoặc nightcore, riêng lẻ hoặc cùng một hiệu ứng âm thanh. Nằm trên thanh phát nhạc, cạnh bộ chỉnh âm.
+
+![Hiệu ứng](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Nhịp độ (BPM) và giọng (key).** Khi một bài đang phát, Beatra đo nhịp độ và giọng của bài đó ngay trên máy bạn. Ứng dụng nghe khoảng 30 giây âm thanh, bắt đầu sau 20 giây đầu tiên. Kết quả hiển thị trong màn hình đang phát (ví dụ "120 BPM · A thứ"). Chỉ những con số này được gửi đến Beatra, không bao giờ gửi âm thanh, và chúng giúp radio và phần gợi ý chọn những bài hợp nhau.
 
@@ -123,6 +133,8 @@ Trong **Cài đặt → Giao diện**:
 - **Màu nhấn**: tám màu, hoặc **Theo ảnh bìa**, lấy màu từ ảnh bìa của bài đang phát.
 - **Danh sách gọn**: các hàng bài hát thấp hơn, để màn hình chứa được nhiều bài hơn.
 - **Kiểu ảnh bìa**: **Không khung** · **Có khung** · **Đĩa than**. Ảnh bìa lớn trong trình phát toàn màn hình: không khung và hòa vào nền, có khung, hoặc xoay như đĩa than. Nút lấp lánh bên cạnh ảnh bìa cũng giúp bạn chuyển qua lại giữa chúng.
+
+![Sáng](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Tích hợp
 

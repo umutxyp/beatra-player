@@ -14,7 +14,7 @@ Beatra şu sistemlerde çalışır:
 - macOS 10.14.6 (Mojave) veya daha yenisi
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 veya daha yenisi (WebKitGTK 4.1 bulunan her dağıtım)
 
-![Beatra ana ekranı](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![Beatra ana ekranı](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Kurulum
 
@@ -50,7 +50,7 @@ Tarayıcı sekmesini kapatırsan ya da web sitesinde İptal'e basarsan Beatra be
 
 Çıkış yapmak için **Ayarlar → Hesap** bölümünü açıp **Çıkış yap**'a tıkla. Web sitesinden tüm cihazlardan çıkış yaparsan masaüstü uygulamasından da çıkış yapılmış olur.
 
-![Discord ile devam et düğmesinin bulunduğu karşılama ekranı](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![Discord ile devam et düğmesinin bulunduğu karşılama ekranı](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Müzik çalma
 
@@ -61,6 +61,7 @@ Tarayıcı sekmesini kapatırsan ya da web sitesinde İptal'e basarsan Beatra be
 - **Radyo**: sıran bittiğinde radyo önerilerle çalmaya devam eder. Bir şarkıdan **Radyoyu başlat** ile de açabilirsin. Radyo, temposu ve tonu bir öncekinden pürüzsüzce devam eden şarkıları tercih eder. Kendi seçtiklerini değil, senin seçtiğin şarkıları takip eder.
 - **Sözler**: sözü olan şarkılarda gösterilir, mümkün olduğunda müzikle eş zamanlı akar. Bir satıra tıklarsan şarkı o yere atlar. Sözler müziğin önünde ya da gerisinde kalıyorsa **Zamanlama** ile (−0,5 sn / +0,5 sn ya da **[** ve **]** tuşları) o şarkı için kaydırabilirsin.
 - **Şu an çalıyor**: tam pencere görünümünü oynatıcı çubuğundan açarsın.
+- **Odak modu** (F): Müziğinle birlikte tam ekran bir saat. Tema: **Kapak** · **Dağda şafak** · **Gece şehir** · **Samanyolu** · **Paletli saat** · **Sade** · **Kendi resmin**
 - **Mini oynatıcı**: müziğin göz önünde durmasını istemediğinde küçük bir pencere; o an söylenen söz satırını da gösterir. Diğer pencerelerin üstünde kalması için **Ayarlar → Genel** altında **Mini oynatıcıyı her zaman üstte tut**'u aç.
 - **Uyku zamanlayıcısı**: oynatıcı çubuğundaki ay düğmesi, müziği 15 ila 90 dakika sonra ya da şarkı bitince sesi yavaşça kısarak durdurur.
 - **Klavye kısayolları**: hepsini görmek için ⌘/ (macOS) ya da Ctrl+/ (Windows, Linux) tuşlarına bas. **Ayarlar → Genel** altındaki **Sistem genelinde kısayollar**, önde başka bir uygulama varken de müziği çalıp duraklatmanı ve şarkı atlamanı sağlar.
@@ -71,7 +72,11 @@ Tarayıcı sekmesini kapatırsan ya da web sitesinde İptal'e basarsan Beatra be
 - **Bildirimler**: her yeni şarkıda bildirim istiyorsan **Şarkı değiştiğinde bildirim göster**'i aç.
 - **Oturum açtığında Beatra'yı başlat**, uygulamayı bilgisayarınla birlikte açar.
 
-![Beatra'da bir çalma listesi](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![Beatra'da bir çalma listesi](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![Şu an çalıyor](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Odak modu](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## Dinleme özetin
 
@@ -97,7 +102,7 @@ Beatra her şarkıyı senin bilgisayarında bulur ve sonucu sana gösterir. **Ko
 
 ## Kendi müzik dosyaların
 
-Kenar çubuğunda **Yerel dosyalar**'ı açıp **Klasör ekle**'yi seç ya da **Ayarlar → Yerel dosyalar** bölümüne git. Beatra MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV ve AIFF dosyalarını aynı oynatıcı, ekolayzır ve çapraz geçişle çalar; bunları şarkıya, albüme ya da sanatçıya göre listeler. Opus dosyaları henüz çalınamıyor.
+Kenar çubuğunda **Yerel dosyalar**'ı açıp **Klasör ekle**'yi seç ya da **Ayarlar → Yerel dosyalar** bölümüne git. Beatra MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, Opus, WAV ve AIFF dosyalarını aynı oynatıcı, ekolayzır ve çapraz geçişle çalar; bunları şarkıya, albüme ya da sanatçıya göre listeler.
 
 Dosyaların bilgisayarında kalır: adları, etiketleri ve kapakları hiçbir yere gönderilmez. Beatra çalma listeleri ve beğeniler hesabında tutulduğu için bu dosyalar çalma listelerine eklenemez ve beğenilemez.
 
@@ -105,11 +110,16 @@ Dosyaların bilgisayarında kalır: adları, etiketleri ve kapakları hiçbir ye
 
 Bunların hepsi **Ayarlar → Ses** altında.
 
+![Ses iyileştirme](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **Ses düzeyini dengele**, her şarkıyı benzer bir ses yüksekliğinde çalar; böylece şarkılar arasında sesi açıp kısmak zorunda kalmazsın.
 - **Çapraz geçiş**, bir şarkıyı sonrakine 0 ile 12 saniye arasında karıştırarak geçirir. 0'da **Kapalı (boşluksuz)** yazar: şarkılar arada boşluk olmadan ve üst üste binmeden birbirini izler.
 - **Ekolayzır** 10 bantlıdır. Bir **Hazır ayar** seç (**Düz**, **Bas güçlendirme**, **Tiz güçlendirme**, **Vokal**, **Elektronik**, **Akustik**) ya da bantları kendin ayarla; bu durumda hazır ayar **Özel** olur. Bantları yükselttiğinde Beatra genel seviyeyi otomatik olarak düşürür, böylece ses bozulmaz. Varsayılan olarak açıktır (düz ayarda, yani sesi olduğu gibi bırakır); oynatıcı çubuğundaki **Ekolayzır** düğmesi de aynı anahtarı, hazır ayarları ve bantları Ayarlar'a gitmeden orada açar.
 - **Ses iyileştirme**, şarkıyla kulağın arasında kaybolanları geri getirir. Varsayılan olarak kapalıdır. **Kısık seste dolgunluk**, sesi kıstığında ilk kaybolan basları ve tizleri geri getirir. **Kulaklık düzeltmesi**, kulaklığının sese kattığı rengi dengeler: 5.500'den fazla modelin olduğu listeden kendininkini seç. **Kulaklıkta doğal sahne**, her kulağının karşı tarafı da biraz duymasını sağlar. **Kullanılacak aygıt**, son iki ayarın hangi aygıt için geçerli olduğunu belirler; başka bir aygıtta kendiliğinden duraklarlar. Aynı anahtar oynatıcı çubuğundaki **Ekolayzır** düğmesinde de var; açıp kapatarak farkı karşılaştırabilirsin.
+- **Efektler**: **8D Ses** (Ses başının etrafında döner) · **Konser Salonu** (Canlı konser havası) · **Geniş Stereo** (Daha geniş, ferah bir ses) · **Karaoke** (Vokaller geri planda) · **Lo-fi Radyo** (Eski bir radyo gibi sıcak) · **Yan Oda** (Müzik duvarın ardından gelir)
 - **Hız**: İstediğin şarkıyı slowed, ağır çekim, hızlandırılmış ya da nightcore dinle; tek başına veya bir ses efektiyle birlikte. Oynatıcı çubuğunda, ekolayzırın yanında.
+
+![Efektler](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Tempo (BPM) ve ton.** Bir şarkı çalarken Beatra temposunu ve müzikal tonunu senin bilgisayarında ölçer. İlk 20 saniyeden sonra başlayarak yaklaşık 30 saniyelik sesi dinler. Sonuç "Şu an çalıyor" görünümünde gösterilir (örneğin "120 BPM · A minör"). Beatra'ya yalnızca bu sayılar gönderilir, ses asla gönderilmez; bu sayılar radyonun ve önerilerin birbirine uyan şarkıları seçmesine yardımcı olur.
 
@@ -123,6 +133,8 @@ Yine **Ayarlar → Ses** altında: **Çıkış aygıtı**, sesin nereden çıkac
 - **Vurgu rengi**: sekiz renkten biri ya da çalan şarkının kapağından rengini alan **Kapak rengi**.
 - **Kompakt listeler**: şarkı satırları daha ince olur, ekrana daha çok şarkı sığar.
 - **Kapak görünümü**: **Çerçevesiz** · **Çerçeveli** · **Plak**. Tam ekran oynatıcıdaki büyük kapak: çerçevesiz ve arka plana karışan, çerçeveli ya da plak gibi dönen. Kapağın yanındaki ışıltılı düğmeyle de bunlar arasında geçebilirsin.
+
+![Açık](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Entegrasyonlar
 

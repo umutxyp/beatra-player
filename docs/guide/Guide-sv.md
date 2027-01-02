@@ -14,7 +14,7 @@ Beatra fungerar på:
 - macOS 10.14.6 (Mojave) eller senare
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 eller senare (allt som har WebKitGTK 4.1)
 
-![Beatras startsida](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![Beatras startsida](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Installation
 
@@ -50,7 +50,7 @@ Om du stänger fliken i webbläsaren eller trycker på Avbryt på webbplatsen sl
 
 För att logga ut öppnar du **Inställningar → Konto** och klickar på **Logga ut**. Om du loggar ut från alla enheter på webbplatsen loggas även skrivbordsappen ut.
 
-![Välkomstskärmen med knappen Fortsätt med Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![Välkomstskärmen med knappen Fortsätt med Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Spela musik
 
@@ -61,6 +61,7 @@ För att logga ut öppnar du **Inställningar → Konto** och klickar på **Logg
 - **Radio**: när kön tar slut fortsätter radion med rekommendationer. Du kan också starta den från en låt med **Starta radio**. Den föredrar låtar vars tempo och tonart följer naturligt på den föregående. Den följer låtarna du själv valt, inte sina egna val.
 - **Låttext**: visas för låtar som har det, tidssynkad där det finns. Klicka på en rad för att hoppa dit i låten. Om texten ligger före eller efter kan du flytta den för just den låten med **Synk** (−0,5 s / +0,5 s, eller tangenterna **[** och **]**).
 - **Spelas nu**: öppna helfönstervyn från spelarfältet.
+- **Fokusläge** (F): En helskärmsklocka till din musik. Tema: **Omslag** · **Gryning i bergen** · **Stad om natten** · **Vintergatan** · **Flipklocka** · **Minimal** · **Din bild**
 - **Minispelare**: ett litet fönster för när du vill ha musiken ur vägen; den visar också raden som sjungs just nu. Slå på **Håll minispelaren överst** under **Inställningar → Allmänt** så ligger den ovanför andra fönster.
 - **Insomningstimer**: månknappen i spelarfältet stoppar musiken efter 15 till 90 minuter eller när låten är slut, och tonar ut den mjukt.
 - **Kortkommandon**: tryck på ⌘/ (macOS) eller Ctrl+/ (Windows, Linux) för att se alla. Med **Globala kortkommandon** under **Inställningar → Allmänt** kan du spela, pausa och hoppa mellan låtar medan en annan app ligger överst.
@@ -71,7 +72,11 @@ För att logga ut öppnar du **Inställningar → Konto** och klickar på **Logg
 - **Notiser**: slå på **Visa en notis när låten byts** om du vill få en för varje ny låt.
 - **Öppna Beatra vid inloggning** startar appen tillsammans med datorn.
 
-![En spellista i Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![En spellista i Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![Spelas nu](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Fokusläge](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## Din sammanställning
 
@@ -97,7 +102,7 @@ Beatra letar upp varje låt på din dator och visar resultatet. Gå igenom låta
 
 ## Dina egna musikfiler
 
-Öppna **Lokala filer** i sidofältet och välj **Lägg till mapp**, eller gå till **Inställningar → Lokala filer**. Beatra spelar MP3-, AAC/ALAC- (M4A), FLAC-, Ogg Vorbis-, WAV- och AIFF-filer med samma spelare, equalizer och crossfade, och visar dem per låt, album eller artist. Opus-filer kan inte spelas än.
+Öppna **Lokala filer** i sidofältet och välj **Lägg till mapp**, eller gå till **Inställningar → Lokala filer**. Beatra spelar MP3-, AAC/ALAC- (M4A), FLAC-, Ogg Vorbis-, Opus-, WAV- och AIFF-filer med samma spelare, equalizer och crossfade, och visar dem per låt, album eller artist.
 
 Dina filer stannar på din dator: deras namn, taggar och omslag skickas aldrig någonstans. De kan inte läggas till i Beatra-spellistor eller gillas, eftersom spellistor och gillamarkeringar sparas på ditt konto.
 
@@ -105,11 +110,16 @@ Dina filer stannar på din dator: deras namn, taggar och omslag skickas aldrig n
 
 Allt detta finns under **Inställningar → Ljud**.
 
+![Ljudförbättring](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **Normalisera volymen** spelar alla låtar med ungefär samma ljudstyrka, så att du slipper ändra volymen mellan spåren.
 - **Crossfade** tonar över från en låt till nästa, mellan 0 och 12 sekunder. På 0 står det **Av (sömlöst)**: låtarna följer direkt på varandra utan paus och utan överlapp.
 - **Equalizer** har 10 band. Välj en **Förinställning** (**Platt**, **Mer bas**, **Mer diskant**, **Sång**, **Elektroniskt**, **Akustiskt**) eller dra i banden själv, så byts förinställningen till **Anpassad**. När du höjer band sänker Beatra den totala nivån automatiskt så att ljudet inte förvrängs. Den är på som standard (platt, så ljudet lämnas som det är), och knappen **Equalizer** i spelarfältet öppnar samma reglage, förinställningar och band direkt där, utan att du behöver gå till Inställningar.
 - **Ljudförbättring** kompenserar för det som går förlorat mellan låten och dina öron. Den är av som standard. **Fylligare ljud på låg volym** lyfter fram basen och diskanten, som försvinner först när du sänker volymen. **Hörlurskorrigering** jämnar ut hur dina hörlurar färgar ljudet: välj din modell i en lista med över 5 500. **Högtalarljud i hörlurar** låter varje öra höra lite av den andra sidan. **Använd med** anger vilken enhet de två sista gäller för; på andra enheter pausas de av sig själva. Knappen **Equalizer** i spelarfältet har också reglaget, så att du kan jämföra.
+- **Effekter**: **8D-ljud** (Ljudet cirklar runt huvudet) · **Konsertsal** (Som på en livekonsert) · **Bred stereo** (Ett bredare, öppnare ljud) · **Karaoke** (Sången i bakgrunden) · **Lo-fi-radio** (Varmt, som en gammal radio) · **Fest hos grannen** (Musik genom väggen)
 - **Hastighet**: Spela vilken låt som helst slowed, i slow motion, snabbare eller som nightcore, för sig eller ihop med en ljudeffekt. Det finns i spelarfältet, bredvid equalizern.
+
+![Effekter](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Tempo (BPM) och tonart.** Medan en låt spelas mäter Beatra dess tempo och tonart på din dator. Analysen använder ungefär 30 sekunder ljud, med start efter de första 20 sekunderna. Resultatet visas i vyn Spelas nu (till exempel ”120 BPM · A-moll”). Bara dessa siffror skickas till Beatra, aldrig något ljud, och de hjälper radion och rekommendationerna att välja låtar som passar ihop.
 
@@ -123,6 +133,8 @@ Under **Inställningar → Utseende**:
 - **Accentfärg**: åtta färger, eller **Från omslaget**, som tar färgen från omslaget till låten som spelas.
 - **Kompakta listor**: lägre låtrader, så att fler får plats på skärmen.
 - **Omslagsstil**: **Utan ram** · **Med ram** · **Skiva**. Det stora omslaget i helskärmsspelaren: utan ram och uttonat i bakgrunden, inramat eller snurrande som en skiva. Med gnistknappen bredvid omslaget växlar du mellan dem.
+
+![Ljust](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Integrationer
 

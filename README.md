@@ -24,9 +24,9 @@
   <a href="https://beatra.app/privacy">Privacy</a>
 </p>
 
-![Home](docs/screenshots/home.png)
-
-![The full-screen player](docs/screenshots/now-playing.png)
+<p align="center">
+  <img src="docs/screenshots/home.webp" alt="Beatra's home page: personal mixes, new releases and recently played songs">
+</p>
 
 Beatra plays your playlists, liked songs, history and radio from beatra.app.
 Songs you play are stored on your computer, so they start instantly, play at the
@@ -38,7 +38,73 @@ It is built with [Tauri 2](https://tauri.app) and React: the installer is a few
 megabytes, it uses the system's web view instead of shipping a browser, and it
 idles at a fraction of the memory of an Electron app.
 
+## A look around
+
+### Lyrics that fill the window
+
+Time-synced lyrics next to a cover that melts into its own colours. Click a line to
+jump there, or switch to the queue and see what plays next.
+
+<p align="center">
+  <img src="docs/screenshots/now-playing.webp" alt="The full-screen player with time-synced lyrics beside the cover">
+</p>
+
+### The window takes the colours of the music
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/playlist.webp" alt="A playlist in the purple of its cover"><br><b>Playlists</b>: sort, filter, drag, edit many songs at once.</td>
+<td width="50%" valign="top"><img src="docs/screenshots/artist.webp" alt="An artist's page in the blue of their photo"><br><b>Artists</b>: follow them and hear about new releases.</td>
+</tr>
+</table>
+
+### Shape the sound
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/effects.webp" alt="Equalizer, sound effects and speed in the player bar"><br><b>Effects and speed</b>: 8D audio, concert hall, karaoke, slowed, nightcore and more.</td>
+<td width="50%" valign="top"><img src="docs/screenshots/settings.webp" alt="The settings window with sound enhancement and the equalizer"><br><b>Sound enhancement</b>: fuller sound at low volume and correction for over 5,500 headphones.</td>
+</tr>
+</table>
+
+### Focus mode
+
+Press F and the whole screen becomes a clock with your music.
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/focus.webp" alt="Focus mode over the blurred cover of the song"><br>Over the cover of the song that is playing.</td>
+<td width="50%" valign="top"><img src="docs/screenshots/focus-photo.webp" alt="Focus mode over a photo of a mountain at dawn"><br>Over a photo, or a picture of your own.</td>
+</tr>
+</table>
+
+### At home on every system
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/home-windows.webp" alt="Beatra on Windows"><br><b>Windows</b>, macOS or Linux: the same app, at home in each.</td>
+<td width="50%" valign="top"><img src="docs/screenshots/home-light.webp" alt="Beatra in the light theme"><br><b>Light</b>, dark or following the system, in eight accent colours.</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screenshots/search.webp" alt="Search results for an artist"><br><b>Search</b> by song, artist or mood, in any of the 30 languages.</td>
+<td width="50%" valign="top"><img src="docs/screenshots/up-next.webp" alt="The full-screen player with the queue"><br><b>Up next</b>: what you added, the rest of the list, then the radio.</td>
+</tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/mini-player.webp" width="570" alt="The mini player with the lyric line being sung"><br>
+  The mini player, with the line being sung.
+</p>
+
 ## Features
+
+Everything Beatra does, by topic. Click one to open it.
+
+<details>
+<summary><b>Your music</b>: library, import, your own files, follow artists, radio, search by mood, your recap</summary>
 
 - **Library** – home, search, liked songs, playlists, recently played, queue,
   shuffle and repeat. Everything you do is the same account as the web player.
@@ -56,28 +122,24 @@ idles at a fraction of the memory of an Electron app.
 - **Follow artists** – follow from an artist's page; their new albums, singles
   and EPs show on Home and on the Following page, with one grouped notification
   when something comes out (can be turned off).
-- **Your recap** – your minutes, plays, different songs, favourite hour, top
-  artists and top songs over the last 30 days or 12 months, all playable; and
-  the website's Summaries (a 90-day story with an AI-written note) to create,
-  open and share. Summaries are public links unless you have Premium and make
-  them private.
-- **Invite friends** – your own invite link in Settings → Account, with how
-  many friends joined through it and still listen. Counts only, no rewards.
-- **Premium subscription** – if you pay for Premium monthly or yearly, Settings
-  → Premium subscription shows your plan, the next renewal and its price, and
-  lets you pause, resume or cancel it, turn on a reminder before each renewal,
-  or change the payment method on PayPal's own page, without leaving the app.
-  Premium paid in advance (bank transfer, crypto or a one-time payment) shows
-  the day it ends and a button to add more time on beatra.app. Premium from a
-  gift code or Discord has nothing to manage and shows no such section.
 - **Radio** – keeps going with recommendations once the queue ends. It follows
   the songs you chose yourself, not its own picks, so it stays with what you
   started: the genre, the years, the scene and the language. Songs whose
   tempo and key follow the current one move up a little, so transitions feel
   natural.
-- **Tempo and key** – measured on your computer from about 30 seconds of a song
-  and shown in Now Playing (BPM, key, Camelot). Only the numbers are shared, to
-  improve recommendations for everyone.
+- **Search by mood** – chill, workout, rainy day, 90s Turkish pop: type a mood, a
+  genre or an activity in any of the 30 languages and get songs of that kind.
+- **Your recap** – your minutes, plays, different songs, favourite hour, top
+  artists and top songs over the last 30 days or 12 months, all playable; and
+  the website's Summaries (a 90-day story with an AI-written note) to create,
+  open and share. Summaries are public links unless you have Premium and make
+  them private.
+
+</details>
+
+<details>
+<summary><b>Sound</b>: equalizer and crossfade, sound enhancement, sound effects, playback speed, tempo and key</summary>
+
 - **Sound** – loudness normalization, crossfade (0–12 s, or gapless), a 10-band
   equalizer with presets, on by default and one click away in the player bar.
   Each slider is exactly what you hear at its frequency, whatever its neighbours
@@ -101,17 +163,42 @@ idles at a fraction of the memory of an Electron app.
   motion and sped up, where it stays, from 0.5× to 2×, with or without an
   effect. Crossfade, the sleep timer, Discord and the system's now-playing clock
   follow the speed. Part of Premium where beatra.app offers it.
+- **Tempo and key** – measured on your computer from about 30 seconds of a song
+  and shown in Now Playing (BPM, key, Camelot). Only the numbers are shared, to
+  improve recommendations for everyone.
+
+</details>
+
+<details>
+<summary><b>On the screen</b>: lyrics, focus mode, look, settings, 30 languages</summary>
+
+- **Lyrics** – time-synced where available, in a full-window Now Playing view;
+  click a line to jump there, and shift the timing per song if it is off. The
+  cover fills its side of the window without a frame and melts into its own
+  colours, with large lyrics beside it; or have it framed, or spinning like a
+  record.
 - **Focus mode** – the whole screen becomes a big clock with the date and the
   song playing, over the blurred cover, a photo (mountain dawn, city at night,
   Milky Way), a flip clock, plain black or a picture of your own, with six clock
   fonts, and a slider for the song's time. Press F to open it; the display stays
   awake while it is open, and the computer still sleeps when you close the lid.
   Part of Premium where beatra.app offers it.
-- **Lyrics** – time-synced where available, in a full-window Now Playing view;
-  click a line to jump there, and shift the timing per song if it is off. The
-  cover fills its side of the window without a frame and melts into its own
-  colours, with large lyrics beside it; or have it framed, or spinning like a
-  record.
+- **Look** – dark, light or following the system (the default), eight accent
+  colours or one taken from the cover of the song playing, compact lists, and
+  frosted-glass menus and bars. On the page of a playlist, an album or an artist
+  the whole window takes the colours of its cover. On modest computers Beatra picks lighter
+  effects by itself, and while its window is hidden it draws nothing.
+- **Settings in a window of their own** – they open over the page you are on, with
+  every section down the side; close them and you are right where you were. Type a
+  word (⌘F or Ctrl+F) and the option is there.
+- **30 languages** – starts in your computer's language; RTL for Arabic,
+  Persian and Urdu.
+
+</details>
+
+<details>
+<summary><b>On your computer</b>: offline cache, desktop integration, integrations, updates</summary>
+
 - **Offline cache** – 1 to 50 GB (the largest sizes depend on your plan), always
   leaving at least 2 GB of the disk free; oldest songs go first; clear it any time.
   Without a connection the app still opens, plays what is stored and shows your
@@ -122,28 +209,30 @@ idles at a fraction of the memory of an Electron app.
   song notifications, mini player (with the lyric line), launch at login, a choice
   of audio output device, optional system-wide shortcuts, `beatra://` links
   that open songs, playlists and artists from the website.
-- **Look** – dark, light or following the system (the default), eight accent
-  colours or one taken from the cover of the song playing, compact lists, and
-  frosted-glass menus and bars. On the page of a playlist, an album or an artist
-  the whole window takes the colours of its cover. On modest computers Beatra picks lighter
-  effects by itself, and while its window is hidden it draws nothing.
-- **Search by mood** – chill, workout, rainy day, 90s Turkish pop: type a mood, a
-  genre or an activity in any of the 30 languages and get songs of that kind.
-- **Search in Settings** – type a word (⌘F or Ctrl+F) and the option is there.
 - **Integrations** – ListenBrainz listens, a now playing file for OBS and other
   streaming apps, Discord status, a sleep timer.
-- **30 languages** – starts in your computer's language; RTL for Arabic,
-  Persian and Urdu.
 - **Updates** – automatic and signed; turned off in Settings, Beatra only tells
   you when a new version is out. Copies installed through Flatpak, the AUR or
   Scoop are updated by that package manager instead. Small fixes to the
   interface alone can arrive between releases, signed the same way
   ([docs/ota.md](docs/ota.md)).
 
-| | |
-| --- | --- |
-| ![Playlist](docs/screenshots/playlist.png) | ![Search](docs/screenshots/search.png) |
-| ![Settings](docs/screenshots/settings.png) | ![Sign in](docs/screenshots/welcome.png) |
+</details>
+
+<details>
+<summary><b>Your account</b>: invite friends, premium subscription</summary>
+
+- **Invite friends** – your own invite link in Settings → Account, with how
+  many friends joined through it and still listen. Counts only, no rewards.
+- **Premium subscription** – if you pay for Premium monthly or yearly, Settings
+  → Premium subscription shows your plan, the next renewal and its price, and
+  lets you pause, resume or cancel it, turn on a reminder before each renewal,
+  or change the payment method on PayPal's own page, without leaving the app.
+  Premium paid in advance (bank transfer, crypto or a one-time payment) shows
+  the day it ends and a button to add more time on beatra.app. Premium from a
+  gift code or Discord has nothing to manage and shows no such section.
+
+</details>
 
 ## Download
 
@@ -344,4 +433,5 @@ The code is [MIT licensed](LICENSE). The headphone corrections come from
 [AutoEq](https://github.com/jaakkopasanen/AutoEq), also MIT
 ([its license](src/data/headphones.LICENSE)). The Beatra name and logo are not covered by
 the license: forks and modified builds must use their own name and icon and must
-not present themselves as the official app.
+not present themselves as the official app. Album covers, artist photos and song
+titles in the pictures belong to their owners and are shown only to present the app.

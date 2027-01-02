@@ -14,7 +14,7 @@ Beatra runs on:
 - macOS 10.14.6 (Mojave) or newer
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 or newer (anything with WebKitGTK 4.1)
 
-![The Beatra home screen](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![The Beatra home screen](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Install
 
@@ -50,7 +50,7 @@ If you close the browser tab or press Cancel on the website, Beatra stops waitin
 
 To sign out, open **Settings → Account** and click **Sign out**. If you sign out of all devices from the website, the desktop app is signed out too.
 
-![The welcome screen with the Continue with Discord button](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![The welcome screen with the Continue with Discord button](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Playing music
 
@@ -61,6 +61,7 @@ To sign out, open **Settings → Account** and click **Sign out**. If you sign o
 - **Radio**: when your queue runs out, the radio keeps going with recommendations. You can also start it from a song with **Start radio**. It prefers songs whose tempo and key follow on smoothly from the one before. It follows the songs you chose yourself, not its own picks.
 - **Lyrics**: shown for songs that have them, time-synced where available. Click a line to jump to it. If the lyrics run early or late, use **Timing** (−0.5 s / +0.5 s, or the **[** and **]** keys) to shift them for that song.
 - **Now playing**: open the full-window view from the player bar.
+- **Focus mode** (F): A full-screen clock with your music. Theme: **Cover** · **Mountain dawn** · **City at night** · **Milky Way** · **Flip clock** · **Minimal** · **Your picture**
 - **Mini player**: a small window for when you want the music out of the way; it also shows the lyric line being sung. Turn on **Keep the mini player on top** in **Settings → General** to keep it above other windows.
 - **Sleep timer**: the moon button in the player bar stops the music after 15 to 90 minutes or at the end of the song, fading out gently.
 - **Keyboard shortcuts**: press ⌘/ (macOS) or Ctrl+/ (Windows, Linux) to see them all. **Global shortcuts** in **Settings → General** lets you play, pause and skip while another app is in front.
@@ -71,7 +72,11 @@ To sign out, open **Settings → Account** and click **Sign out**. If you sign o
 - **Notifications**: turn on **Show a notification when the song changes** if you want one for each new song.
 - **Open Beatra when you log in** starts the app with your computer.
 
-![A playlist in Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![A playlist in Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![Now playing](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Focus mode](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## Your recap
 
@@ -97,7 +102,7 @@ Beatra finds each song on your computer and shows you the result. Check the song
 
 ## Your own music files
 
-Open **Local files** in the sidebar and choose **Add folder**, or go to **Settings → Local files**. Beatra plays MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV and AIFF files with the same player, equalizer and crossfade, and shows them by song, album or artist. Opus files can't be played yet.
+Open **Local files** in the sidebar and choose **Add folder**, or go to **Settings → Local files**. Beatra plays MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, Opus, WAV and AIFF files with the same player, equalizer and crossfade, and shows them by song, album or artist.
 
 Your files stay on your computer: their names, tags and covers are never sent anywhere. They can't be added to Beatra playlists or liked, because those live on your account.
 
@@ -105,11 +110,16 @@ Your files stay on your computer: their names, tags and covers are never sent an
 
 All of these are in **Settings → Audio**.
 
+![Sound enhancement](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **Normalize volume** plays every song at a similar loudness, so you don't have to reach for the volume between tracks.
 - **Crossfade** blends one song into the next, from 0 to 12 seconds. At 0 it shows **Off (gapless)**: songs follow each other with no gap and no overlap.
 - **Equalizer** has 10 bands. Pick a **Preset** (**Flat**, **Bass boost**, **Treble boost**, **Vocal**, **Electronic**, **Acoustic**) or move the bands yourself, which switches the preset to **Custom**. When you boost bands, Beatra lowers the overall level automatically so the sound doesn't distort. It is on by default (flat, it leaves the sound as it is), and the **Equalizer** button in the player bar opens the same switch, presets and bands right there, without going to Settings.
 - **Sound enhancement** makes up for what gets lost between the song and your ears. It is off by default. **Fuller sound at low volume** brings back the bass and high notes that fade first when you turn the sound down. **Headphone correction** evens out how your headphones colour the sound: choose your model from a list of more than 5,500. **Speaker-like sound in headphones** lets each ear hear a little of the other side. **Use with** sets the device these last two are for; on any other device they pause by themselves. The **Equalizer** button in the player bar has the switch too, so you can compare.
+- **Effects**: **8D Audio** (Sound circles around your head) · **Concert Hall** (Like being at a live concert) · **Wide Stereo** (A wider, more open sound) · **Karaoke** (Vocals pushed back) · **Lo-fi Radio** (Warm, like an old radio) · **Party Next Door** (Music through the wall)
 - **Speed**: Play any song slowed, in slow motion, sped up or as nightcore, on its own or together with a sound effect. It's in the player bar, next to the equalizer.
+
+![Effects](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Tempo (BPM) and key.** While a song plays, Beatra measures its tempo and musical key on your computer. It listens to about 30 seconds of audio, starting after the first 20 seconds. The result is shown in the now playing view (for example, "120 BPM · A minor"). Only these numbers are sent to Beatra, never any audio, and they help the radio and recommendations pick songs that fit together.
 
@@ -123,6 +133,8 @@ In **Settings → Appearance**:
 - **Accent colour**: eight colours, or **From artwork**, which takes the colour of the cover of the song playing.
 - **Compact lists**: shorter song rows, so more fit on the screen.
 - **Cover style**: **Edge to edge** · **Framed** · **Record**. The big cover in the full-screen player: without a frame, melting into the background; framed; or spinning like a record. The button with the sparkle next to the cover switches between them.
+
+![Light](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Integrations
 

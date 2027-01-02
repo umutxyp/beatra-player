@@ -14,7 +14,7 @@ Beatra berjalan di:
 - macOS 10.14.6 (Mojave) atau yang lebih baru
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 atau yang lebih baru (distribusi apa pun yang memiliki WebKitGTK 4.1)
 
-![Layar beranda Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![Layar beranda Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Pemasangan
 
@@ -50,7 +50,7 @@ Jika Anda menutup tab browser atau menekan Batal di situs, Beatra berhenti menun
 
 Untuk keluar, buka **Pengaturan → Akun** lalu klik **Keluar**. Jika Anda keluar dari semua perangkat lewat situs web, aplikasi desktop juga ikut keluar.
 
-![Layar sambutan dengan tombol Lanjutkan dengan Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![Layar sambutan dengan tombol Lanjutkan dengan Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Memutar musik
 
@@ -61,6 +61,7 @@ Untuk keluar, buka **Pengaturan → Akun** lalu klik **Keluar**. Jika Anda kelua
 - **Radio**: saat antrean habis, radio melanjutkan dengan lagu rekomendasi. Anda juga bisa memulainya dari sebuah lagu dengan **Mulai radio**. Radio mengutamakan lagu yang tempo dan nadanya menyambung dengan lagu sebelumnya. Radio mengikuti lagu yang Anda pilih sendiri, bukan pilihannya sendiri.
 - **Lirik**: tampil untuk lagu yang memilikinya, dan tersinkron dengan waktu jika tersedia. Klik sebuah baris untuk melompat ke bagian itu. Jika lirik muncul terlalu cepat atau terlambat, gunakan **Sinkronisasi** (−0,5 dtk / +0,5 dtk, atau tombol **[** dan **]**) untuk menggesernya khusus untuk lagu itu.
 - **Sedang diputar**: buka tampilan satu jendela penuh dari bilah pemutar.
+- **Mode fokus** (F): Jam layar penuh bersama musikmu. Tema: **Sampul** · **Fajar di gunung** · **Kota di malam hari** · **Bima Sakti** · **Jam flip** · **Minimalis** · **Gambarmu**
 - **Pemutar mini**: jendela kecil saat Anda ingin musik tidak menghalangi; jendela ini juga menampilkan baris lirik yang sedang dinyanyikan. Aktifkan **Pemutar mini selalu di atas** di **Pengaturan → Umum** agar jendela itu tetap di atas jendela lain.
 - **Timer tidur**: tombol bulan di bilah pemutar menghentikan musik setelah 15 hingga 90 menit atau di akhir lagu, dengan suara yang memudar perlahan.
 - **Pintasan keyboard**: tekan ⌘/ (macOS) atau Ctrl+/ (Windows, Linux) untuk melihat semuanya. Dengan **Pintasan global** di **Pengaturan → Umum**, Anda bisa memutar, menjeda, dan melewati lagu meskipun aplikasi lain sedang aktif.
@@ -71,7 +72,11 @@ Untuk keluar, buka **Pengaturan → Akun** lalu klik **Keluar**. Jika Anda kelua
 - **Notifikasi**: aktifkan **Tampilkan notifikasi saat lagu berganti** jika ingin diberi tahu setiap kali lagu baru mulai.
 - **Buka Beatra saat login** menjalankan aplikasi bersamaan dengan komputer.
 
-![Sebuah playlist di Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![Sebuah playlist di Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![Sedang diputar](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Mode fokus](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## Rekap dengarmu
 
@@ -97,7 +102,7 @@ Beatra mencari setiap lagu dari komputer Anda dan menampilkan hasilnya. Periksa 
 
 ## File musik Anda sendiri
 
-Buka **File lokal** di bilah samping lalu pilih **Tambah folder**, atau buka **Pengaturan → File lokal**. Beatra memutar file MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV, dan AIFF dengan pemutar, equalizer, dan crossfade yang sama, serta menampilkannya per lagu, album, atau artis. File Opus belum bisa diputar.
+Buka **File lokal** di bilah samping lalu pilih **Tambah folder**, atau buka **Pengaturan → File lokal**. Beatra memutar file MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, Opus, WAV, dan AIFF dengan pemutar, equalizer, dan crossfade yang sama, serta menampilkannya per lagu, album, atau artis.
 
 File Anda tetap di komputer Anda: nama, tag, dan sampulnya tidak pernah dikirim ke mana pun. File ini tidak bisa ditambahkan ke playlist Beatra atau disukai, karena keduanya tersimpan di akun Anda.
 
@@ -105,11 +110,16 @@ File Anda tetap di komputer Anda: nama, tag, dan sampulnya tidak pernah dikirim 
 
 Semua pengaturan ini ada di **Pengaturan → Audio**.
 
+![Penyempurnaan suara](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **Normalisasi volume** memutar setiap lagu dengan tingkat kekerasan yang mirip, jadi Anda tidak perlu mengatur volume di setiap pergantian lagu.
 - **Crossfade** menyambungkan satu lagu ke lagu berikutnya secara bertahap, dari 0 hingga 12 detik. Pada 0 akan tertulis **Mati (tanpa jeda)**: lagu berganti tanpa jeda dan tanpa tumpang tindih.
 - **Equalizer** memiliki 10 band. Pilih **Preset** (**Datar**, **Penguat bass**, **Penguat treble**, **Vokal**, **Elektronik**, **Akustik**) atau geser band sendiri, dan preset akan berubah menjadi **Kustom**. Saat Anda menaikkan band, Beatra otomatis menurunkan level keseluruhan agar suara tidak pecah. Fitur ini aktif secara default (datar, jadi suara dibiarkan apa adanya), dan tombol **Equalizer** di bilah pemutar membuka sakelar, preset, dan band yang sama langsung di sana, tanpa perlu ke Pengaturan.
 - **Penyempurnaan suara** mengembalikan yang hilang di antara lagu dan telinga Anda. Fitur ini nonaktif secara default. **Suara lebih penuh di volume rendah** mengembalikan bass dan treble yang memudar lebih dulu saat volume dikecilkan. **Koreksi headphone** meratakan warna suara bawaan headphone Anda: pilih model Anda dari daftar berisi lebih dari 5.500 model. **Suara ala speaker di headphone** membuat setiap telinga ikut mendengar sedikit suara dari sisi lain. **Gunakan dengan** menentukan perangkat untuk kedua fitur terakhir ini; di perangkat lain keduanya dijeda otomatis. Tombol **Equalizer** di bilah pemutar juga punya sakelar ini, jadi Anda bisa membandingkan.
+- **Efek**: **Audio 8D** (Suara berputar di sekeliling kepalamu) · **Gedung Konser** (Seperti nonton konser langsung) · **Stereo Lebar** (Suara lebih luas dan lega) · **Karaoke** (Vokal dikecilkan) · **Radio Lo-fi** (Hangat, seperti radio jadul) · **Pesta Tetangga** (Musik dari balik dinding)
 - **Kecepatan**: Putar lagu apa pun dalam versi slowed, gerak lambat, dipercepat, atau nightcore, sendiri atau bersama efek suara. Ada di bilah pemutar, di samping equalizer.
+
+![Efek](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Tempo (BPM) dan nada dasar.** Saat lagu diputar, Beatra mengukur tempo dan nada dasarnya di komputer Anda. Yang dianalisis sekitar 30 detik audio, dimulai setelah 20 detik pertama. Hasilnya tampil di tampilan sedang diputar (misalnya "120 BPM · A minor"). Hanya angka-angka ini yang dikirim ke Beatra, tidak pernah audionya, dan angka ini membantu radio dan rekomendasi memilih lagu yang cocok satu sama lain.
 
@@ -123,6 +133,8 @@ Di **Pengaturan → Tampilan**:
 - **Warna aksen**: delapan warna, atau **Dari sampul**, yang mengambil warna dari sampul lagu yang sedang diputar.
 - **Daftar ringkas**: baris lagu lebih pendek, sehingga lebih banyak lagu muat di layar.
 - **Gaya sampul**: **Tanpa bingkai** · **Berbingkai** · **Piringan hitam**. Sampul besar di pemutar layar penuh: tanpa bingkai dan melebur ke latar belakang, berbingkai, atau berputar seperti piringan hitam. Tombol kilau di samping sampul juga bisa berpindah di antara pilihan itu.
+
+![Terang](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Integrasi
 

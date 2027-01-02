@@ -14,7 +14,7 @@ Beatra fonctionne sur :
 - macOS 10.14.6 (Mojave) ou plus récent
 - Linux : Ubuntu 22.04, Debian 12, Fedora 36 ou plus récent (toute distribution avec WebKitGTK 4.1)
 
-![L'écran d'accueil de Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![L'écran d'accueil de Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Installation
 
@@ -50,7 +50,7 @@ Si tu fermes l'onglet du navigateur ou que tu cliques sur Annuler sur le site, B
 
 Pour te déconnecter, ouvre **Paramètres → Compte** et clique sur **Se déconnecter**. Si tu te déconnectes de tous les appareils depuis le site, l'application de bureau est déconnectée aussi.
 
-![L'écran d'accueil avec le bouton Continuer avec Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![L'écran d'accueil avec le bouton Continuer avec Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Écouter de la musique
 
@@ -61,6 +61,7 @@ Pour te déconnecter, ouvre **Paramètres → Compte** et clique sur **Se décon
 - **Radio** : quand la file d'attente est vide, la radio prend le relais avec des recommandations. Tu peux aussi la lancer depuis un titre avec **Lancer la radio**. Elle privilégie les morceaux dont le tempo et la tonalité s'enchaînent bien avec le précédent. Elle suit les titres que tu as choisis, pas ses propres choix.
 - **Paroles** : affichées pour les titres qui en ont, synchronisées avec la musique quand c'est possible. Clique sur une ligne pour aller directement à ce passage. Si les paroles sont en avance ou en retard, utilise **Synchro** (−0,5 s / +0,5 s, ou les touches **[** et **]**) pour les décaler sur ce titre.
 - **En cours de lecture** : ouvre la vue plein écran depuis la barre de lecture.
+- **Mode focus** (F) : Une horloge plein écran avec ta musique. Thème : **Pochette** · **Aube en montagne** · **Ville de nuit** · **Voie lactée** · **Horloge à palettes** · **Minimal** · **Ton image**
 - **Mini-lecteur** : une petite fenêtre quand tu veux garder la musique discrète ; elle affiche aussi la ligne des paroles en train d'être chantée. Active **Garder le mini-lecteur au premier plan** dans **Paramètres → Général** pour qu'il reste au-dessus des autres fenêtres.
 - **Minuteur de mise en veille** : le bouton en forme de lune, dans la barre de lecture, arrête la musique au bout de 15 à 90 minutes ou à la fin du titre, avec un fondu en douceur.
 - **Raccourcis clavier** : appuie sur ⌘/ (macOS) ou Ctrl+/ (Windows, Linux) pour les voir tous. Avec **Raccourcis globaux**, dans **Paramètres → Général**, tu peux lancer la lecture, mettre en pause et passer au titre suivant même quand une autre application est au premier plan.
@@ -71,7 +72,11 @@ Pour te déconnecter, ouvre **Paramètres → Compte** et clique sur **Se décon
 - **Notifications** : active **Afficher une notification à chaque changement de titre** si tu en veux une à chaque nouveau morceau.
 - **Ouvrir Beatra à l'ouverture de session** lance l'application au démarrage de ton ordinateur.
 
-![Une playlist dans Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![Une playlist dans Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![En cours de lecture](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Mode focus](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## Ton bilan d'écoute
 
@@ -97,7 +102,7 @@ Beatra retrouve chaque titre directement depuis ton ordinateur et te montre le r
 
 ## Tes propres fichiers musicaux
 
-Ouvre **Fichiers locaux** dans la barre latérale et choisis **Ajouter un dossier**, ou va dans **Paramètres → Fichiers locaux**. Beatra lit les fichiers MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV et AIFF avec le même lecteur, le même égaliseur et le même fondu enchaîné, et les classe par titre, album ou artiste. Les fichiers Opus ne peuvent pas encore être lus.
+Ouvre **Fichiers locaux** dans la barre latérale et choisis **Ajouter un dossier**, ou va dans **Paramètres → Fichiers locaux**. Beatra lit les fichiers MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, Opus, WAV et AIFF avec le même lecteur, le même égaliseur et le même fondu enchaîné, et les classe par titre, album ou artiste.
 
 Tes fichiers restent sur ton ordinateur : leurs noms, leurs tags et leurs pochettes ne sont jamais envoyés nulle part. Ils ne peuvent pas être ajoutés aux playlists Beatra ni likés, car playlists et likes sont enregistrés sur ton compte.
 
@@ -105,11 +110,16 @@ Tes fichiers restent sur ton ordinateur : leurs noms, leurs tags et leurs pochet
 
 Tout se trouve dans **Paramètres → Audio**.
 
+![Optimisation du son](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **Normaliser le volume** joue chaque titre à un niveau sonore comparable, pour ne pas avoir à toucher au volume entre deux morceaux.
 - **Fondu enchaîné** fait passer un titre au suivant en douceur, de 0 à 12 secondes. À 0, l'option affiche **Désactivé (sans blanc)** : les titres s'enchaînent sans silence et sans chevauchement.
 - L'**Égaliseur** a 10 bandes. Choisis un **Préréglage** (**Neutre**, **Basses renforcées**, **Aigus renforcés**, **Voix**, **Électronique**, **Acoustique**) ou règle les bandes toi-même, ce qui fait passer le préréglage sur **Personnalisé**. Quand tu montes des bandes, Beatra baisse automatiquement le niveau général pour éviter la distorsion. Il est activé par défaut (en neutre, il laisse donc le son tel quel), et le bouton **Égaliseur** de la barre de lecture ouvre directement le même interrupteur, les préréglages et les bandes, sans passer par les Paramètres.
 - **Optimisation du son** compense ce qui se perd entre le titre et tes oreilles. Elle est désactivée par défaut. **Son plein à faible volume** ramène les basses et les aigus, qui s'effacent en premier quand tu baisses le volume. **Correction du casque** compense la coloration que ton casque donne au son : choisis ton modèle dans une liste de plus de 5 500. **Effet enceintes au casque** fait entendre à chaque oreille un peu du son de l'autre côté. **Utiliser avec** définit l'appareil auquel s'appliquent ces deux dernières options ; sur tout autre appareil, elles se mettent en pause d'elles-mêmes. Le bouton **Égaliseur** de la barre de lecture propose aussi l'interrupteur, pour que tu puisses comparer.
+- **Effets** : **Audio 8D** (Le son tourne autour de ta tête) · **Salle de concert** (Comme à un concert live) · **Stéréo large** (Un son plus large et plus ouvert) · **Karaoké** (Voix en retrait) · **Radio lo-fi** (Chaud, comme une vieille radio) · **Soirée chez les voisins** (La musique à travers le mur)
 - **Vitesse** : Écoute n’importe quel titre en slowed, au ralenti, en accéléré ou en nightcore, seul ou avec un effet sonore. C’est dans la barre du lecteur, à côté de l’égaliseur.
+
+![Effets](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Tempo (BPM) et tonalité.** Pendant la lecture d'un titre, Beatra mesure son tempo et sa tonalité sur ton ordinateur. Il analyse environ 30 secondes d'audio, à partir de la 20e seconde. Le résultat s'affiche dans la vue En cours de lecture (par exemple « 120 BPM · A mineur »). Seuls ces chiffres sont envoyés à Beatra, jamais l'audio ; ils aident la radio et les recommandations à choisir des titres qui vont bien ensemble.
 
@@ -123,6 +133,8 @@ Dans **Paramètres → Apparence** :
 - **Couleur d'accentuation** : huit couleurs, ou **Selon la pochette**, qui reprend la couleur de la pochette du titre en cours.
 - **Listes compactes** : des lignes de titres moins hautes, pour en afficher davantage à l'écran.
 - **Style de la pochette** : **Sans cadre** · **Encadrée** · **Vinyle**. La grande pochette du lecteur plein écran : sans cadre et fondue dans l'arrière-plan, encadrée, ou tournant comme un vinyle. Le bouton étincelle à côté de la pochette permet de passer de l'une à l'autre.
+
+![Clair](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Intégrations
 

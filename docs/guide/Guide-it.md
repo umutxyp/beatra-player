@@ -14,7 +14,7 @@ Beatra funziona su:
 - macOS 10.14.6 (Mojave) o successivo
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 o successivi (qualsiasi distribuzione con WebKitGTK 4.1)
 
-![La schermata Home di Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![La schermata Home di Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Installazione
 
@@ -50,7 +50,7 @@ Se chiudi la scheda del browser o premi Annulla sul sito, Beatra smette di aspet
 
 Per uscire, apri **Impostazioni → Account** e fai clic su **Esci**. Se dal sito esci da tutti i dispositivi, viene disconnessa anche l'app desktop.
 
-![La schermata di benvenuto con il pulsante Continua con Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![La schermata di benvenuto con il pulsante Continua con Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Ascoltare musica
 
@@ -61,6 +61,7 @@ Per uscire, apri **Impostazioni → Account** e fai clic su **Esci**. Se dal sit
 - **Radio**: quando la coda finisce, la radio continua con dei consigli. Puoi anche avviarla da un brano con **Avvia radio**. Preferisce brani il cui tempo e la cui tonalità si collegano bene al precedente. Segue i brani che hai scelto tu, non le proprie scelte.
 - **Testo**: compare per i brani che ce l'hanno, sincronizzato con la musica quando disponibile. Fai clic su una riga per saltare a quel punto. Se il testo è in anticipo o in ritardo, usa **Sincronia** (−0,5 s / +0,5 s, oppure i tasti **[** e **]**) per spostarlo per quel brano.
 - **In riproduzione**: apri la vista a tutta finestra dalla barra del player.
+- **Modalità focus** (F): Un orologio a schermo intero con la tua musica. Tema: **Copertina** · **Alba in montagna** · **Città di notte** · **Via Lattea** · **Orologio a palette** · **Minimal** · **La tua immagine**
 - **Mini player**: una finestrella per quando vuoi la musica a portata di mano senza ingombro; mostra anche la riga del testo che si sta cantando. Attiva **Mantieni il mini player in primo piano** in **Impostazioni → Generali** per tenerlo sopra le altre finestre.
 - **Timer di spegnimento**: il pulsante con la luna nella barra del player ferma la musica dopo un tempo da 15 a 90 minuti o alla fine del brano, abbassando il volume gradualmente.
 - **Scorciatoie da tastiera**: premi ⌘/ (macOS) o Ctrl+/ (Windows, Linux) per vederle tutte. Con **Scorciatoie globali**, in **Impostazioni → Generali**, puoi avviare, mettere in pausa e saltare i brani anche mentre stai usando un'altra app.
@@ -71,7 +72,11 @@ Per uscire, apri **Impostazioni → Account** e fai clic su **Esci**. Se dal sit
 - **Notifiche**: attiva **Mostra una notifica al cambio di brano** se vuoi un avviso a ogni nuovo brano.
 - **Apri Beatra all'accesso** avvia l'app insieme al computer.
 
-![Una playlist in Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![Una playlist in Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![In riproduzione](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Modalità focus](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## I tuoi ascolti
 
@@ -97,7 +102,7 @@ Beatra cerca ogni brano direttamente dal tuo computer e ti mostra il risultato. 
 
 ## I tuoi file musicali
 
-Apri **File locali** nella barra laterale e scegli **Aggiungi cartella**, oppure vai in **Impostazioni → File locali**. Beatra riproduce file MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV e AIFF con lo stesso player, lo stesso equalizzatore e la stessa dissolvenza incrociata, e li mostra per brano, album o artista. I file Opus non si possono ancora riprodurre.
+Apri **File locali** nella barra laterale e scegli **Aggiungi cartella**, oppure vai in **Impostazioni → File locali**. Beatra riproduce file MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, Opus, WAV e AIFF con lo stesso player, lo stesso equalizzatore e la stessa dissolvenza incrociata, e li mostra per brano, album o artista.
 
 I tuoi file restano sul tuo computer: nomi, tag e copertine non vengono mai inviati da nessuna parte. Non si possono aggiungere alle playlist di Beatra né ai brani che ti piacciono, perché questi sono salvati nel tuo account.
 
@@ -105,11 +110,16 @@ I tuoi file restano sul tuo computer: nomi, tag e copertine non vengono mai invi
 
 Tutto questo si trova in **Impostazioni → Audio**.
 
+![Ottimizzazione del suono](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **Normalizza volume** riproduce ogni brano a un volume simile, così non devi regolarlo da un brano all'altro.
 - **Dissolvenza incrociata** fonde un brano con il successivo, da 0 a 12 secondi. A 0 compare **Disattivata (senza pause)**: i brani si susseguono senza silenzi e senza sovrapporsi.
 - L'**Equalizzatore** ha 10 bande. Scegli un **Preset** (**Neutro**, **Bassi potenziati**, **Alti potenziati**, **Voce**, **Elettronica**, **Acustica**) oppure regola tu le bande: in quel caso il preset diventa **Personalizzato**. Quando alzi delle bande, Beatra abbassa automaticamente il livello generale per evitare distorsioni. È attivo di default (neutro, quindi lascia il suono com'è), e il pulsante **Equalizzatore** nella barra del player apre direttamente lì lo stesso interruttore, i preset e le bande, senza passare dalle Impostazioni.
 - **Ottimizzazione del suono** compensa ciò che si perde tra il brano e le tue orecchie. È disattivata di default. **Suono pieno a basso volume** recupera i bassi e gli alti, i primi a sparire quando abbassi il volume. **Correzione cuffie** compensa la colorazione che le tue cuffie danno al suono: scegli il tuo modello da un elenco di oltre 5500. **Effetto altoparlanti in cuffia** fa sentire a ogni orecchio anche un po' dell'altro lato. **Usa con** indica per quale dispositivo valgono queste ultime due; su qualsiasi altro vanno in pausa da sole. Anche il pulsante **Equalizzatore** nella barra del player ha l'interruttore, così puoi fare il confronto.
+- **Effetti**: **Audio 8D** (Il suono ti gira intorno alla testa) · **Sala da concerto** (Come a un concerto dal vivo) · **Stereo ampio** (Un suono più ampio e arioso) · **Karaoke** (Voce in secondo piano) · **Radio lo-fi** (Caldo, come una vecchia radio) · **Festa dei vicini** (Musica attraverso il muro)
 - **Velocità**: Ascolta qualsiasi brano in versione slowed, al rallentatore, accelerata o nightcore, da sola o insieme a un effetto sonoro. È nella barra del player, accanto all'equalizzatore.
+
+![Effetti](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Tempo (BPM) e tonalità.** Mentre un brano è in riproduzione, Beatra ne misura il tempo e la tonalità sul tuo computer. Analizza circa 30 secondi di audio, a partire dal ventesimo secondo. Il risultato compare nella vista In riproduzione (per esempio "120 BPM · A minore"). A Beatra vengono inviati solo questi numeri, mai l'audio, e servono alla radio e ai consigli per scegliere brani che stanno bene insieme.
 
@@ -123,6 +133,8 @@ In **Impostazioni → Aspetto**:
 - **Colore di evidenziazione**: otto colori, oppure **Dalla copertina**, che prende il colore della copertina del brano in riproduzione.
 - **Elenchi compatti**: righe dei brani più basse, così ne entrano di più sullo schermo.
 - **Stile della copertina**: **Senza cornice** · **Con cornice** · **Vinile**. La copertina grande nel lettore a schermo intero: senza cornice e sfumata nello sfondo, incorniciata oppure girevole come un vinile. Con il pulsante a scintilla accanto alla copertina passi dall'uno all'altro.
+
+![Chiaro](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Integrazioni
 

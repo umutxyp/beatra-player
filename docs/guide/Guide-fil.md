@@ -14,7 +14,7 @@ Gumagana ang Beatra sa:
 - macOS 10.14.6 (Mojave) o mas bago
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 o mas bago (anumang may WebKitGTK 4.1)
 
-![Ang home screen ng Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![Ang home screen ng Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Pag-install
 
@@ -50,7 +50,7 @@ Kung isinara mo ang tab ng browser o pinindot ang Cancel sa website, hihinto sa 
 
 Para mag-log out, buksan ang **Mga Setting → Account** at i-click ang **Mag-log out**. Kung nag-log out ka sa lahat ng device mula sa website, mala-log out din ang desktop app.
 
-![Ang welcome screen na may button na Magpatuloy gamit ang Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![Ang welcome screen na may button na Magpatuloy gamit ang Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Pagpapatugtog ng musika
 
@@ -61,6 +61,7 @@ Para mag-log out, buksan ang **Mga Setting → Account** at i-click ang **Mag-lo
 - **Radio**: kapag naubos ang queue mo, magtutuloy ang radio gamit ang mga rekomendasyon. Puwede mo rin itong simulan mula sa isang kanta gamit ang **Simulan ang radio**. Mas pinipili nito ang mga kantang ang tempo at key ay maayos na sumusunod sa naunang kanta. Sinusundan nito ang mga kantang ikaw ang pumili, hindi ang sarili nitong mga pinili.
 - **Liriko**: lumalabas para sa mga kantang mayroon nito, at naka-sync sa oras kung available. Mag-click ng isang linya para tumalon doon. Kung nauuna o nahuhuli ang liriko, gamitin ang **Timing** (−0.5 s / +0.5 s, o ang mga key na **[** at **]**) para i-adjust ito para sa kantang iyon.
 - **Tumutugtog ngayon**: buksan ang full-window view mula sa player bar.
+- **Focus mode** (F): Orasang full screen kasama ng musika mo. Tema: **Cover** · **Bukang-liwayway sa bundok** · **Lungsod sa gabi** · **Milky Way** · **Flip clock** · **Minimal** · **Sarili mong larawan**
 - **Mini player**: maliit na window para hindi nakaharang ang musika; ipinapakita rin nito ang linya ng liriko na kinakanta. I-on ang **Panatilihing nasa ibabaw ang mini player** sa **Mga Setting → Pangkalahatan** para manatili ito sa ibabaw ng ibang window.
 - **Sleep timer**: gamit ang buton na hugis-buwan sa player bar, mapapahinto ang musika pagkalipas ng 15 hanggang 90 minuto o pagkatapos ng kanta, habang dahan-dahang humihina ang tunog.
 - **Mga keyboard shortcut**: pindutin ang ⌘/ (macOS) o Ctrl+/ (Windows, Linux) para makita ang lahat. Sa **Mga global shortcut** sa **Mga Setting → Pangkalahatan**, puwede kang mag-play, mag-pause at mag-skip kahit ibang app ang nasa harap.
@@ -71,7 +72,11 @@ Para mag-log out, buksan ang **Mga Setting → Account** at i-click ang **Mag-lo
 - **Notification**: i-on ang **Magpakita ng notification kapag nagpalit ang kanta** kung gusto mong may abiso sa bawat bagong kanta.
 - Sa **Buksan ang Beatra pag-log in mo**, kusang bubukas ang app pagbukas ng computer mo.
 
-![Isang playlist sa Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![Isang playlist sa Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![Tumutugtog ngayon](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Focus mode](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## Ang recap mo
 
@@ -97,7 +102,7 @@ Hinahanap ng Beatra ang bawat kanta mula sa computer mo at ipinapakita sa iyo an
 
 ## Sarili mong mga music file
 
-Buksan ang **Mga lokal na file** sa sidebar at piliin ang **Magdagdag ng folder**, o pumunta sa **Mga Setting → Mga lokal na file**. Pinapatugtog ng Beatra ang mga MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV at AIFF file gamit ang parehong player, equalizer at crossfade, at ipinapakita ang mga ito ayon sa kanta, album o artist. Hindi pa mapapatugtog ang mga Opus file.
+Buksan ang **Mga lokal na file** sa sidebar at piliin ang **Magdagdag ng folder**, o pumunta sa **Mga Setting → Mga lokal na file**. Pinapatugtog ng Beatra ang mga MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, Opus, WAV at AIFF file gamit ang parehong player, equalizer at crossfade, at ipinapakita ang mga ito ayon sa kanta, album o artist.
 
 Nananatili sa computer mo ang mga file mo: hindi kailanman ipinapadala kahit saan ang mga pangalan, tag at cover ng mga ito. Hindi maidadagdag ang mga ito sa mga playlist ng Beatra o ma-like, dahil nasa account mo nakatago ang mga iyon.
 
@@ -109,7 +114,12 @@ Lahat ng ito ay nasa **Mga Setting → Audio**.
 - Pinaghahalo ng **Crossfade** ang dulo ng isang kanta at simula ng susunod, mula 0 hanggang 12 segundo. Sa 0, makikita ang **Naka-off (gapless)**: sunud-sunod ang mga kanta nang walang puwang at walang patong.
 - May 10 band ang **Equalizer**. Pumili ng **Preset** (**Patag**, **Dagdag na bass**, **Dagdag na treble**, **Boses**, **Electronic**, **Acoustic**) o ikaw mismo ang mag-adjust ng mga band, at magiging **Sarili** ang preset. Kapag nilakasan mo ang mga band, kusang ibinababa ng Beatra ang kabuuang level para hindi pumutok ang tunog. Naka-on ito bilang default (patag, kaya hindi nito binabago ang tunog), at binubuksan mismo roon ng button na **Equalizer** sa player bar ang parehong switch, mga preset at mga band, nang hindi na pumupunta sa Mga Setting.
 - Ibinabalik ng **Pagpapahusay ng tunog** ang nawawala sa pagitan ng kanta at ng tainga mo. Naka-off ito bilang default. Ibinabalik ng **Buong tunog kahit mahina** ang bass at treble na unang nawawala kapag hininaan mo ang tunog. Binabalanse ng **Pagtatama sa headphones** ang sariling kulay na ibinibigay ng headphones mo sa tunog: piliin ang model mo mula sa listahan ng mahigit 5,500. Sa **Parang speakers sa headphones**, naririnig din ng bawat tainga ang kaunti mula sa kabila. Sa **Gamitin sa** itinatakda kung para sa aling device ang huling dalawang ito; sa ibang device, kusa silang mapo-pause. Nasa button na **Equalizer** sa player bar din ang switch na ito, para makapagkumpara ka.
+![Pagpapahusay ng tunog](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
+- **Mga effect**: **8D Audio** (Umiikot ang tunog sa paligid ng ulo mo) · **Concert Hall** (Parang nasa live na concert) · **Wide Stereo** (Mas malawak at maluwag na tunog) · **Karaoke** (Nakababa ang vocals) · **Lo-fi Radio** (Mainit, parang lumang radyo) · **Party sa Kapitbahay** (Musikang tumatagos sa pader)
 - **Bilis**: Patugtugin ang kahit anong kanta nang slowed, slow motion, pinabilis o nightcore, mag-isa o kasabay ng sound effect. Nasa player bar ito, katabi ng equalizer.
+
+![Mga effect](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Tempo (BPM) at key.** Habang tumutugtog ang isang kanta, sinusukat ng Beatra ang tempo at musical key nito sa computer mo. Mga 30 segundo ng audio ang pinakikinggan nito, simula pagkatapos ng unang 20 segundo. Lumalabas ang resulta sa now playing view (halimbawa, "120 BPM · A minor"). Ang mga numerong ito lang ang ipinapadala sa Beatra, hindi kailanman ang audio, at tumutulong ang mga ito sa radio at mga rekomendasyon na pumili ng mga kantang bagay sa isa't isa.
 
@@ -123,6 +133,8 @@ Sa **Mga Setting → Itsura**:
 - **Kulay ng accent**: walong kulay, o **Mula sa cover**, na kumukuha ng kulay mula sa cover ng tumutugtog na kanta.
 - **Siksik na listahan**: mas maiikling row ng kanta, kaya mas marami ang kasya sa screen.
 - **Estilo ng cover**: **Walang frame** · **May frame** · **Plaka**. Ang malaking cover sa full-screen na player: walang frame at humahalo sa background, may frame, o umiikot na parang plaka. Mapapalitan mo rin ang mga ito gamit ang kumikislap na button sa tabi ng cover.
+
+![Maliwanag](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Mga integration
 

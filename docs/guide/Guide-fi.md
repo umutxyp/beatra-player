@@ -14,7 +14,7 @@ Beatra toimii näillä:
 - macOS 10.14.6 (Mojave) tai uudempi
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 tai uudempi (mikä tahansa, jossa on WebKitGTK 4.1)
 
-![Beatran aloitusnäkymä](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![Beatran aloitusnäkymä](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Asentaminen
 
@@ -50,7 +50,7 @@ Jos suljet selaimen välilehden tai painat sivustolla Peruuta, Beatra lakkaa odo
 
 Kirjaudu ulos avaamalla **Asetukset → Tili** ja valitsemalla **Kirjaudu ulos**. Jos kirjaudut sivustolla ulos kaikilta laitteilta, myös työpöytäsovellus kirjautuu ulos.
 
-![Tervetulonäkymä ja Jatka Discordilla -painike](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![Tervetulonäkymä ja Jatka Discordilla -painike](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Musiikin kuuntelu
 
@@ -61,6 +61,7 @@ Kirjaudu ulos avaamalla **Asetukset → Tili** ja valitsemalla **Kirjaudu ulos**
 - **Radio**: kun jono loppuu, radio jatkaa suosituksilla. Voit käynnistää sen myös kappaleesta valitsemalla **Käynnistä radio**. Se suosii kappaleita, joiden tempo ja sävellaji jatkavat sujuvasti edellisestä. Se seuraa itse valitsemiasi kappaleita, ei omia valintojaan.
 - **Sanoitukset**: näkyvät kappaleissa, joille ne löytyvät, ja ovat ajastettuja silloin kun mahdollista. Napsauta riviä, niin kappale siirtyy siihen kohtaan. Jos sanat ovat edellä tai jäljessä, voit siirtää niitä kyseisessä kappaleessa **Ajoitus**-säätimellä (−0,5 s / +0,5 s tai näppäimet **[** ja **]**).
 - **Nyt soi**: avaa koko ikkunan näkymä soitinpalkista.
+- **Keskittymistila** (F): Koko näytön kello musiikkisi seurana. Teema: **Kansikuva** · **Aamunkoitto vuorilla** · **Yökaupunki** · **Linnunrata** · **Läppäkello** · **Pelkistetty** · **Oma kuva**
 - **Minisoitin**: pieni ikkuna silloin, kun haluat musiikin pois tieltä; se näyttää myös parhaillaan laulettavan rivin. Ota **Asetukset → Yleiset** -kohdasta käyttöön **Pidä minisoitin muiden ikkunoiden päällä**, niin se pysyy muiden ikkunoiden yläpuolella.
 - **Uniajastin**: soitinpalkin kuupainikkeella musiikki pysähtyy 15–90 minuutin kuluttua tai kappaleen lopussa, ja ääni hiljenee pehmeästi.
 - **Pikanäppäimet**: paina ⌘/ (macOS) tai Ctrl+/ (Windows, Linux), niin näet ne kaikki. **Asetukset → Yleiset** -kohdan **Yleiset pikanäppäimet** -asetuksella voit toistaa, keskeyttää ja ohittaa kappaleita, vaikka toinen sovellus olisi edessä.
@@ -71,7 +72,11 @@ Kirjaudu ulos avaamalla **Asetukset → Tili** ja valitsemalla **Kirjaudu ulos**
 - **Ilmoitukset**: ota käyttöön **Näytä ilmoitus, kun kappale vaihtuu**, jos haluat ilmoituksen jokaisesta uudesta kappaleesta.
 - **Avaa Beatra sisäänkirjautumisen yhteydessä** käynnistää sovelluksen tietokoneen mukana.
 
-![Soittolista Beatrassa](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![Soittolista Beatrassa](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![Nyt soi](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Keskittymistila](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## Kuuntelukoosteesi
 
@@ -97,7 +102,7 @@ Beatra etsii jokaisen kappaleen tietokoneellasi ja näyttää tuloksen. Käy lä
 
 ## Omat musiikkitiedostosi
 
-Avaa sivupalkista **Paikalliset tiedostot** ja valitse **Lisää kansio**, tai siirry kohtaan **Asetukset → Paikalliset tiedostot**. Beatra toistaa MP3-, AAC/ALAC- (M4A), FLAC-, Ogg Vorbis-, WAV- ja AIFF-tiedostoja samalla soittimella, taajuuskorjaimella ja ristihäivytyksellä ja näyttää ne kappaleittain, albumeittain tai artisteittain. Opus-tiedostoja ei voi vielä toistaa.
+Avaa sivupalkista **Paikalliset tiedostot** ja valitse **Lisää kansio**, tai siirry kohtaan **Asetukset → Paikalliset tiedostot**. Beatra toistaa MP3-, AAC/ALAC- (M4A), FLAC-, Ogg Vorbis-, Opus-, WAV- ja AIFF-tiedostoja samalla soittimella, taajuuskorjaimella ja ristihäivytyksellä ja näyttää ne kappaleittain, albumeittain tai artisteittain.
 
 Tiedostosi pysyvät tietokoneellasi: niiden nimiä, tunnisteita tai kansikuvia ei lähetetä minnekään. Niitä ei voi lisätä Beatran soittolistoihin eikä niistä voi tykätä, koska soittolistat ja tykkäykset tallentuvat tilillesi.
 
@@ -105,11 +110,16 @@ Tiedostosi pysyvät tietokoneellasi: niiden nimiä, tunnisteita tai kansikuvia e
 
 Kaikki nämä löytyvät kohdasta **Asetukset → Ääni**.
 
+![Äänenparannus](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **Tasoita äänenvoimakkuus** soittaa kaikki kappaleet suunnilleen samalla äänenvoimakkuudella, joten voimakkuutta ei tarvitse säätää kappaleiden välillä.
 - **Ristihäivytys** liukuu kappaleesta seuraavaan 0–12 sekunnissa. Arvolla 0 näkyy **Pois (tauoton toisto)**: kappaleet seuraavat toisiaan ilman taukoa ja ilman päällekkäisyyttä.
 - **Taajuuskorjain** on 10-kaistainen. Valitse **Esiasetus** (**Tasainen**, **Bassokorostus**, **Diskanttikorostus**, **Laulu**, **Elektroninen**, **Akustinen**) tai säädä kaistoja itse, jolloin esiasetukseksi vaihtuu **Mukautettu**. Kun korostat kaistoja, Beatra laskee kokonaistasoa automaattisesti, jottei ääni särjy. Se on oletuksena päällä (tasaisena, eli se jättää äänen ennalleen), ja soitinpalkin **Taajuuskorjain**-painike avaa saman kytkimen, esiasetukset ja kaistat suoraan siihen ilman käyntiä asetuksissa.
 - **Äänenparannus** korvaa sen, mitä kappaleen ja korviesi välillä katoaa. Se on oletuksena pois päältä. **Täyteläisempi ääni hiljaa kuunnellessa** palauttaa bassot ja diskantit, jotka katoavat ensimmäisinä, kun hiljennät ääntä. **Kuulokekorjaus** tasoittaa kuulokkeidesi tapaa värittää ääntä: valitse mallisi yli 5 500 mallin luettelosta. **Kaiutinmainen ääni kuulokkeissa** antaa kummankin korvan kuulla hieman myös toista puolta. **Käytä laitteella** määrää laitteen, jota kaksi viimeistä koskevat; muilla laitteilla ne keskeytyvät itsestään. Sama kytkin on myös soitinpalkin **Taajuuskorjain**-painikkeen takana, joten voit vertailla.
+- **Tehosteet**: **8D-ääni** (Ääni kiertää pääsi ympäri) · **Konserttisali** (Kuin olisit livekonsertissa) · **Leveä stereo** (Laajempi, avarampi ääni) · **Karaoke** (Laulu taka-alalla) · **Lo-fi-radio** (Lämmin kuin vanha radio) · **Naapurin bileet** (Musiikki seinän takaa)
 - **Nopeus**: Kuuntele mikä tahansa kappale slowed-versiona, hidastettuna, nopeutettuna tai nightcorena, yksinään tai äänitehosteen kanssa. Löydät sen soitinpalkista taajuuskorjaimen vierestä.
+
+![Tehosteet](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Tempo (BPM) ja sävellaji.** Kappaleen soidessa Beatra mittaa sen tempon ja sävellajin omalla tietokoneellasi. Analyysiin käytetään noin 30 sekuntia ääntä ensimmäisten 20 sekunnin jälkeen. Tulos näkyy Nyt soi -näkymässä (esimerkiksi ”120 BPM · A-molli”). Beatraan lähetetään vain nämä luvut, ei koskaan ääntä, ja ne auttavat radiota ja suosituksia valitsemaan yhteen sopivia kappaleita.
 
@@ -123,6 +133,8 @@ Kohdassa **Asetukset → Ulkoasu**:
 - **Korostusväri**: kahdeksan väriä tai **Kansikuvasta**, joka ottaa värin soivan kappaleen kansikuvasta.
 - **Tiiviit luettelot**: matalammat kappalerivit, joten näytölle mahtuu enemmän.
 - **Kansikuvan tyyli**: **Kehyksetön** · **Kehystetty** · **Levy**. Koko näytön soittimen suuri kansikuva: ilman kehystä taustaan sulautuen, kehystettynä tai levyn tavoin pyörien. Kansikuvan vieressä olevalla kipinäpainikkeella vaihdat niiden välillä.
+
+![Vaalea](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Integraatiot
 

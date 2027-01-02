@@ -14,7 +14,7 @@ Beatra 是 [Beatra](https://beatra.app) 的桌面客户端。你的歌单、喜�
 - macOS 10.14.6（Mojave）及更高版本
 - Linux：Ubuntu 22.04、Debian 12、Fedora 36 及更高版本（只要有 WebKitGTK 4.1 即可）
 
-![Beatra 主页](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![Beatra 主页](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## 安装
 
@@ -50,7 +50,7 @@ chmod +x Beatra-*.AppImage
 
 要退出登录，打开 **设置 → 账号**，点击 **退出登录**。如果你在网站上选择在所有设备上退出，桌面应用也会一并退出。
 
-![带有“使用 Discord 继续”按钮的欢迎页](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![带有“使用 Discord 继续”按钮的欢迎页](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## 播放音乐
 
@@ -61,6 +61,7 @@ chmod +x Beatra-*.AppImage
 - **电台**：播放队列放完后，电台会接着播放推荐的歌曲。你也可以在某首歌上点 **开启电台** 来开始。它会优先挑选在速度和调性上能和上一首自然衔接的歌曲。它跟随的是你自己选的歌，而不是它自己挑的歌。
 - **歌词**：有歌词的歌曲会显示歌词，支持的歌曲会随播放进度同步滚动。点击某一行即可跳到该处。如果歌词比演唱快或慢，可以用 **同步**（−0.5 秒 / +0.5 秒，或按 **[** 和 **]** 键）为这首歌单独调整歌词时间。
 - **正在播放**：可以从播放栏打开占满整个窗口的播放界面。
+- **专注模式**（F）：全屏时钟，伴你听歌。主题：**封面** · **山间黎明** · **城市夜景** · **银河** · **翻页时钟** · **极简** · **我的图片**
 - **迷你播放器**：一个小窗口，适合不想让音乐占地方的时候，还会显示正在演唱的那一行歌词。在 **设置 → 通用** 中打开 **迷你播放器始终置顶**，它就会一直显示在其他窗口上方。
 - **睡眠定时**：点击播放栏中的月亮按钮，可以在 15 到 90 分钟后或当前歌曲结束时停止播放，音乐会慢慢淡出。
 - **键盘快捷键**：按 ⌘/（macOS）或 Ctrl+/（Windows、Linux）可以查看全部快捷键。打开 **设置 → 通用** 中的 **全局快捷键** 后，即使正在使用其他应用，也能播放、暂停和切歌。
@@ -71,7 +72,11 @@ chmod +x Beatra-*.AppImage
 - **通知**：如果想在每次换歌时收到提醒，请打开 **切换歌曲时显示通知**。
 - 打开 **登录时打开 Beatra**，开机后应用会自动启动。
 
-![Beatra 中的一个歌单](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![Beatra 中的一个歌单](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![正在播放](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![专注模式](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## 你的听歌回顾
 
@@ -97,7 +102,7 @@ Beatra 会从你的电脑上逐一查找这些歌曲，并把结果展示给你�
 
 ## 你自己的音乐文件
 
-在侧边栏打开 **本地文件**，选择 **添加文件夹**，或者前往 **设置 → 本地文件**。Beatra 用同样的播放器、均衡器和淡入淡出播放 MP3、AAC/ALAC（M4A）、FLAC、Ogg Vorbis、WAV 和 AIFF 文件，并按歌曲、专辑或歌手分类显示。目前还不能播放 Opus 文件。
+在侧边栏打开 **本地文件**，选择 **添加文件夹**，或者前往 **设置 → 本地文件**。Beatra 用同样的播放器、均衡器和淡入淡出播放 MP3、AAC/ALAC（M4A）、FLAC、Ogg Vorbis、Opus、WAV 和 AIFF 文件，并按歌曲、专辑或歌手分类显示。
 
 你的文件只保存在你的电脑上：文件名、标签和封面都不会发送到任何地方。由于歌单和“喜欢”都保存在你的账号中，这些文件无法添加到 Beatra 歌单，也无法标记为喜欢。
 
@@ -105,11 +110,16 @@ Beatra 会从你的电脑上逐一查找这些歌曲，并把结果展示给你�
 
 以下设置都在 **设置 → 音频** 中。
 
+![声音增强](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **音量均衡**：让每首歌的响度保持接近，不用每换一首就去调音量。
 - **淡入淡出**：让上一首渐渐过渡到下一首，可设为 0 到 12 秒。设为 0 时显示 **关闭（无缝播放）**，歌曲之间既没有停顿，也不会重叠。
 - **均衡器**：共 10 个频段。可以选择一个 **预设**（**平直**、**低音增强**、**高音增强**、**人声**、**电子**、**原声**），也可以自己拖动频段，这时预设会变成 **自定义**。提升频段时，Beatra 会自动降低整体音量，避免声音失真。它默认开启（平直，不改变原本的声音），点播放栏里的 **均衡器** 按钮，就能直接打开同样的开关、预设和频段，不用进设置。
 - **声音增强**：补回歌曲传到耳朵途中丢失的部分，默认关闭。**小音量也饱满** 会补回调低音量时最先听不清的低音和高音。**耳机校正** 会抵消耳机自身给声音带来的偏差：从超过 5,500 款型号的列表中选择你的耳机即可。**扬声器般的声场** 让每只耳朵也能听到一点另一侧的声音。**适用设备** 用来指定后两项在哪个设备上生效，换到其他设备时它们会自动暂停。点播放栏里的 **均衡器** 按钮也能找到这个开关，方便你对比效果。
+- **音效**：**8D 环绕**（声音绕着你的头旋转） · **音乐厅**（仿佛置身现场音乐会） · **宽广立体声**（更宽广、更开阔的声音） · **卡拉 OK**（弱化人声） · **Lo-fi 电台**（像老式收音机一样温暖） · **隔壁派对**（隔着墙传来的音乐）
 - **播放速度**：任何歌曲都可以用 Slowed、慢动作、加速或 Nightcore 播放，单独使用或搭配音效都行。就在播放栏的均衡器旁边。
+
+![音效](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **速度（BPM）和调性：** 歌曲播放时，Beatra 会在你的电脑上测量这首歌的速度和调性。它会从第 20 秒之后开始，分析大约 30 秒的音频。结果显示在正在播放界面中（例如“120 BPM · A 小调”）。发送给 Beatra 的只有这些数字，绝不会上传任何音频；这些数字用来帮助电台和推荐挑选彼此搭配的歌曲。
 
@@ -123,6 +133,8 @@ Beatra 会从你的电脑上逐一查找这些歌曲，并把结果展示给你�
 - **强调色**：有八种颜色可选，也可以选择 **取自封面**，使用正在播放的歌曲封面的颜色。
 - **紧凑列表**：歌曲行更矮，屏幕上能显示更多歌曲。
 - **封面样式**：**无边框** · **带边框** · **唱片**。全屏播放器中的大封面：无边框并融入背景、带边框，或像唱片一样旋转。点按封面旁的闪光按钮也能在它们之间切换。
+
+![浅色](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## 集成
 

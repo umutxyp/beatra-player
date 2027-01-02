@@ -14,7 +14,7 @@ Beatra berjalan pada:
 - macOS 10.14.6 (Mojave) atau lebih baharu
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 atau lebih baharu (mana-mana sistem yang mempunyai WebKitGTK 4.1)
 
-![Skrin utama Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![Skrin utama Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Pemasangan
 
@@ -50,7 +50,7 @@ Jika anda menutup tab pelayar atau menekan Batal di laman web, Beatra berhenti m
 
 Untuk log keluar, buka **Tetapan → Akaun** dan klik **Log keluar**. Jika anda log keluar daripada semua peranti melalui laman web, aplikasi desktop juga akan dilog keluar.
 
-![Skrin alu-aluan dengan butang Teruskan dengan Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![Skrin alu-aluan dengan butang Teruskan dengan Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Memainkan muzik
 
@@ -61,6 +61,7 @@ Untuk log keluar, buka **Tetapan → Akaun** dan klik **Log keluar**. Jika anda 
 - **Radio**: apabila baris gilir habis, radio meneruskan dengan lagu cadangan. Anda juga boleh memulakannya daripada sebuah lagu dengan **Mulakan radio**. Radio mengutamakan lagu yang tempo dan kuncinya bersambung lancar daripada lagu sebelumnya. Radio mengikut lagu yang anda pilih sendiri, bukan pilihannya sendiri.
 - **Lirik**: dipaparkan untuk lagu yang mempunyainya, dan disegerakkan mengikut masa jika ada. Klik satu baris untuk melompat ke situ. Jika lirik terlalu awal atau terlalu lewat, gunakan **Pemasaan** (−0.5 s / +0.5 s, atau kekunci **[** dan **]**) untuk melaraskannya bagi lagu itu.
 - **Sedang dimainkan**: buka paparan skrin penuh tetingkap daripada bar pemain.
+- **Mod fokus** (F): Jam skrin penuh bersama muzik anda. Tema: **Kulit album** · **Fajar di gunung** · **Kota waktu malam** · **Bima Sakti** · **Jam flip** · **Minimalis** · **Gambar anda**
 - **Pemain mini**: tetingkap kecil apabila anda mahu muzik tidak mengganggu kerja; ia juga menunjukkan baris lirik yang sedang dinyanyikan. Hidupkan **Kekalkan pemain mini di atas** dalam **Tetapan → Umum** supaya ia sentiasa berada di atas tetingkap lain.
 - **Pemasa tidur**: butang bulan pada bar pemain menghentikan muzik selepas 15 hingga 90 minit atau pada hujung lagu, dengan bunyi yang beransur-ansur perlahan.
 - **Pintasan papan kekunci**: tekan ⌘/ (macOS) atau Ctrl+/ (Windows, Linux) untuk melihat semuanya. **Pintasan global** dalam **Tetapan → Umum** membolehkan anda memainkan, menjeda dan melangkau lagu walaupun aplikasi lain berada di hadapan.
@@ -71,7 +72,11 @@ Untuk log keluar, buka **Tetapan → Akaun** dan klik **Log keluar**. Jika anda 
 - **Pemberitahuan**: hidupkan **Tunjukkan pemberitahuan apabila lagu bertukar** jika anda mahu dimaklumkan setiap kali lagu baharu bermula.
 - **Buka Beatra apabila anda log masuk** memulakan aplikasi bersama komputer anda.
 
-![Senarai main dalam Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![Senarai main dalam Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![Sedang dimainkan](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Mod fokus](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## Imbasan pendengaran anda
 
@@ -97,7 +102,7 @@ Beatra mencari setiap lagu dari komputer anda dan menunjukkan hasilnya. Semak la
 
 ## Fail muzik anda sendiri
 
-Buka **Fail setempat** pada bar sisi dan pilih **Tambah folder**, atau pergi ke **Tetapan → Fail setempat**. Beatra memainkan fail MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV dan AIFF dengan pemain, penyama dan crossfade yang sama, dan memaparkannya mengikut lagu, album atau artis. Fail Opus belum boleh dimainkan.
+Buka **Fail setempat** pada bar sisi dan pilih **Tambah folder**, atau pergi ke **Tetapan → Fail setempat**. Beatra memainkan fail MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, Opus, WAV dan AIFF dengan pemain, penyama dan crossfade yang sama, dan memaparkannya mengikut lagu, album atau artis.
 
 Fail anda kekal dalam komputer anda: nama, tag dan kulit albumnya tidak pernah dihantar ke mana-mana. Fail ini tidak boleh ditambah ke senarai main Beatra atau disukai, kerana kedua-duanya disimpan dalam akaun anda.
 
@@ -105,11 +110,16 @@ Fail anda kekal dalam komputer anda: nama, tag dan kulit albumnya tidak pernah d
 
 Semua tetapan ini ada dalam **Tetapan → Audio**.
 
+![Peningkatan bunyi](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **Normalkan kelantangan** memainkan setiap lagu pada tahap kenyaringan yang hampir sama, jadi anda tidak perlu melaraskan kelantangan antara lagu.
 - **Crossfade** mengadunkan satu lagu ke lagu seterusnya, dari 0 hingga 12 saat. Pada 0 ia memaparkan **Mati (tanpa jeda)**: lagu bersambung tanpa jeda dan tanpa bertindih.
 - **Penyama** mempunyai 10 jalur. Pilih **Pratetap** (**Rata**, **Tingkatkan bes**, **Tingkatkan trebel**, **Vokal**, **Elektronik**, **Akustik**) atau laraskan jalur sendiri, dan pratetap akan bertukar kepada **Tersuai**. Apabila anda menaikkan jalur, Beatra merendahkan tahap keseluruhan secara automatik supaya bunyi tidak pecah. Ia dihidupkan secara lalai (rata, jadi bunyi dibiarkan seperti asal), dan butang **Penyama** dalam bar pemain membuka suis, pratetap dan jalur yang sama terus di situ, tanpa perlu ke Tetapan.
 - **Peningkatan bunyi** mengembalikan apa yang hilang antara lagu dengan telinga anda. Ia dimatikan secara lalai. **Bunyi penuh walaupun perlahan** mengembalikan bes dan trebel yang hilang dahulu apabila anda memperlahankan bunyi. **Pembetulan fon kepala** mengimbangi cara fon kepala anda mewarnai bunyi: pilih model anda daripada senarai yang mengandungi lebih 5,500 model. **Fon kepala seperti pembesar suara** membolehkan setiap telinga mendengar sedikit bunyi dari sebelah lagi. **Gunakan dengan** menetapkan peranti untuk dua ciri terakhir ini; pada peranti lain, kedua-duanya dijeda dengan sendirinya. Butang **Penyama** dalam bar pemain juga ada suis ini, jadi anda boleh membuat perbandingan.
+- **Kesan**: **Audio 8D** (Bunyi berpusing di sekeliling kepala anda) · **Dewan Konsert** (Seperti berada di konsert langsung) · **Stereo Lebar** (Bunyi yang lebih luas dan lapang) · **Karaoke** (Vokal diperlahankan) · **Radio Lo-fi** (Hangat, seperti radio lama) · **Parti Jiran** (Muzik dari sebalik dinding)
 - **Kelajuan**: Mainkan mana-mana lagu dalam versi slowed, gerak perlahan, dipercepat atau nightcore, sendiri atau bersama kesan bunyi. Ia ada pada bar pemain, di sebelah penyama.
+
+![Kesan](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Tempo (BPM) dan kunci muzik.** Semasa lagu dimainkan, Beatra mengukur tempo dan kunci muziknya dalam komputer anda. Ia mendengar kira-kira 30 saat audio, bermula selepas 20 saat pertama. Hasilnya dipaparkan dalam paparan sedang dimainkan (contohnya "120 BPM · A minor"). Hanya nombor ini dihantar kepada Beatra, bukan audio, dan nombor ini membantu radio dan cadangan memilih lagu yang sesuai antara satu sama lain.
 
@@ -123,6 +133,8 @@ Dalam **Tetapan → Penampilan**:
 - **Warna aksen**: lapan warna, atau **Daripada kulit album**, yang mengambil warna kulit album lagu yang sedang dimainkan.
 - **Senarai padat**: baris lagu lebih rendah, jadi lebih banyak lagu muat pada skrin.
 - **Gaya kulit album**: **Tanpa bingkai** · **Berbingkai** · **Piring hitam**. Kulit album besar dalam pemain skrin penuh: tanpa bingkai dan melebur ke latar belakang, berbingkai, atau berputar seperti piring hitam. Butang kilauan di sebelah kulit album juga menukar antara pilihan ini.
+
+![Cerah](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Integrasi
 

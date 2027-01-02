@@ -2,7 +2,7 @@
 
 Beatra is the desktop app for your [Beatra](https://beatra.app) library on Windows, macOS and Linux. It brings your playlists, liked songs, history and radio to the computer, and keeps the songs you play on your disk so they start instantly, sound their best and keep playing without a connection. It is open source under the MIT license.
 
-![Beatra home screen](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![Beatra home screen](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## User guide in your language
 

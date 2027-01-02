@@ -14,7 +14,7 @@ Beatra kører på:
 - macOS 10.14.6 (Mojave) eller nyere
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 eller nyere (alt med WebKitGTK 4.1)
 
-![Beatras startside](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![Beatras startside](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Installation
 
@@ -50,7 +50,7 @@ Hvis du lukker fanen i browseren eller trykker på Annuller på hjemmesiden, hol
 
 For at logge ud åbner du **Indstillinger → Konto** og klikker på **Log ud**. Hvis du logger ud på alle enheder via hjemmesiden, bliver skrivebordsappen også logget ud.
 
-![Velkomstskærmen med knappen Fortsæt med Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![Velkomstskærmen med knappen Fortsæt med Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Afspil musik
 
@@ -61,6 +61,7 @@ For at logge ud åbner du **Indstillinger → Konto** og klikker på **Log ud**.
 - **Radio**: når køen løber tør, fortsætter radioen med anbefalinger. Du kan også starte den fra en sang med **Start radio**. Den foretrækker sange, hvis tempo og toneart følger naturligt efter den forrige. Den følger de sange, du selv har valgt, ikke sine egne valg.
 - **Sangtekst**: vises for sange, der har en, tidssynkroniseret hvor det findes. Klik på en linje for at springe derhen i sangen. Hvis teksten kommer for tidligt eller for sent, kan du forskyde den for den pågældende sang med **Synkronisering** (−0,5 s / +0,5 s eller tasterne **[** og **]**).
 - **Afspilles nu**: åbn visningen i hele vinduet fra afspillerlinjen.
+- **Fokustilstand** (F): Et ur i fuld skærm med din musik. Tema: **Cover** · **Daggry i bjergene** · **Byen om natten** · **Mælkevejen** · **Flipur** · **Minimal** · **Dit eget billede**
 - **Miniafspiller**: et lille vindue, når du vil have musikken af vejen; den viser også den tekstlinje, der synges lige nu. Slå **Hold miniafspilleren øverst** til under **Indstillinger → Generelt** for at holde den over andre vinduer.
 - **Sleep-timer**: måneknappen i afspillerlinjen stopper musikken efter 15 til 90 minutter eller når sangen slutter, og toner den blødt ud.
 - **Tastaturgenveje**: tryk på ⌘/ (macOS) eller Ctrl+/ (Windows, Linux) for at se dem alle. Med **Globale genveje** under **Indstillinger → Generelt** kan du afspille, sætte på pause og springe over, mens en anden app er i forgrunden.
@@ -71,7 +72,11 @@ For at logge ud åbner du **Indstillinger → Konto** og klikker på **Log ud**.
 - **Notifikationer**: slå **Vis en notifikation, når sangen skifter** til, hvis du vil have en for hver ny sang.
 - **Åbn Beatra, når du logger ind** starter appen sammen med computeren.
 
-![En playliste i Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![En playliste i Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![Afspilles nu](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Fokustilstand](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## Dit overblik
 
@@ -97,7 +102,7 @@ Beatra finder hver sang på din computer og viser dig resultatet. Gennemgå sang
 
 ## Dine egne musikfiler
 
-Åbn **Lokale filer** i sidepanelet, og vælg **Tilføj mappe**, eller gå til **Indstillinger → Lokale filer**. Beatra afspiller MP3-, AAC/ALAC- (M4A), FLAC-, Ogg Vorbis-, WAV- og AIFF-filer med den samme afspiller, equalizer og crossfade og viser dem efter sang, album eller kunstner. Opus-filer kan endnu ikke afspilles.
+Åbn **Lokale filer** i sidepanelet, og vælg **Tilføj mappe**, eller gå til **Indstillinger → Lokale filer**. Beatra afspiller MP3-, AAC/ALAC- (M4A), FLAC-, Ogg Vorbis-, Opus-, WAV- og AIFF-filer med den samme afspiller, equalizer og crossfade og viser dem efter sang, album eller kunstner.
 
 Dine filer bliver på din computer: deres navne, tags og covers sendes aldrig nogen steder hen. De kan ikke føjes til Beatra-playlister eller markeres med synes godt om, fordi playlister og synes godt om-markeringer hører til din konto.
 
@@ -105,11 +110,16 @@ Dine filer bliver på din computer: deres navne, tags og covers sendes aldrig no
 
 Alt dette finder du under **Indstillinger → Lyd**.
 
+![Lydforbedring](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **Normaliser lydstyrken** afspiller alle sange med nogenlunde samme lydstyrke, så du ikke skal skrue op og ned mellem numrene.
 - **Crossfade** glider fra én sang over i den næste, fra 0 til 12 sekunder. Ved 0 står der **Fra (uden pauser)**: sangene følger direkte efter hinanden uden pause og uden overlap.
 - **Equalizer** har 10 bånd. Vælg en **Forudindstilling** (**Flad**, **Basforstærkning**, **Diskantforstærkning**, **Vokal**, **Elektronisk**, **Akustisk**), eller flyt selv på båndene, så skifter forudindstillingen til **Brugerdefineret**. Når du forstærker bånd, sænker Beatra automatisk det samlede niveau, så lyden ikke forvrænges. Den er slået til som standard (flad, så lyden forbliver uændret), og knappen **Equalizer** i afspillerlinjen åbner den samme kontakt, forudindstillingerne og båndene lige dér, uden at du skal ind i Indstillinger.
 - **Lydforbedring** kompenserer for det, der går tabt mellem sangen og dine ører. Den er slået fra som standard. **Fyldigere lyd ved lav lydstyrke** henter bassen og diskanten frem, som forsvinder først, når du skruer ned. **Hovedtelefonkorrektion** udjævner, hvordan dine hovedtelefoner farver lyden: vælg din model på en liste med over 5.500. **Højttalerlyd i hovedtelefoner** lader hvert øre høre lidt af den anden side. **Brug med** angiver, hvilken enhed de to sidste gælder for; på andre enheder sættes de automatisk på pause. Knappen **Equalizer** i afspillerlinjen har også kontakten, så du kan sammenligne.
+- **Effekter**: **8D-lyd** (Lyden kredser rundt om dit hoved) · **Koncertsal** (Som at være til en koncert) · **Bred stereo** (En bredere, mere åben lyd) · **Karaoke** (Vokalen trukket i baggrunden) · **Lo-fi-radio** (Varm, som en gammel radio) · **Fest hos naboen** (Musik gennem væggen)
 - **Hastighed**: Afspil enhver sang slowed, i slowmotion, hurtigere eller som nightcore, alene eller sammen med en lydeffekt. Det ligger i afspillerlinjen ved siden af equalizeren.
+
+![Effekter](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Tempo (BPM) og toneart.** Mens en sang spiller, måler Beatra dens tempo og toneart på din computer. Analysen bruger cirka 30 sekunders lyd, med start efter de første 20 sekunder. Resultatet vises i visningen Afspilles nu (f.eks. »120 BPM · A-mol«). Kun disse tal sendes til Beatra, aldrig selve lyden, og de hjælper radioen og anbefalingerne med at vælge sange, der passer sammen.
 
@@ -123,6 +133,8 @@ Under **Indstillinger → Udseende**:
 - **Accentfarve**: otte farver eller **Fra coveret**, som henter farven fra coveret på den sang, der spiller.
 - **Kompakte lister**: lavere sangrækker, så der er plads til flere på skærmen.
 - **Coverstil**: **Uden ramme** · **Med ramme** · **Vinyl**. Det store cover i fuldskærmsafspilleren: uden ramme og glidende over i baggrunden, indrammet eller roterende som en vinylplade. Med gnistknappen ved siden af coveret skifter du mellem dem.
+
+![Lyst](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Integrationer
 

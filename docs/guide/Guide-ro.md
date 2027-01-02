@@ -14,7 +14,7 @@ Beatra rulează pe:
 - macOS 10.14.6 (Mojave) sau mai nou
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 sau mai noi (orice distribuție cu WebKitGTK 4.1)
 
-![Ecranul principal Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![Ecranul principal Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Instalare
 
@@ -50,7 +50,7 @@ Dacă închizi fila din browser sau apeși Anulează pe site, Beatra nu mai așt
 
 Pentru deconectare, deschide **Setări → Cont** și apasă **Deconectare**. Dacă te deconectezi de pe toate dispozitivele de pe site, se deconectează și aplicația desktop.
 
-![Ecranul de bun venit cu butonul Continuă cu Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![Ecranul de bun venit cu butonul Continuă cu Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Ascultarea muzicii
 
@@ -61,6 +61,7 @@ Pentru deconectare, deschide **Setări → Cont** și apasă **Deconectare**. Da
 - **Radio**: când coada se termină, radioul continuă cu recomandări. Îl poți porni și de la o melodie, cu **Pornește radioul**. Preferă piese al căror tempo și a căror tonalitate se leagă firesc de melodia anterioară. Urmează piesele alese de tine, nu propriile alegeri.
 - **Versuri**: apar la melodiile care le au, sincronizate cu muzica acolo unde e posibil. Fă clic pe un vers ca să sari la el. Dacă versurile apar prea devreme sau prea târziu, folosește **Sincronizare** (−0,5 s / +0,5 s sau tastele **[** și **]**) ca să le decalezi pentru melodia respectivă.
 - **Se redă acum**: deschide din bara playerului vizualizarea pe toată fereastra.
+- **Mod concentrare** (F): Un ceas pe tot ecranul, cu muzica ta. Temă: **Copertă** · **Zori la munte** · **Oraș noaptea** · **Calea Lactee** · **Ceas cu palete** · **Minimal** · **Imaginea ta**
 - **Miniplayer**: o fereastră mică, pentru când vrei ca muzica să nu-ți stea în cale; afișează și versul care se cântă în acel moment. Activează **Miniplayerul mereu deasupra** în **Setări → General** ca să rămână peste celelalte ferestre.
 - **Temporizator de somn**: butonul cu lună din bara playerului oprește muzica după un interval între 15 și 90 de minute sau la finalul melodiei, reducând treptat volumul.
 - **Comenzi rapide de la tastatură**: apasă ⌘/ (macOS) sau Ctrl+/ (Windows, Linux) ca să le vezi pe toate. Cu **Comenzi rapide globale** din **Setări → General** poți reda, pune pauză și sări peste melodii chiar dacă altă aplicație e în prim-plan.
@@ -71,7 +72,11 @@ Pentru deconectare, deschide **Setări → Cont** și apasă **Deconectare**. Da
 - **Notificări**: activează **Afișează o notificare la schimbarea piesei** dacă vrei câte una la fiecare melodie nouă.
 - **Deschide Beatra la conectarea în sistem** pornește aplicația odată cu calculatorul.
 
-![Un playlist în Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![Un playlist în Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![Se redă acum](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Mod concentrare](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## Recapitularea ta
 
@@ -97,7 +102,7 @@ Beatra caută fiecare melodie direct de pe calculatorul tău și îți arată re
 
 ## Fișierele tale muzicale
 
-Deschide **Fișiere locale** din bara laterală și alege **Adaugă folder** sau mergi la **Setări → Fișiere locale**. Beatra redă fișiere MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, WAV și AIFF cu același player, același egalizator și același crossfade și le afișează după melodie, album sau artist. Fișierele Opus nu pot fi redate deocamdată.
+Deschide **Fișiere locale** din bara laterală și alege **Adaugă folder** sau mergi la **Setări → Fișiere locale**. Beatra redă fișiere MP3, AAC/ALAC (M4A), FLAC, Ogg Vorbis, Opus, WAV și AIFF cu același player, același egalizator și același crossfade și le afișează după melodie, album sau artist.
 
 Fișierele tale rămân pe calculator: numele, etichetele și copertele lor nu sunt trimise nicăieri. Nu pot fi adăugate în playlisturile Beatra și nici apreciate, pentru că playlisturile și aprecierile sunt păstrate în contul tău.
 
@@ -105,11 +110,16 @@ Fișierele tale rămân pe calculator: numele, etichetele și copertele lor nu s
 
 Toate opțiunile de mai jos sunt în **Setări → Audio**.
 
+![Optimizarea sunetului](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **Normalizează volumul** redă fiecare melodie la un nivel sonor asemănător, ca să nu fie nevoie să umbli la volum între piese.
 - **Crossfade** trece treptat de la o melodie la următoarea, între 0 și 12 secunde. La 0 apare **Dezactivat (fără pauze)**: melodiile se succed fără pauză și fără suprapunere.
 - **Egalizator** are 10 benzi. Alege o **Presetare** (**Neutru**, **Bas amplificat**, **Înalte amplificate**, **Voce**, **Electronic**, **Acustic**) sau mută benzile manual, caz în care presetarea devine **Personalizat**. Când amplifici benzi, Beatra coboară automat nivelul general, ca sunetul să nu se distorsioneze. Este pornit implicit (pe neutru, deci lasă sunetul neschimbat), iar butonul **Egalizator** din bara playerului deschide chiar acolo același comutator, presetările și benzile, fără să mai treci prin Setări.
 - **Optimizarea sunetului** compensează ce se pierde între piesă și urechile tale. Este oprită implicit. **Sunet plin la volum mic** readuce basul și înaltele, care se pierd primele când dai volumul mai încet. **Corecție pentru căști** compensează felul în care căștile tale colorează sunetul: alege-ți modelul dintr-o listă de peste 5.500. **Efect de boxe în căști** face ca fiecare ureche să audă puțin și din cealaltă parte. **Folosește cu** stabilește pentru ce dispozitiv sunt ultimele două; pe orice alt dispozitiv intră singure în pauză. Butonul **Egalizator** din bara playerului are și el comutatorul, ca să poți compara.
+- **Efecte**: **Sunet 8D** (Sunetul se rotește în jurul capului) · **Sală de concert** (Ca la un concert live) · **Stereo larg** (Un sunet mai larg, mai aerisit) · **Karaoke** (Vocea dată în spate) · **Radio lo-fi** (Cald, ca un radio vechi) · **Petrecere la vecini** (Muzica prin perete)
 - **Viteză**: Ascultă orice piesă în varianta slowed, încetinită, accelerată sau nightcore, singură ori împreună cu un efect sonor. E în bara playerului, lângă egalizator.
+
+![Efecte](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Tempo (BPM) și tonalitate.** În timp ce o melodie rulează, Beatra îi măsoară tempoul și tonalitatea direct pe calculatorul tău. Analizează aproximativ 30 de secunde de audio, începând după primele 20 de secunde. Rezultatul apare în vizualizarea Se redă acum (de exemplu, „120 BPM · A minor”). Doar aceste valori numerice sunt trimise către Beatra, niciodată sunetul, și ajută radioul și recomandările să aleagă melodii care se potrivesc între ele.
 
@@ -123,6 +133,8 @@ Tot în **Setări → Audio**: **Dispozitiv de ieșire** alege pe unde se aude s
 - **Culoare de accent**: opt culori sau **Din copertă**, care preia culoarea copertei melodiei redate.
 - **Liste compacte**: rânduri mai scunde pentru melodii, ca să încapă mai multe pe ecran.
 - **Stilul copertei**: **Fără ramă** · **Cu ramă** · **Vinil**. Coperta mare din playerul pe tot ecranul: fără ramă și topită în fundal, înrămată sau rotindu-se ca un disc de vinil. Cu butonul cu sclipire de lângă copertă treci de la una la alta.
+
+![Luminoasă](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Integrări
 

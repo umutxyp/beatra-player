@@ -14,7 +14,7 @@ Beatra werkt op:
 - macOS 10.14.6 (Mojave) of nieuwer
 - Linux: Ubuntu 22.04, Debian 12, Fedora 36 of nieuwer (alles met WebKitGTK 4.1)
 
-![Het startscherm van Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.png)
+![Het startscherm van Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
 ## Installeren
 
@@ -50,7 +50,7 @@ Sluit je het browsertabblad of klik je op de website op Annuleren, dan stopt Bea
 
 Om uit te loggen open je **Instellingen → Account** en klik je op **Uitloggen**. Log je via de website uit op alle apparaten, dan wordt ook de desktop-app uitgelogd.
 
-![Het welkomstscherm met de knop Doorgaan met Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.png)
+![Het welkomstscherm met de knop Doorgaan met Discord](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/welcome.webp)
 
 ## Muziek afspelen
 
@@ -61,6 +61,7 @@ Om uit te loggen open je **Instellingen → Account** en klik je op **Uitloggen*
 - **Radio**: als je wachtrij op is, gaat de radio verder met aanbevelingen. Je kunt hem ook vanuit een nummer starten met **Radio starten**. Hij kiest bij voorkeur nummers waarvan tempo en toonsoort soepel aansluiten op het vorige nummer. De radio volgt de nummers die je zelf koos, niet zijn eigen keuzes.
 - **Songtekst**: wordt getoond bij nummers die er een hebben, waar mogelijk meelopend met de muziek. Klik op een regel om naar dat punt in het nummer te springen. Loopt de tekst voor of achter, verschuif hem dan voor dat nummer met **Timing** (−0,5 s / +0,5 s, of de toetsen **[** en **]**).
 - **Speelt nu**: open de weergave op volledig venster vanuit de spelerbalk.
+- **Focusmodus** (F): Een klok op volledig scherm bij je muziek. Thema: **Hoes** · **Bergen bij dageraad** · **Stad bij nacht** · **Melkweg** · **Flipklok** · **Minimaal** · **Eigen afbeelding**
 - **Minispeler**: een klein venster als je de muziek uit de weg wilt hebben; hij toont ook de regel die op dat moment gezongen wordt. Zet **Minispeler altijd bovenop** aan in **Instellingen → Algemeen** om hem boven andere vensters te houden.
 - **Slaaptimer**: met de maanknop in de spelerbalk stopt de muziek na 15 tot 90 minuten of aan het einde van het nummer, met een rustige fade-out.
 - **Sneltoetsen**: druk op ⌘/ (macOS) of Ctrl+/ (Windows, Linux) om ze allemaal te zien. Met **Globale sneltoetsen** in **Instellingen → Algemeen** kun je afspelen, pauzeren en nummers overslaan terwijl een andere app op de voorgrond staat.
@@ -71,7 +72,11 @@ Om uit te loggen open je **Instellingen → Account** en klik je op **Uitloggen*
 - **Meldingen**: zet **Melding tonen bij een nieuw nummer** aan als je bij elk nieuw nummer een melding wilt.
 - **Beatra openen bij inloggen** start de app samen met je computer.
 
-![Een afspeellijst in Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.png)
+![Een afspeellijst in Beatra](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp)
+
+![Speelt nu](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp)
+
+![Focusmodus](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp)
 
 ## Jouw overzicht
 
@@ -97,7 +102,7 @@ Beatra zoekt elk nummer op je computer op en laat je het resultaat zien. Control
 
 ## Je eigen muziekbestanden
 
-Open **Lokale bestanden** in de zijbalk en kies **Map toevoegen**, of ga naar **Instellingen → Lokale bestanden**. Beatra speelt MP3-, AAC/ALAC- (M4A), FLAC-, Ogg Vorbis-, WAV- en AIFF-bestanden af met dezelfde speler, equalizer en crossfade, en toont ze per nummer, album of artiest. Opus-bestanden kunnen nog niet worden afgespeeld.
+Open **Lokale bestanden** in de zijbalk en kies **Map toevoegen**, of ga naar **Instellingen → Lokale bestanden**. Beatra speelt MP3-, AAC/ALAC- (M4A), FLAC-, Ogg Vorbis-, Opus-, WAV- en AIFF-bestanden af met dezelfde speler, equalizer en crossfade, en toont ze per nummer, album of artiest.
 
 Je bestanden blijven op je computer: hun namen, tags en hoezen worden nergens naartoe gestuurd. Je kunt ze niet aan Beatra-afspeellijsten toevoegen of liken, omdat die bij je account horen.
 
@@ -105,11 +110,16 @@ Je bestanden blijven op je computer: hun namen, tags en hoezen worden nergens na
 
 Dit alles staat in **Instellingen → Audio**.
 
+![Geluidsoptimalisatie](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp)
+
 - **Volume normaliseren** speelt elk nummer op een vergelijkbaar volume af, zodat je niet tussen nummers aan de volumeknop hoeft te zitten.
 - **Crossfade** laat het ene nummer overvloeien in het volgende, van 0 tot 12 seconden. Bij 0 staat er **Uit (naadloos)**: nummers volgen elkaar op zonder pauze en zonder overlap.
 - **Equalizer** heeft 10 banden. Kies een **Voorinstelling** (**Vlak**, **Meer bas**, **Meer hoge tonen**, **Zang**, **Elektronisch**, **Akoestisch**) of verschuif de banden zelf; de voorinstelling wordt dan **Aangepast**. Als je banden versterkt, verlaagt Beatra automatisch het totale niveau zodat het geluid niet vervormt. Hij staat standaard aan (vlak, dus het geluid blijft zoals het is), en de knop **Equalizer** in de spelerbalk opent dezelfde schakelaar, voorinstellingen en banden meteen daar, zonder dat je naar Instellingen hoeft.
 - **Geluidsoptimalisatie** vult aan wat er tussen het nummer en je oren verloren gaat. Dit staat standaard uit. **Vol geluid bij laag volume** haalt de bas en de hoge tonen terug, die als eerste verdwijnen als je het geluid zachter zet. **Koptelefooncorrectie** compenseert hoe je koptelefoon het geluid kleurt: kies je model uit een lijst van meer dan 5.500. **Luidsprekereffect op koptelefoon** laat elk oor ook een beetje van de andere kant horen. Met **Gebruiken met** bepaal je voor welk apparaat deze laatste twee gelden; op elk ander apparaat pauzeren ze vanzelf. De schakelaar zit ook onder de knop **Equalizer** in de spelerbalk, zodat je kunt vergelijken.
+- **Effecten**: **8D-audio** (Het geluid draait om je hoofd) · **Concertzaal** (Alsof je bij een liveconcert bent) · **Breed stereo** (Een breder, opener geluid) · **Karaoke** (Zang naar de achtergrond) · **Lo-fi-radio** (Warm, als een oude radio) · **Feestje bij de buren** (Muziek door de muur heen)
 - **Snelheid**: Speel elk nummer slowed, in slow motion, versneld of als nightcore, op zichzelf of samen met een geluidseffect. Je vindt het in de spelerbalk, naast de equalizer.
+
+![Effecten](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp)
 
 **Tempo (BPM) en toonsoort.** Terwijl een nummer speelt, meet Beatra het tempo en de toonsoort op je eigen computer. Daarvoor wordt ongeveer 30 seconden audio geanalyseerd, vanaf na de eerste 20 seconden. Het resultaat zie je in de weergave Speelt nu (bijvoorbeeld "120 BPM · A mineur"). Alleen deze getallen gaan naar Beatra, nooit audio, en ze helpen de radio en aanbevelingen om nummers te kiezen die bij elkaar passen.
 
@@ -123,6 +133,8 @@ In **Instellingen → Weergave**:
 - **Accentkleur**: acht kleuren, of **Uit de hoes**, dat de kleur overneemt van de hoes van het nummer dat speelt.
 - **Compacte lijsten**: lagere rijen, zodat er meer nummers op het scherm passen.
 - **Hoesstijl**: **Zonder rand** · **Met rand** · **Plaat**. De grote hoes in de schermvullende speler: zonder rand en overlopend in de achtergrond, met rand, of draaiend als een plaat. Met de sterretjesknop naast de hoes wissel je ertussen.
+
+![Licht](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-light.webp)
 
 ## Integraties
 
