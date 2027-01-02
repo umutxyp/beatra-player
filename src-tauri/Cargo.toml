@@ -1,6 +1,6 @@
 [package]
 name = "beatra-player"
-version = "0.3.30"
+version = "0.3.31"
 description = "Beatra for Windows, macOS and Linux"
 authors = ["Beatra"]
 license = "MIT"
@@ -92,6 +92,11 @@ fs4 = "1.1"
 # messages). Already in the tree through tauri and wry, same version.
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
+# The system's volume, for the sound enhancement (audio/sysvolume.rs). Already
+# in the tree through cpal, same versions.
+objc2-core-audio = { version = "0.3", default-features = false, features = ["std", "AudioHardware", "AudioHardwareDeprecated", "objc2-core-audio-types"] }
+objc2-core-audio-types = { version = "0.3", default-features = false, features = ["std", "CoreAudioBaseTypes"] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFString"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-version = "0.101"
@@ -99,6 +104,9 @@ windows-version = "0.101"
 # (windows.rs, `memory_follow`). Both already in the tree through wry, same versions.
 webview2-com = "0.39"
 windows-core = "0.62"
+# The system's volume, for the sound enhancement (audio/sysvolume.rs). Already
+# in the tree through cpal, same version.
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant"] }
 # The thread that fills the sound card's buffer runs ahead of ordinary ones
 # (cpal leaves it at normal priority without this): on a busy, weak computer it
 # was called late, which is heard as crackling.
@@ -109,6 +117,9 @@ cpal = { version = "0.18", features = ["realtime"] }
 # Already used by the opener plugin; this is the same version.
 [target.'cfg(target_os = "linux")'.dependencies]
 open = "5.4"
+# The system's volume, for the sound enhancement (audio/sysvolume.rs). Already
+# in the tree through cpal, same version.
+alsa = "0.11"
 # The web view under Tauri (the same version), for windows.rs's troubleshooting
 # switch and main.rs's renderer choice (its version).
 webkit2gtk = "=3.1.0"

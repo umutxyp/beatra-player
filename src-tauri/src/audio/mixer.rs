@@ -4,7 +4,7 @@
 //! plays what is there.
 //!
 //!   deck A ─ gain ─┐
-//!                  ├─ mix ─ speed ─ EQ preamp ─ 10-band EQ ─ effect ─ limiter ─ ring ─ (callback: volume) ─ device
+//!                  ├─ mix ─ speed ─ enhancement ─ EQ preamp ─ 10-band EQ ─ effect ─ limiter ─ ring ─ (callback: volume) ─ device
 //!   deck B ─ gain ─┘
 //!
 //! Each deck's gain carries the crossfade and the loudness correction, as in
@@ -22,6 +22,7 @@ use serde::Serialize;
 
 use super::deck::Deck;
 use super::dsp::{db, fade_curve, Equalizer, Limiter, Param};
+use super::enhance::{Enhance, Enhancer};
 use super::fx::{self, Effects};
 use super::output::{DeviceMsg, OutShared, OutputLink, HUSH_FADE_SEC, PAUSE_FADE_SEC, RING_FILL_SEC};
 use super::source::{Avail, Progress};
@@ -146,6 +147,9 @@ pub enum Cmd {
     Volume(f64),
     TrackGain(f64),
     Eq(bool, Vec<f64>),
+    Enhance(Enhance),
+    /// How far the system's own volume is turned down (dB); none: it has none.
+    SystemVolume(Option<f64>),
     /// The sound effect and its amount (0..100).
     Fx(fx::Mode, f64),
     /// The playback speed (0.5..2), and whether the pitch stays.
@@ -257,6 +261,7 @@ pub struct Mixer {
     slots: [Option<Slot>; 2],
     active: usize,
     speed: Speed,
+    enhance: Enhancer,
     eq: Equalizer,
     fx: Effects,
     limiter: Limiter,
@@ -310,6 +315,7 @@ impl Mixer {
             slots: [None, None],
             active: 0,
             speed: Speed::new(rate),
+            enhance: Enhancer::new(rate),
             eq: Equalizer::new(rate),
             fx: Effects::new(rate),
             limiter: Limiter::new(rate),
@@ -398,6 +404,7 @@ impl Mixer {
         self.speed.reset();
         self.mark_from_here();
         self.limiter.reset();
+        self.enhance.reset_state();
         self.eq.reset_state();
         self.fx.reset_state();
         self.starving = false;
@@ -448,6 +455,7 @@ impl Mixer {
                 if let Some(link) = &self.link {
                     link.shared.set_volume((self.volume * self.volume) as f32);
                 }
+                self.enhance.set_volume(self.volume);
             }
             Cmd::TrackGain(g) => {
                 self.track_gain = db(g) as f32;
@@ -459,6 +467,15 @@ impl Mixer {
                 }
             }
             Cmd::Eq(enabled, bands) => self.eq.set(enabled, &bands, self.rate),
+            Cmd::Enhance(want) => {
+                let wanted = self.enhance.wants_system_volume();
+                self.enhance.set(want);
+                let wants = self.enhance.wants_system_volume();
+                if let Some(device) = self.device.as_ref().filter(|_| wants != wanted) {
+                    let _ = device.try_send(DeviceMsg::WatchVolume(wants));
+                }
+            }
+            Cmd::SystemVolume(down_db) => self.enhance.set_system_volume(down_db),
             Cmd::Fx(mode, amount) => self.fx.set(mode, amount, self.rate),
             Cmd::Speed(speed, keep_pitch) => self.speed.set(speed, keep_pitch),
             Cmd::Capture(id, seconds) => {
@@ -660,10 +677,12 @@ impl Mixer {
         self.rate = link.rate;
         if rate_changed {
             self.speed = self.speed.with_rate(self.rate);
+            self.enhance = self.enhance.with_rate(self.rate);
             self.eq = self.eq.with_rate(self.rate);
             self.fx = self.fx.with_rate(self.rate);
             self.limiter = Limiter::new(self.rate);
         }
+        self.enhance.set_device(link.id);
         link.shared.set_volume((self.volume * self.volume) as f32);
         self.link = Some(Link {
             producer: link.producer,
@@ -771,6 +790,7 @@ impl Mixer {
     fn send_out(&mut self) {
         self.read_bands();
         let block = &mut self.out[..];
+        self.enhance.process(block);
         self.eq.process(block);
         self.fx.process(block);
         self.limiter.process(block, (self.volume * self.volume) as f32);

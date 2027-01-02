@@ -6,6 +6,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_autostart::ManagerExt;
 
+use crate::audio::enhance::{Filter, MAX_FILTERS};
 use crate::error::{AppError, AppResult};
 use crate::AppState;
 
@@ -45,6 +46,17 @@ pub struct Settings {
     /// How fast songs play (audio/speed.rs): 0.5 to 2 in steps of 0.05, 1 by
     /// default. Like the effects, played only when the plan includes them.
     pub play_speed: f32,
+    /// Sound enhancement (audio/enhance.rs), off by default: the switch for all of it.
+    pub enhance: bool,
+    /// Its part for low volume: what the ear hears less of comes up as the sound is turned down.
+    pub enhance_low_volume: bool,
+    /// Its part that lets each ear hear some of the other channel, as with speakers.
+    pub headphone_stage: bool,
+    /// The headphone model whose colouring is evened out: its name and filters
+    /// (chosen from src/data/headphones.txt by the page).
+    pub headphone: Option<Headphone>,
+    /// The output (as `output_device`) the headphones' two parts play on; none: on any.
+    pub headphone_output: Option<String>,
     /// At another speed the songs keep their pitch; else it goes along, as on a tape.
     pub keep_pitch: bool,
     /// Perceived volume 0..1 (squared on the way out). Full by default: with
@@ -114,6 +126,32 @@ pub struct Settings {
     pub local_folders: Vec<String>,
 }
 
+/// A headphone model and the filters that even it out.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Headphone {
+    pub name: String,
+    pub filters: Vec<Filter>,
+}
+
+/// The longest headphone name kept (AutoEq's are at most about 90 characters).
+const MAX_HEADPHONE_NAME: usize = 160;
+
+impl Headphone {
+    fn valid(&self) -> bool {
+        !self.name.trim().is_empty()
+            && self.name.len() <= MAX_HEADPHONE_NAME
+            && !self.name.chars().any(char::is_control)
+            && !self.filters.is_empty()
+            && self.filters.len() <= MAX_FILTERS
+            && self.filters.iter().all(Filter::valid)
+    }
+}
+
+/// An output's id as cpal writes it ("<host>:<device>").
+fn device_id_ok(id: &str) -> bool {
+    id.len() <= MAX_DEVICE_ID && id.contains(':') && id.trim() == id && !id.chars().any(char::is_control)
+}
+
 /// The themes and accents the page knows (src/lib/theme-core.ts).
 pub const THEMES: &[&str] = &["dark", "light", "system"];
 
@@ -161,6 +199,11 @@ impl Default for Settings {
             fx_amount: DEFAULT_FX_AMOUNT,
             play_speed: 1.0,
             keep_pitch: true,
+            enhance: false,
+            enhance_low_volume: true,
+            headphone_stage: false,
+            headphone: None,
+            headphone_output: None,
             volume: DEFAULT_VOLUME,
             cache_limit_mb: 2048,
             mini_on_top: true,
@@ -256,13 +299,9 @@ impl Settings {
         self.volume = if self.volume.is_finite() { self.volume.clamp(0.0, 1.0) } else { DEFAULT_VOLUME };
         self.cache_limit_mb = self.cache_limit_mb.clamp(256, 51_200);
         // An id as cpal writes it ("<host>:<device>"); anything else is the default.
-        if self
-            .output_device
-            .as_ref()
-            .is_some_and(|id| id.len() > MAX_DEVICE_ID || !id.contains(':') || id.trim() != id || id.chars().any(char::is_control))
-        {
-            self.output_device = None;
-        }
+        self.output_device = self.output_device.filter(|id| device_id_ok(id));
+        self.headphone_output = self.headphone_output.filter(|id| device_id_ok(id));
+        self.headphone = self.headphone.filter(Headphone::valid);
         // Appearance: anything unknown is the default.
         if !THEMES.contains(&self.theme.as_str()) {
             self.theme = "system".into();
@@ -644,6 +683,32 @@ mod crossfade_default {
         // The file as 0.3.15 wrote it, round-tripped through JSON: on.
         let written = serde_json::to_string(&Settings { eq_enabled: false, settings_version: 3, ..Settings::default() }).unwrap();
         assert!(serde_json::from_str::<Settings>(&written).unwrap().sanitized().eq_enabled);
+    }
+
+    #[test]
+    fn sound_enhancement_is_off_and_checked() {
+        let old = serde_json::from_str::<Settings>(r#"{"volume":0.5,"settingsVersion":5}"#).unwrap().sanitized();
+        assert!(!old.enhance && old.enhance_low_volume && !old.headphone_stage && old.headphone.is_none() && old.headphone_output.is_none());
+        let kept = serde_json::from_str::<Settings>(
+            r#"{"enhance":true,"headphoneStage":true,"headphone":{"name":"Sennheiser HD 650","filters":[{"kind":"l","hz":105,"gain":6.4,"q":0.7}]},"headphoneOutput":"coreaudio:AB-CD"}"#,
+        )
+        .unwrap()
+        .sanitized();
+        assert!(kept.enhance && kept.headphone_stage && kept.headphone_output.as_deref() == Some("coreaudio:AB-CD"));
+        assert_eq!(kept.headphone.as_ref().map(|h| (h.name.as_str(), h.filters.len())), Some(("Sennheiser HD 650", 1)));
+        // Written and read again: the same.
+        let again: Settings = serde_json::from_str(&serde_json::to_string(&kept).unwrap()).unwrap();
+        assert_eq!(again.sanitized().headphone, kept.headphone);
+        for bad in [
+            r#"{"name":"","filters":[{"kind":"l","hz":105,"gain":6.4,"q":0.7}]}"#,
+            r#"{"name":"A","filters":[]}"#,
+            r#"{"name":"A","filters":[{"kind":"p","hz":105,"gain":60,"q":0.7}]}"#,
+            r#"{"name":"A\nB","filters":[{"kind":"p","hz":105,"gain":6,"q":0.7}]}"#,
+        ] {
+            let s: Settings = serde_json::from_str(&format!(r#"{{"headphone":{bad},"headphoneOutput":"nonsense"}}"#)).unwrap();
+            let s = s.sanitized();
+            assert!(s.headphone.is_none() && s.headphone_output.is_none(), "{bad}");
+        }
     }
 
     #[test]

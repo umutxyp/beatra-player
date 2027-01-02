@@ -224,6 +224,7 @@ pub fn run() {
             audio::audio_set_track_gain,
             audio::audio_set_eq,
             audio::audio_set_fx,
+            audio::audio_set_enhance,
             audio::audio_set_speed,
             audio::audio_reload,
             audio::audio_capture,

@@ -12,6 +12,7 @@
  */
 
 import type { FxMode } from "./dsp-fx"
+import type { Enhance } from "./enhance"
 import type { Bands } from "../lib/beat-core"
 
 export type EngineEvent = "time" | "ended" | "error" | "playing" | "pause" | "waiting" | "loaded"
@@ -58,6 +59,8 @@ export interface PlaybackEngine {
   setVolume(v: number): void
   setTrackGain(gainDb: number): void
   setEq(enabled: boolean, bands: number[]): void
+  /** Sound enhancement, before the EQ (enhance.ts). */
+  setEnhance(e: Enhance): void
   /** The sound effect after the EQ (dsp-fx.ts), at 0–100; "off" passes the sound unchanged. */
   setFx(mode: FxMode, amount: number): void
   /** 0.5–2 (1: as it is). `keepPitch`: only the tempo changes; else the pitch goes along. Positions stay the song's own. */

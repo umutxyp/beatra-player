@@ -27,9 +27,9 @@ import { EffectsPicker } from "./EffectsPicker"
  */
 export function QuickEq() {
   const t = useT()
-  // Lit while the equalizer changes the sound (on, and not flat), an effect plays, or another speed.
+  // Lit while the equalizer changes the sound (on, and not flat), the enhancement is on, an effect plays, or another speed.
   const fxOn = useStore(planStore, (p) => p.limits.effects)
-  const shaping = useStore(settingsStore, (s) => (!!s?.eqEnabled && !eqFlat(s.eqBands)) || (fxOn && ((!!s?.fxMode && s.fxMode !== "off") || cleanSpeed(s?.playSpeed) !== 1)))
+  const shaping = useStore(settingsStore, (s) => s?.enhance === true || (!!s?.eqEnabled && !eqFlat(s.eqBands)) || (fxOn && ((!!s?.fxMode && s.fxMode !== "off") || cleanSpeed(s?.playSpeed) !== 1)))
   const ready = useStore(settingsStore, (s) => s != null)
   const [open, setOpen] = useState(false)
   // Once closed, the panel fades out where it was.
@@ -210,6 +210,7 @@ function EqTab({ onSettings }: { onSettings: () => void }) {
   const preset = useStore(settingsStore, (s) => s?.eqPreset ?? "flat")
   const bands = useStore(settingsStore, (s) => s?.eqBands ?? EQ_PRESETS.flat)
   const customEq = useStore(planStore, (p) => p.limits.customEq)
+  const enhance = useStore(settingsStore, (s) => s?.enhance === true)
   const chosen = eqPresetShown(preset)
   const flat = eqFlat(bands)
   const group = useRef<HTMLDivElement>(null)
@@ -291,6 +292,11 @@ function EqTab({ onSettings }: { onSettings: () => void }) {
           })}
         </div>
         {!customEq && <p className="qeq-note">{t.customEqPremium}</p>}
+      </div>
+      {/* One switch here, to hear the difference at once; its parts are in Settings. */}
+      <div className="qeq-enhance">
+        <span>{t.enhance.title}</span>
+        <Switch label={t.enhance.title} on={enhance} onChange={(v) => void updateSettings({ enhance: v })} />
       </div>
       <div className="qeq-foot">
         <button type="button" className="btn qeq-reset" disabled={flat && preset === "flat"} onClick={() => void updateSettings({ eqPreset: "flat", eqBands: EQ_PRESETS.flat.slice() })}>

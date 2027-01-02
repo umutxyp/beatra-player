@@ -337,8 +337,9 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "beatra-player"
-version = "0.3.30"
+version = "0.3.31"
 dependencies = [
+ "alsa",
  "base64 0.23.1",
  "cpal",
  "dbus",
@@ -355,6 +356,9 @@ dependencies = [
  "log",
  "minisign-verify",
  "objc2",
+ "objc2-core-audio",
+ "objc2-core-audio-types",
+ "objc2-core-foundation",
  "open",
  "opus-pure",
  "reqwest 0.12.28",
@@ -383,6 +387,7 @@ dependencies = [
  "url",
  "webkit2gtk",
  "webview2-com",
+ "windows",
  "windows-core",
  "windows-version 0.101.0",
 ]

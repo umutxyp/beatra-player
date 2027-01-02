@@ -85,6 +85,14 @@ idles at a fraction of the memory of an Electron app.
   at the end keeps anything from clipping. Streams are decoded by Beatra's own
   audio engine and reach the sound card without the browser's resampling; with
   Premium, songs come in Opus (about 160 kbps) instead of AAC at 128 kbps.
+- **Sound enhancement** – makes up for what gets lost between the song and your
+  ears; off until you switch it on, and it invents nothing. At low volume the
+  bass and the high notes your ears lose come back, by how far the app and the
+  system are turned down. Headphone correction evens out the colour of your model,
+  from a list of more than 5,500 measured by independent reviewers
+  ([AutoEq](https://github.com/jaakkopasanen/AutoEq)). Speaker-like sound lets
+  each ear hear a little of the other side. The last two keep to the device you
+  choose, so the speakers are left alone.
 - **Sound effects** – 8D audio, concert hall, wide stereo, karaoke, lo-fi radio
   and party next door, each with an intensity slider, next to the equalizer in
   the player bar. They change the sound, not the loudness. Part of Premium where
@@ -332,6 +340,8 @@ Translations live in [src/locales/](src/locales/) – `en.json` is the source.
 
 ## License
 
-The code is [MIT licensed](LICENSE). The Beatra name and logo are not covered by
+The code is [MIT licensed](LICENSE). The headphone corrections come from
+[AutoEq](https://github.com/jaakkopasanen/AutoEq), also MIT
+([its license](src/data/headphones.LICENSE)). The Beatra name and logo are not covered by
 the license: forks and modified builds must use their own name and icon and must
 not present themselves as the official app.

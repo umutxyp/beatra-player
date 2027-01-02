@@ -142,6 +142,10 @@ pub enum Kind {
     /// q = 1/√2, Butterworth); `gain_db` plays no part.
     LowPass,
     HighPass,
+    /// The sound enhancement's (enhance.rs). q = 1/√2 is the slope of Web
+    /// Audio's shelves (S = 1).
+    LowShelf,
+    HighShelf,
 }
 
 /// Normalized biquad coefficients (a0 = 1): b0, b1, b2, a1, a2.
@@ -175,6 +179,19 @@ pub fn coefficients(kind: Kind, f0: f64, gain_db: f64, q: f64, rate: f64) -> Coe
             let alpha = sin / (2.0 * q);
             let (b0, b1) = if kind == Kind::LowPass { ((1.0 - cos) / 2.0, 1.0 - cos) } else { ((1.0 + cos) / 2.0, -(1.0 + cos)) };
             (b0, b1, b0, 1.0 + alpha, -2.0 * cos, 1.0 - alpha)
+        }
+        Kind::LowShelf | Kind::HighShelf => {
+            let s = 2.0 * a.sqrt() * sin / (2.0 * q);
+            // The two mirror each other: the cosine's sign, and the odd terms'.
+            let (c, odd) = if kind == Kind::LowShelf { (cos, 1.0) } else { (-cos, -1.0) };
+            (
+                a * (a + 1.0 - (a - 1.0) * c + s),
+                odd * 2.0 * a * (a - 1.0 - (a + 1.0) * c),
+                a * (a + 1.0 - (a - 1.0) * c - s),
+                a + 1.0 + (a - 1.0) * c + s,
+                odd * -2.0 * (a - 1.0 + (a + 1.0) * c),
+                a + 1.0 + (a - 1.0) * c - s,
+            )
         }
     };
     if !a0.is_finite() || a0.abs() < 1e-12 {
@@ -521,6 +538,21 @@ mod tests {
         assert!(close(c.b2, 0.9052398226, 1e-9), "{c:?}");
         assert!(close(c.a1, -1.9201576605, 1e-9), "{c:?}");
         assert!(close(c.a2, 0.9367266253, 1e-9), "{c:?}");
+    }
+
+    #[test]
+    fn shelves_reach_their_gain_at_their_end() {
+        let q = std::f64::consts::FRAC_1_SQRT_2;
+        for rate in [44100.0, 48000.0] {
+            for g in [-12.0, -3.0, 4.5, 12.0] {
+                let low = coefficients(Kind::LowShelf, 200.0, g, q, rate);
+                let high = coefficients(Kind::HighShelf, 8000.0, g, q, rate);
+                let at = |c: &Coefs, f: f64| 20.0 * magnitude(c, f, rate).log10();
+                // All of it at their own end, half at their frequency, none at the other end.
+                assert!(close(at(&low, 0.0), g, 1e-6) && close(at(&low, 200.0), g / 2.0, 1e-6) && close(at(&low, rate / 2.0), 0.0, 1e-6));
+                assert!(close(at(&high, rate / 2.0), g, 1e-6) && close(at(&high, 8000.0), g / 2.0, 1e-6) && close(at(&high, 0.0), 0.0, 1e-6));
+            }
+        }
     }
 
     #[test]

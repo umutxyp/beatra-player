@@ -17,6 +17,7 @@ import { openShortcuts, shortcutsKeys } from "../ui/Shortcuts"
 import { Page } from "../ui/Shell"
 import { OutputDevicePicker } from "../ui/OutputDevicePicker"
 import { EffectsPicker } from "../ui/EffectsPicker"
+import { EnhanceSetting } from "../ui/EnhanceSetting"
 import { Select } from "../ui/Select"
 import { BeatraMark } from "../ui/icons"
 import { GlobalShortcutsSetting } from "../ui/GlobalShortcutsSetting"
@@ -217,6 +218,7 @@ export function Settings() {
               </div>
               <Switch label={t.normalize} on={s.normalize} onChange={(v) => void updateSettings({ normalize: v })} />
             </div>
+            <EnhanceSetting />
             <div className="setting" id="settings-equalizer" data-find={[t.preset, ...presetOptions.map((o) => o.label)].join("\n")}>
               <div className="s-text">{t.equalizer}</div>
               <Switch label={t.equalizer} on={s.eqEnabled} onChange={(v) => void updateSettings({ eqEnabled: v })} />

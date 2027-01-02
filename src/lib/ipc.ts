@@ -23,6 +23,8 @@ export interface FallbackState {
 
 /** The native audio engine's output (src-tauri/src/audio). */
 export interface AudioStatus {
+  /** The output's id, as Settings keeps one. */
+  deviceId?: string | null
   available: boolean
   disabled: boolean
   device: string | null
@@ -86,6 +88,9 @@ export const ipc = {
   audioSetEq: (enabled: boolean, bands: number[]) => invoke<void>("audio_set_eq", { enabled, bands }),
   /** The sound effect after the EQ: one of FX_MODES (src/player/dsp-fx.ts), amount 0–100. */
   audioSetFx: (mode: string, amount: number) => invoke<void>("audio_set_fx", { mode, amount }),
+  /** Sound enhancement (src/player/enhance.ts). */
+  audioSetEnhance: (e: { lowVolume: boolean; stage: boolean; filters: { kind: string; hz: number; gain: number; q: number }[]; device: string | null }) =>
+    invoke<void>("audio_set_enhance", e),
   /** The playback speed (0.5–2), with the song's own pitch or the pitch going along (src-tauri/src/audio/speed.rs). */
   audioSetSpeed: (speed: number, keepPitch: boolean) => invoke<void>("audio_set_speed", { speed, keepPitch }),
   audioReload: () => invoke<void>("audio_reload"),
@@ -207,6 +212,8 @@ export interface AudioDevices {
   selected: string | null
   /** The device the music comes out of now, when the engine has one open. */
   current: string | null
+  /** Its id. */
+  currentId?: string | null
   /** The chosen device is not plugged in: the default plays until it is back. */
   missing: boolean
 }

@@ -7,6 +7,7 @@ import { authStore, isOffline, networkFailed, onBackOnline, settingsStore, toast
 import { t } from "../lib/i18n"
 import type { LyricLine, Prepared, RepeatMode, Track } from "../lib/types"
 import { normalizeGainDb } from "./engine"
+import { enhanceOf } from "./enhance"
 import type { EngineEvent } from "./output"
 import { HybridEngine } from "./native"
 import { OPUS_UNSUPPORTED } from "./codec"
@@ -1889,6 +1890,7 @@ function crossfadeSec(): number {
 
 let appliedEq = ""
 let appliedFx = ""
+let appliedEnhance = ""
 let appliedSpeed = ""
 /** How fast the engine plays: 1 unless the listener chose another speed and the plan includes it. */
 let speed = 1
@@ -1913,6 +1915,12 @@ export function applyAudioSettings() {
   if (eq !== appliedEq) {
     appliedEq = eq
     engine.setEq(s.eqEnabled, bands)
+  }
+  const enhance = enhanceOf(s)
+  const enhanceKey = JSON.stringify(enhance)
+  if (enhanceKey !== appliedEnhance) {
+    appliedEnhance = enhanceKey
+    engine.setEnhance(enhance)
   }
   // Sound effects only when the plan includes them; the choice stays saved either way.
   const fxMode = planStore.get().limits.effects && isFxMode(s.fxMode) ? s.fxMode : "off"

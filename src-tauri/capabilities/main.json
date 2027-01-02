@@ -38,6 +38,7 @@
     "allow-audio-set-track-gain",
     "allow-audio-set-eq",
     "allow-audio-set-fx",
+    "allow-audio-set-enhance",
     "allow-audio-set-speed",
     "allow-audio-reload",
     "allow-audio-capture",

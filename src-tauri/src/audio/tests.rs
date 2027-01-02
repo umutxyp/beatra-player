@@ -49,7 +49,7 @@ fn harness() -> Harness {
     let mut mixer = Mixer::new(rec.clone(), None, capture.clone());
     let (producer, consumer) = ring(RATE);
     let shared = Arc::new(OutShared::new(RATE));
-    mixer.handle(Cmd::Output(OutputLink { producer, shared: shared.clone(), rate: RATE, device: "test".into() }));
+    mixer.handle(Cmd::Output(OutputLink { producer, shared: shared.clone(), rate: RATE, device: "test".into(), id: None }));
     // Full volume: what comes out is what was mixed.
     mixer.handle(Cmd::Volume(1.0));
     let cb = CallbackState::new(consumer, RATE, 1.0);
@@ -416,7 +416,7 @@ fn a_new_output_keeps_the_place() {
     // The device changed (to 44.1 kHz): a new ring, the song re-sought to what was heard.
     let (producer, consumer) = ring(44100);
     let shared = Arc::new(OutShared::new(44100));
-    h.mixer.handle(Cmd::Output(OutputLink { producer, shared: shared.clone(), rate: 44100, device: "other".into() }));
+    h.mixer.handle(Cmd::Output(OutputLink { producer, shared: shared.clone(), rate: 44100, device: "other".into(), id: None }));
     h.shared = shared;
     h.cb = CallbackState::new(consumer, 44100, 1.0);
     assert!((h.position() - before).abs() < 0.02, "{} vs {before}", h.position());
@@ -736,6 +736,45 @@ fn the_sound_effect_sits_after_the_eq_and_off_leaves_the_song_alone() {
     assert!((out[out.len() - 2] - 0.4 / 1.3).abs() < 1e-5, "{}", out[out.len() - 2]);
     // Off again: after the crossfade, the very same samples.
     h.cmd(Cmd::Fx(Mode::Off, 100.0));
+    let out = h.run(RATE);
+    assert!(out[out.len() - 4000..].iter().all(|v| *v == 0.4));
+}
+
+#[test]
+fn the_sound_enhancement_follows_the_volume_and_keeps_to_its_output() {
+    use super::enhance::{Enhance, Filter, FilterKind};
+    let low = Enhance { low_volume: true, ..Enhance::default() };
+    let mut h = harness();
+    h.load(song(Synth::new(RATE, 30.0, 0.4, false)));
+    h.cmd(Cmd::Enhance(low.clone()));
+    // Turned up, the song's own samples.
+    let out = h.run(RATE / 2);
+    assert_eq!(out[out.len() - 2], 0.4);
+    // Down with the app's own volume (24 dB): 14 dB too many, 60 % of what the ear loses of the low end comes back.
+    h.cmd(Cmd::Volume(0.25));
+    let out = h.run(RATE * 2);
+    let want = 0.4 * 0.0625 * 10f32.powf(0.6 * (0.22 + 0.236) * 14.082 / 20.0);
+    assert!((out[out.len() - 2] - want).abs() < 1e-4, "{} vs {want}", out[out.len() - 2]);
+    // Down with the system's: the low end keeps its level (it must not clip there), the rest gives way.
+    h.cmd(Cmd::Volume(1.0));
+    h.cmd(Cmd::SystemVolume(Some(30.0)));
+    let out = h.run(RATE * 2);
+    assert!((out[out.len() - 2] - 0.4).abs() < 2e-3, "{}", out[out.len() - 2]);
+    // A headphone's correction only on the output it is for.
+    let filters = vec![Filter { kind: FilterKind::LowShelf, hz: 105.0, gain: -6.0, q: 0.7 }];
+    h.cmd(Cmd::Enhance(Enhance { filters: filters.clone(), ..Enhance::default() }));
+    let out = h.run(RATE);
+    assert!((out[out.len() - 2] - 0.4 * 10f32.powf(-6.0 / 20.0)).abs() < 1e-3, "{}", out[out.len() - 2]);
+    let (producer, consumer) = ring(RATE);
+    let shared = Arc::new(OutShared::new(RATE));
+    h.mixer.handle(Cmd::Enhance(Enhance { filters, device: Some("headphones".into()), ..Enhance::default() }));
+    h.mixer.handle(Cmd::Output(OutputLink { producer, shared: shared.clone(), rate: RATE, device: "speakers".into(), id: Some("speakers".into()) }));
+    h.shared = shared;
+    h.cb = CallbackState::new(consumer, RATE, 1.0);
+    let out = h.run(RATE);
+    assert_eq!(out[out.len() - 2], 0.4);
+    // Off: the very same samples.
+    h.cmd(Cmd::Enhance(Enhance::default()));
     let out = h.run(RATE);
     assert!(out[out.len() - 4000..].iter().all(|v| *v == 0.4));
 }

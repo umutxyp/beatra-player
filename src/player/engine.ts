@@ -2,7 +2,7 @@
  * Audio output: two <audio> decks (for crossfades) feeding one Web Audio graph.
  *
  *   deck A ─┐
- *           ├─ mix ─ EQ preamp ─ 10-band EQ ─ [effect] ─ master (volume) ─ limiter ─ trim ─ speakers
+ *           ├─ mix ─ [enhancement] ─ EQ preamp ─ 10-band EQ ─ [effect] ─ master (volume) ─ limiter ─ trim ─ speakers
  *   deck B ─┘
  *
  * Each deck has its own gain, which carries both the crossfade and the
@@ -16,12 +16,14 @@
  * numbers in dsp-fx.ts) is a small graph of the browser's own nodes, built
  * when one is chosen: with none, the last EQ band feeds master directly and
  * nothing else is in the graph. A new effect fades in while the old one fades
- * out, and the old one's nodes are taken apart once it is silent.
+ * out, and the old one's nodes are taken apart once it is silent. The sound
+ * enhancement (setEnhance; the numbers in enhance.ts) comes and goes the same way.
  */
 
 import { EQ_FREQUENCIES, EQ_PRESETS, EQ_Q, LIMITER, db, eqDesign, eqPreampDb, fadeCurve, limiterMakeupDb } from "./dsp"
 import { cleanSpeed, BUTTERWORTH_Q_DB, FREEVERB_PRESETS, FX_DEFAULT_AMOUNT, freeverbImpulse, fxFraction, fxParams, isFxMode, panGainCurve, softClipCurve } from "./dsp-fx"
 import type { FreeverbPresetName, FxMode, FxParams } from "./dsp-fx"
+import { ENHANCE_OFF, STAGE, loudPreDb, loudShelves, preDb, responseDb, sliderDb, stageStep, type Enhance, type HeadphoneFilter } from "./enhance"
 import { devlog, originOf } from "../lib/devlog"
 import type { Bands } from "../lib/beat-core"
 import type { CaptureMessage, EngineEvent, LoadOptions, PlaybackEngine } from "./output"
@@ -58,10 +60,20 @@ interface FxGraph {
   update: (p: FxParams, now: number) => void
 }
 
+/** The sound enhancement's nodes, between mix and preamp (see setEnhance). */
+interface EnhanceGraph extends FxGraph {
+  /** What it was built for. */
+  key: string
+  /** The low-volume part, which follows the volume; the headphone's response it is added to. */
+  loud: { pre: GainNode; shelves: BiquadFilterNode[]; response: number[] } | null
+}
+
 /** Switching effects: each side's fade (s), at least the 40 ms that hide a click. */
 const FX_FADE_SEC = 0.06
 /** Parameter changes glide with this time constant (s). */
 const FX_TAU = 0.05
+/** The low-volume part glides with this time constant (s). */
+const LOUD_TAU = 0.1
 /** The old effect is taken apart this long after it starts fading out (ms). */
 const FX_RETIRE_MS = 200
 
@@ -96,6 +108,9 @@ export class AudioEngine implements PlaybackEngine {
   private fxAmount = FX_DEFAULT_AMOUNT
   /** The effect in the graph now; null: the last EQ band feeds master directly. */
   private fx: FxGraph | null = null
+  private enhance: Enhance = ENHANCE_OFF
+  /** The sound enhancement in the graph now, between mix and preamp; null: mix feeds the preamp directly. */
+  private enhanced: EnhanceGraph | null = null
   /** The reverbs' impulse responses, per sample rate and preset (computing one takes a moment). */
   private impulses = new Map<string, AudioBuffer>()
 
@@ -212,6 +227,7 @@ export class AudioEngine implements PlaybackEngine {
     ctx.addEventListener("statechange", () => devlog.info("audio output:", ctx.state))
     this.decks[this.active].gain!.gain.value = this.trackGain
     this.applyEq()
+    this.applyEnhance()
     this.applyFx()
   }
 
@@ -581,6 +597,7 @@ export class AudioEngine implements PlaybackEngine {
     // Perceived loudness is closer to logarithmic; square the slider value.
     const linear = this.volume * this.volume
     if (this.master && this.ctx) this.master.gain.setTargetAtTime(linear, this.ctx.currentTime, 0.02)
+    this.applyLoudness()
   }
 
   /** Change the loudness correction of the song playing now (Settings → normalize). */
@@ -604,6 +621,122 @@ export class AudioEngine implements PlaybackEngine {
     const gains = eqDesign(this.eqEnabled ? this.eqBands : EQ_PRESETS.flat, this.ctx.sampleRate)
     this.eq.forEach((node, i) => node.gain.setTargetAtTime(gains[i], now, 0.03))
     this.preamp!.gain.setTargetAtTime(db(eqPreampDb(gains, this.ctx.sampleRate)), now, 0.03)
+  }
+
+  setEnhance(e: Enhance) {
+    this.enhance = e
+    this.applyEnhance()
+  }
+
+  /**
+   * Puts the sound enhancement (enhance.ts) in the graph, or takes it out: the
+   * new one fades in while the old one (or the direct connection, through a
+   * stand-in gain) fades out, as the effects do (applyFx).
+   */
+  private applyEnhance() {
+    const { ctx, mix, preamp } = this
+    if (!ctx || !mix || !preamp) return
+    const e = this.enhance
+    const on = e.lowVolume || e.stage || e.filters.length > 0
+    const key = on ? JSON.stringify([e.lowVolume, e.stage, e.filters]) : ""
+    if ((this.enhanced?.key ?? "") === key) return
+    const now = ctx.currentTime
+    let old = this.enhanced
+    if (!old) {
+      old = { ...this.passThrough(ctx, 1), key: "", loud: null }
+      old.out.connect(preamp)
+      mix.connect(old.input)
+      mix.disconnect(preamp)
+    }
+    const oldGain = old.out.gain
+    oldGain.cancelScheduledValues(now)
+    oldGain.setValueAtTime(oldGain.value, now)
+    oldGain.linearRampToValueAtTime(0, now + FX_FADE_SEC)
+    const retired = old
+    this.afterFade(now + FX_FADE_SEC, () => this.dismantle(retired, mix))
+    const next = on ? this.buildEnhance(ctx, e, key) : { ...this.passThrough(ctx, 0), key: "", loud: null }
+    next.out.gain.setValueAtTime(0, now)
+    next.out.gain.linearRampToValueAtTime(1, now + FX_FADE_SEC)
+    next.out.connect(preamp)
+    mix.connect(next.input)
+    this.enhanced = next
+    this.applyLoudness(true)
+    if (!on) {
+      this.afterFade(now + FX_FADE_SEC, () => {
+        if (this.enhanced !== next) return
+        this.enhanced = null
+        mix.connect(preamp)
+        this.dismantle(next, mix)
+      })
+    }
+  }
+
+  private buildEnhance(ctx: AudioContext, e: Enhance, key: string): EnhanceGraph {
+    const nodes: AudioNode[] = []
+    const add = <T extends AudioNode>(node: T): T => (nodes.push(node), node)
+    const gain = (v: number) => {
+      const g = add(ctx.createGain())
+      g.gain.value = v
+      return g
+    }
+    const biquad = (f: HeadphoneFilter) => {
+      const node = add(ctx.createBiquadFilter())
+      node.type = f.kind === "p" ? "peaking" : f.kind === "l" ? "lowshelf" : "highshelf"
+      node.frequency.value = f.hz
+      node.gain.value = f.gain
+      if (f.kind === "p") node.Q.value = f.q
+      return node
+    }
+    const response = responseDb(e.filters, ctx.sampleRate)
+    // Always two channels (see buildFx).
+    const input = gain(db(preDb(response)))
+    input.channelCount = 2
+    input.channelCountMode = "explicit"
+    input.channelInterpretation = "speakers"
+    let last: AudioNode = input
+    for (const f of e.filters) if (f.hz < ctx.sampleRate * 0.49) last = last.connect(biquad(f))
+    if (e.stage && typeof ctx.createIIRFilter === "function") {
+      // The low end of (L − R) / 2, partly taken from the left and given to the right.
+      const split = add(ctx.createChannelSplitter(2))
+      const merge = add(ctx.createChannelMerger(2))
+      const left = gain(0.5)
+      const right = gain(-0.5)
+      const step = stageStep(ctx.sampleRate)
+      const low = add(ctx.createIIRFilter([step], [1, step - 1]))
+      last.connect(split)
+      split.connect(merge, 0, 0)
+      split.connect(merge, 1, 1)
+      split.connect(left, 0)
+      split.connect(right, 1)
+      left.connect(low)
+      right.connect(low)
+      low.connect(gain(STAGE.side - 1)).connect(merge, 0, 0)
+      low.connect(gain(1 - STAGE.side)).connect(merge, 0, 1)
+      last = merge
+    }
+    let loud: EnhanceGraph["loud"] = null
+    if (e.lowVolume) {
+      const pre = gain(1)
+      const shelves = loudShelves(0).map(biquad)
+      last.connect(pre)
+      last = shelves.reduce<AudioNode>((from, to) => from.connect(to), pre)
+      loud = { pre, shelves, response }
+    }
+    const out = gain(0)
+    last.connect(out)
+    return { mode: "off", input, out, nodes, oscs: [], update: () => undefined, key, loud }
+  }
+
+  /** The low-volume part follows the app's volume (the system's is not known here). */
+  private applyLoudness(atOnce = false) {
+    const ctx = this.ctx
+    const loud = this.enhanced?.loud
+    if (!ctx || !loud) return
+    const own = sliderDb(this.volume)
+    const shelves = loudShelves(own)
+    const set = (param: AudioParam, v: number) => (atOnce ? param.setValueAtTime(v, ctx.currentTime) : param.setTargetAtTime(v, ctx.currentTime, LOUD_TAU))
+    shelves.forEach((s, i) => set(loud.shelves[i].gain, s.gain))
+    set(loud.pre.gain, db(loudPreDb(shelves, loud.response, own, ctx.sampleRate)))
   }
 
   setSpeed(speed: number, keepPitch: boolean) {
@@ -687,9 +820,9 @@ export class AudioEngine implements PlaybackEngine {
     window.setTimeout(check, FX_RETIRE_MS)
   }
 
-  private dismantle(g: FxGraph) {
+  private dismantle(g: FxGraph, from: AudioNode = this.eq[this.eq.length - 1]) {
     try {
-      this.eq[this.eq.length - 1].disconnect(g.input)
+      from.disconnect(g.input)
     } catch {
       // already apart
     }

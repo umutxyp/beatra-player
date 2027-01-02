@@ -20,6 +20,8 @@ use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{DeviceId, FromSample, SampleFormat, SizedSample, StreamConfig};
 use serde::Serialize;
 
+use super::sysvolume::SystemVolume;
+
 /// Room in the ring (it is filled to RING_FILL_SEC, more for large device buffers).
 pub const RING_CAPACITY_SEC: f64 = 1.0;
 /// How far ahead the mixer keeps the ring filled.
@@ -36,6 +38,9 @@ const DEVICE_POLL: Duration = Duration::from_secs(2);
 /// in use is checked for this often (unplugged, it usually reports an error
 /// first). Less often than the default: finding it lists the devices.
 const CHOSEN_POLL: Duration = Duration::from_secs(6);
+/// The system's volume is read this often, while the sound enhancement wants
+/// it (sysvolume.rs) and something plays.
+const VOLUME_POLL: Duration = Duration::from_millis(300);
 /// The fade-out before the stream moves to another device the listener chose.
 const SWITCH_FADE: Duration = Duration::from_millis(25);
 
@@ -92,6 +97,8 @@ pub struct OutputLink {
     pub shared: Arc<OutShared>,
     pub rate: u32,
     pub device: String,
+    /// cpal's id of it, as the settings keep one ("<host>:<device>").
+    pub id: Option<String>,
 }
 
 /// The callback's own state (moved into the stream's closure).
@@ -201,6 +208,8 @@ pub enum DeviceMsg {
     SetActive(bool),
     /// The device chosen in Settings → Audio (cpal's id); none = the system's default.
     Prefer(Option<String>),
+    /// Whether the system's volume should be followed (the sound enhancement's low-volume part).
+    WatchVolume(bool),
     Shutdown,
 }
 
@@ -211,6 +220,7 @@ pub struct DeviceStatus {
     pub tried: bool,
     pub available: bool,
     pub device: Option<String>,
+    pub id: Option<String>,
     pub rate: u32,
     pub channels: u16,
     pub format: Option<String>,
@@ -223,6 +233,8 @@ pub type StatusCell = Arc<(Mutex<DeviceStatus>, Condvar)>;
 pub trait LinkSink: Send {
     fn link(&self, link: OutputLink);
     fn lost(&self, why: String);
+    /// How far the system's volume is turned down (dB); none: the device has none.
+    fn system_volume(&self, down_db: Option<f64>);
 }
 
 struct Open {
@@ -350,10 +362,10 @@ fn open_device(preferred: Option<&str>, errors: &SyncSender<DeviceMsg>, sink: &d
     let which = if chosen { "chosen" } else { "default" };
     log::info!("audio: {which} output device \"{name}\" opened: {rate} Hz, {channels} channels, {format}{buffer}");
     if let Ok(mut s) = status.0.lock() {
-        *s = DeviceStatus { tried: true, available: true, device: Some(name.clone()), rate, channels, format: Some(format.to_string()), error: None };
+        *s = DeviceStatus { tried: true, available: true, device: Some(name.clone()), id: id.as_ref().map(|id| id.to_string()), rate, channels, format: Some(format.to_string()), error: None };
     }
     status.1.notify_all();
-    sink.link(OutputLink { producer, shared: shared.clone(), rate, device: name.clone() });
+    sink.link(OutputLink { producer, shared: shared.clone(), rate, device: name.clone(), id: id.as_ref().map(|id| id.to_string()) });
     Ok(Open { stream, id, name, running: false, chosen, shared })
 }
 
@@ -404,6 +416,54 @@ fn check(chosen_open: bool, chosen_back: Option<bool>, open_id: Option<&DeviceId
     }
 }
 
+/// Follows the system's volume of the device in use, while it is wanted.
+#[derive(Default)]
+struct Follow {
+    wanted: bool,
+    /// The device it is open for (kept when it has no volume, not to ask again and again).
+    of: Option<DeviceId>,
+    volume: Option<SystemVolume>,
+    said: Option<Option<f64>>,
+    next: Option<Instant>,
+}
+
+impl Follow {
+    /// Reads it when it is time, says so when it changed, and returns when to look again.
+    fn look(&mut self, active: bool, device: Option<&DeviceId>, sink: &dyn LinkSink) -> Option<Instant> {
+        let Some(device) = device.filter(|_| self.wanted) else {
+            *self = Self { wanted: self.wanted, ..Self::default() };
+            return None;
+        };
+        if self.of.as_ref() != Some(device) {
+            self.volume = SystemVolume::open(device);
+            self.of = Some(device.clone());
+            self.said = None;
+            self.next = None;
+        }
+        let now = Instant::now();
+        // Paused: read once more when the music goes on.
+        if !active && self.said.is_some() {
+            self.next = None;
+            return None;
+        }
+        if self.next.is_none_or(|t| now >= t) {
+            let down = self.volume.as_mut().and_then(SystemVolume::down_db);
+            let changed = match (&self.said, down) {
+                (Some(Some(was)), Some(is)) => (was - is).abs() > 0.05,
+                (Some(None), None) => false,
+                _ => true,
+            };
+            if changed {
+                self.said = Some(down);
+                sink.system_volume(down);
+            }
+            // Without a volume of its own there is nothing to follow (the device's changes are looked for anyway).
+            self.next = Some(now + if self.volume.is_some() { VOLUME_POLL } else { DEVICE_POLL });
+        }
+        self.next
+    }
+}
+
 /// Runs until Shutdown. `tx` is the sender of `rx` (handed to the stream's
 /// error callback); `preferred` is the device chosen in Settings, if any.
 pub fn device_thread(rx: Receiver<DeviceMsg>, tx: SyncSender<DeviceMsg>, sink: Box<dyn LinkSink>, status: StatusCell, mut preferred: Option<String>) {
@@ -415,6 +475,7 @@ pub fn device_thread(rx: Receiver<DeviceMsg>, tx: SyncSender<DeviceMsg>, sink: B
     let mut next_chosen_poll = Instant::now() + CHOSEN_POLL;
     // Said once per absence, not every few seconds.
     let mut told_missing = false;
+    let mut follow = Follow::default();
     loop {
         if open.is_none() && retry_at.is_some_and(|t| Instant::now() >= t) {
             match open_device(preferred.as_deref(), &tx, sink.as_ref(), &status) {
@@ -462,6 +523,9 @@ pub fn device_thread(rx: Receiver<DeviceMsg>, tx: SyncSender<DeviceMsg>, sink: B
         if let Some(t) = retry_at {
             until = until.min(t);
         }
+        if let Some(t) = follow.look(active, open.as_ref().and_then(|o| o.id.as_ref()), sink.as_ref()) {
+            until = until.min(t);
+        }
         match rx.recv_timeout(until.saturating_duration_since(now).max(Duration::from_millis(10))) {
             Ok(DeviceMsg::Shutdown) | Err(RecvTimeoutError::Disconnected) => {
                 if let Some(o) = open.take() {
@@ -497,6 +561,7 @@ pub fn device_thread(rx: Receiver<DeviceMsg>, tx: SyncSender<DeviceMsg>, sink: B
                     }
                 }
             }
+            Ok(DeviceMsg::WatchVolume(on)) => follow.wanted = on,
             Ok(DeviceMsg::Prefer(id)) => {
                 if id == preferred {
                     continue;
@@ -561,6 +626,7 @@ pub struct ToMixer<C: Send + 'static> {
     pub tx: Sender<C>,
     pub wrap_link: fn(OutputLink) -> C,
     pub wrap_lost: fn(String) -> C,
+    pub wrap_volume: fn(Option<f64>) -> C,
 }
 
 impl<C: Send + 'static> LinkSink for ToMixer<C> {
@@ -569,6 +635,9 @@ impl<C: Send + 'static> LinkSink for ToMixer<C> {
     }
     fn lost(&self, why: String) {
         let _ = self.tx.send((self.wrap_lost)(why));
+    }
+    fn system_volume(&self, down_db: Option<f64>) {
+        let _ = self.tx.send((self.wrap_volume)(down_db));
     }
 }
 

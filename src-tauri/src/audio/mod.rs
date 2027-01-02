@@ -17,8 +17,10 @@
 pub mod deck;
 pub mod decode;
 pub mod dsp;
+pub mod enhance;
 pub mod fx;
 pub mod speed;
+pub mod sysvolume;
 pub mod mixer;
 pub mod output;
 pub mod resample;
@@ -152,7 +154,7 @@ impl AudioEngine {
             threads.push(t);
         }
         {
-            let sink = Box::new(ToMixer { tx: tx.clone(), wrap_link: Cmd::Output, wrap_lost: Cmd::OutputLost });
+            let sink = Box::new(ToMixer { tx: tx.clone(), wrap_link: Cmd::Output, wrap_lost: Cmd::OutputLost, wrap_volume: Cmd::SystemVolume });
             let status = self.status.clone();
             let dtx = device_tx.clone();
             let preferred = self.preferred.lock().ok().and_then(|p| p.clone());
@@ -350,6 +352,8 @@ pub struct AudioStatus {
     available: bool,
     disabled: bool,
     device: Option<String>,
+    /// Its id, as the settings keep one.
+    device_id: Option<String>,
     rate: u32,
     channels: u16,
     format: Option<String>,
@@ -361,7 +365,7 @@ pub struct AudioStatus {
 #[tauri::command(async)]
 pub async fn audio_status(engine: State<'_, AudioEngine>) -> AppResult<AudioStatus> {
     if engine.disabled {
-        return Ok(AudioStatus { available: false, disabled: true, device: None, rate: 0, channels: 0, format: None, error: Some("disabled".into()), opus: false });
+        return Ok(AudioStatus { available: false, disabled: true, device: None, device_id: None, rate: 0, channels: 0, format: None, error: Some("disabled".into()), opus: false });
     }
     engine.sender()?;
     let status = engine.status.clone();
@@ -377,6 +381,7 @@ pub async fn audio_status(engine: State<'_, AudioEngine>) -> AppResult<AudioStat
         available: s.available && !engine.failed.load(Ordering::Acquire),
         disabled: false,
         device: s.device,
+        device_id: s.id,
         rate: s.rate,
         channels: s.channels,
         format: s.format,
@@ -404,6 +409,8 @@ pub struct AudioDevices {
     selected: Option<String>,
     /// The device the music comes out of now, when the engine has one open.
     current: Option<String>,
+    /// Its id (the sound enhancement's headphones are tied to one output).
+    current_id: Option<String>,
     /// The chosen device is not plugged in: the default plays until it is back.
     missing: bool,
 }
@@ -439,7 +446,7 @@ pub async fn audio_devices(engine: State<'_, AudioEngine>, app_state: State<'_, 
     let selected = app_state.settings.get().output_device;
     let status = engine.device_status(Duration::ZERO);
     let missing = selected.as_ref().is_some_and(|id| !devices.iter().any(|d| &d.id == id));
-    Ok(AudioDevices { devices, selected, current: status.available.then_some(status.device).flatten(), missing })
+    Ok(AudioDevices { devices, selected, current: status.available.then_some(status.device).flatten(), current_id: status.available.then_some(status.id).flatten(), missing })
 }
 
 #[derive(Serialize)]
@@ -587,6 +594,16 @@ pub fn audio_set_eq(engine: State<'_, AudioEngine>, enabled: bool, bands: Vec<f6
         return Err(AppError::InvalidInput);
     }
     engine.send(Cmd::Eq(enabled, bands))
+}
+
+/// Sound enhancement (enhance.rs): the low-volume part, and the headphones'
+/// stage and correction, which play only on `device` (none: on any output).
+#[tauri::command(async)]
+pub fn audio_set_enhance(engine: State<'_, AudioEngine>, low_volume: bool, stage: bool, filters: Vec<enhance::Filter>, device: Option<String>) -> AppResult<()> {
+    if filters.len() > enhance::MAX_FILTERS || !filters.iter().all(enhance::Filter::valid) || device.as_ref().is_some_and(|d| d.len() > crate::settings::MAX_DEVICE_ID) {
+        return Err(AppError::InvalidInput);
+    }
+    engine.send(Cmd::Enhance(enhance::Enhance { low_volume, stage, filters, device }))
 }
 
 /// The sound effect (one of fx::FX_MODES, "off" for none) and its amount 0..100.

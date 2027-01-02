@@ -4,6 +4,7 @@ import { devlog } from "../lib/devlog"
 import { AudioEngine } from "./engine"
 import { BandQueue } from "../lib/beat-core"
 import { FX_DEFAULT_AMOUNT, cleanSpeed, isFxMode, type FxMode } from "./dsp-fx"
+import type { Enhance } from "./enhance"
 import { fetchCodec, OPUS_UNSUPPORTED } from "./codec"
 import { planStore } from "../lib/plan"
 import type { CaptureMessage, EngineEvent, LoadOptions, PlaybackEngine } from "./output"
@@ -270,6 +271,10 @@ export class NativeEngine implements PlaybackEngine {
     void ipc.audioSetEq(enabled, clean).catch(() => undefined)
   }
 
+  setEnhance(e: Enhance) {
+    void ipc.audioSetEnhance(e).catch((err) => devlog.warn("native audio: the sound enhancement was not taken:", errorCode(err)))
+  }
+
   setFx(mode: FxMode, amount: number) {
     const clean = Number.isFinite(amount) ? Math.max(0, Math.min(100, amount)) : FX_DEFAULT_AMOUNT
     void ipc.audioSetFx(isFxMode(mode) ? mode : "off", clean).catch(() => undefined)
@@ -315,6 +320,7 @@ export class HybridEngine implements PlaybackEngine {
   private trackGain: number | null = null
   private eq: [boolean, number[]] | null = null
   private fx: [FxMode, number] | null = null
+  private enhance: Enhance | null = null
   private speed: [number, boolean] | null = null
   /** Settled once the engine is chosen (prepare waits for it: the codec depends on it). */
   readonly ready: Promise<void>
@@ -385,6 +391,7 @@ export class HybridEngine implements PlaybackEngine {
     if (this.volume !== null) native.setVolume(this.volume)
     if (this.trackGain !== null) native.setTrackGain(this.trackGain)
     if (this.eq) native.setEq(...this.eq)
+    if (this.enhance) native.setEnhance(this.enhance)
     if (this.fx) native.setFx(...this.fx)
     if (this.speed) native.setSpeed(...this.speed)
     devlog.info(`audio engine: native · ${status.device ?? "default output"} · ${status.rate} Hz · ${status.channels} ch · ${status.format ?? ""}`)
@@ -455,6 +462,7 @@ export class HybridEngine implements PlaybackEngine {
     devlog.warn("audio engine: native output failed (", native.errorDetail, "): the web engine carries on at", at.toFixed(1), "s")
     native.stop()
     this.current = this.web
+    void this.enhanceWeb()
     try {
       await this.web.load(last.url, { ...last.opts, fadeSec: 0, startAt: at, autoplay })
     } catch (e) {
@@ -472,6 +480,7 @@ export class HybridEngine implements PlaybackEngine {
       // No crossfade from one engine into the other.
       this.current.stop()
       this.current = target
+      if (target === this.web) void this.enhanceWeb()
       opts = { ...opts, fadeSec: 0 }
     }
     if (target !== this.native || !this.native) return this.web.load(url, opts)
@@ -497,6 +506,7 @@ export class HybridEngine implements PlaybackEngine {
       }
       this.native.stop()
       this.current = this.web
+      void this.enhanceWeb()
       await this.web.load(url, { ...opts, fadeSec: 0 })
     }
   }
@@ -538,6 +548,25 @@ export class HybridEngine implements PlaybackEngine {
     this.eq = [enabled, bands]
     this.web.setEq(enabled, bands)
     this.native?.setEq(enabled, bands)
+  }
+
+  setEnhance(e: Enhance) {
+    this.enhance = e
+    this.native?.setEnhance(e)
+    void this.enhanceWeb()
+  }
+
+  /**
+   * The web engine plays on the system's default output and cannot tell which
+   * one that is: the headphones' parts go to it only when Rust says it is
+   * theirs, never by mistake to the speakers.
+   */
+  private async enhanceWeb() {
+    const e = this.enhance
+    if (!e) return
+    let theirs = e.device === null
+    if (!theirs && this.current === this.web) theirs = (await ipc.audioStatus().catch(() => null))?.deviceId === e.device
+    if (this.enhance === e) this.web.setEnhance(theirs ? e : { ...e, stage: false, filters: [] })
   }
 
   setFx(mode: FxMode, amount: number) {

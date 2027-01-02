@@ -52,6 +52,7 @@ fn main() {
             "audio_set_track_gain",
             "audio_set_eq",
             "audio_set_fx",
+            "audio_set_enhance",
             "audio_set_speed",
             "audio_reload",
             "audio_capture",

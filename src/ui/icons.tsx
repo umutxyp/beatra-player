@@ -250,6 +250,13 @@ export const Sliders = (p: P) => (
     <circle cx="18" cy="12.5" r="2" />
   </Svg>
 )
+export const Headphones = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 15v-2.5a8 8 0 0 1 16 0V15" />
+    <rect x="3.5" y="14" width="4.5" height="6.5" rx="1.75" />
+    <rect x="16" y="14" width="4.5" height="6.5" rx="1.75" />
+  </Svg>
+)
 /** Locked (part of Premium): a small padlock. */
 export const Lock = (p: P) => (
   <Svg {...p}>

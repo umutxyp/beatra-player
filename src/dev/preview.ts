@@ -275,6 +275,11 @@ const settings = {
   fxAmount: 60,
   playSpeed: 1,
   keepPitch: true,
+  enhance: false,
+  enhanceLowVolume: true,
+  headphoneStage: false,
+  headphone: null as unknown,
+  headphoneOutput: null as string | null,
   volume: 1,
   cacheLimitMb: 2048,
   miniOnTop: true,
@@ -390,7 +395,12 @@ export function installPreview() {
             { id: "usb", name: "USB Audio CODEC — Focusrite Scarlett 2i2 4th Gen (Line Out 1/2)", default: false },
           ]
           const selected = (settings as { outputDevice?: string | null }).outputDevice ?? null
-          return { devices, selected, current: selected ?? "mac", missing: false }
+          const now = selected ?? "mac"
+          return { devices, selected, current: devices.find((d) => d.id === now)?.name ?? null, currentId: now, missing: false }
+        }
+        case "audio_status": {
+          const id = (settings as { outputDevice?: string | null }).outputDevice ?? "mac"
+          return { available: true, disabled: false, device: id === "airpods" ? "Alex's AirPods Pro" : id === "usb" ? "USB Audio CODEC" : "MacBook Pro Speakers", deviceId: id, rate: 48000, channels: 2, format: "f32", error: null, opus: true }
         }
         case "cache_info":
           return { usedBytes: 412 * 1024 * 1024, limitBytes: 2048 * 1024 * 1024, count: 96 }
@@ -411,6 +421,7 @@ export function installPreview() {
         case "media_prepare":
           throw "unavailable"
         case "audio_set_fx":
+        case "audio_set_enhance":
           return null
         // Focus mode: full screen and the display kept awake are the system's; nothing to do here.
         case "keep_awake":

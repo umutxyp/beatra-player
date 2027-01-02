@@ -108,6 +108,17 @@
         <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.4.0</url>
       </release>
     -->
+    <release version="0.3.31" date="2027-01-02">
+      <description>
+        <p>Sound enhancement: fuller sound at low volume, a correction for your headphones and a speaker-like sound in them. Off until you switch it on.</p>
+        <ul>
+          <li>At low volume the bass and the high notes your ears lose come back, following your volume</li>
+          <li>Pick your headphones from more than 5,500 models and Beatra evens out how they colour the sound</li>
+          <li>In headphones, each ear can hear a little of the other side, as with speakers</li>
+        </ul>
+      </description>
+      <url type="details">https://github.com/umutxyp/beatra-player/releases/tag/v0.3.31</url>
+    </release>
     <release version="0.3.30" date="2027-01-02">
       <description>
         <p>After a song from Search the radio goes on with its artist and similar ones, 8D really moves from ear to ear, and the app starts faster and works less.</p>
