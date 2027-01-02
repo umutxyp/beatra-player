@@ -232,8 +232,9 @@ function usePalette(art: string | null): Palette {
 /** The cover, sharp and large (the Cover theme), with YouTube's sharpest thumbnail over it once loaded. */
 const BigCover = memo(function BigCover({ art, name }: { art: string | null; name: string | null }) {
   const sharp = artworkLargest(art)
-  const [ready, setReady] = useState(false)
-  useEffect(() => setReady(false), [sharp])
+  // The address that is ready, not a flag an effect resets: a picture in the cache can load before that effect.
+  const [loaded, setLoaded] = useState<string | null>(null)
+  const ready = !!sharp && loaded === sharp
   return (
     <div className="focus-bigart">
       <div className="focus-bigart-frame">
@@ -247,7 +248,7 @@ const BigCover = memo(function BigCover({ art, name }: { art: string | null; nam
             draggable={false}
             decoding="async"
             // YouTube answers a missing one with a 120×90 grey stand-in.
-            onLoad={(e) => setReady(e.currentTarget.naturalWidth > 120)}
+            onLoad={(e) => setLoaded(e.currentTarget.naturalWidth > 120 ? sharp : null)}
           />
         )}
       </div>

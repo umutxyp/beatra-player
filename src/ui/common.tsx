@@ -17,10 +17,11 @@ import { interfaceStage } from "../lib/interface"
  */
 export function Art({ src, className, alt = "", round, name, small }: { src: string | null | undefined; className?: string; alt?: string; round?: boolean; name?: string | null; small?: boolean }) {
   const url = small ? artworkAt(imageUrl(src), "sm") : imageUrl(src)
-  const [failed, setFailed] = useState(false)
-  useEffect(() => setFailed(false), [url])
+  // The address that failed, so the next one starts afresh (and one that fails at once counts).
+  const [broken, setBroken] = useState<string | null>(null)
+  const failed = !!url && broken === url
   // A cover that failed offline is tried again once the network is back.
-  useEffect(() => (failed ? onBackOnline(() => setFailed(false)) : undefined), [failed])
+  useEffect(() => (failed ? onBackOnline(() => setBroken(null)) : undefined), [failed])
   if (!url || failed) {
     const initial = name?.trim().charAt(0).toUpperCase()
     return (
@@ -29,7 +30,7 @@ export function Art({ src, className, alt = "", round, name, small }: { src: str
       </span>
     )
   }
-  const props = { src: cachedImage(url) ?? url, alt, loading: "lazy" as const, decoding: "async" as const, referrerPolicy: "no-referrer" as const, draggable: false, onError: () => setFailed(true) }
+  const props = { src: cachedImage(url) ?? url, alt, loading: "lazy" as const, decoding: "async" as const, referrerPolicy: "no-referrer" as const, draggable: false, onError: () => setBroken(url) }
   // YouTube's 4:3 thumbnails carry black bars; a clipping frame zooms past them.
   if (/\/vi\/[^/]+\/(hqdefault|sddefault|0)\.jpg/.test(url)) {
     return (

@@ -221,9 +221,11 @@ interface Layer {
  */
 function CoverPicture({ art, name, onSharp }: { art: string | null; name: string; onSharp?: (src: string | null) => void }) {
   const sharp = artworkLargest(art)
-  // The sharper picture's state: loading, shown, or not there (then never asked again for this song).
-  const [state, setState] = useState<"loading" | "ready" | "none">("loading")
-  useEffect(() => setState("loading"), [sharp])
+  // The sharper picture's state: loading, shown, or not there (then never asked
+  // again for this song). Kept with its address, not reset by an effect: one in
+  // the image cache can be there before the effect would run, and stayed hidden.
+  const [done, setDone] = useState<{ src: string; state: "ready" | "none" } | null>(null)
+  const state = done?.src === sharp ? done?.state : "loading"
   useEffect(() => onSharp?.(state === "ready" ? sharp : null), [state, sharp, onSharp])
   return (
     <>
@@ -237,8 +239,8 @@ function CoverPicture({ art, name, onSharp }: { art: string | null; name: string
           draggable={false}
           decoding="async"
           // YouTube answers a missing one with a 120×90 grey stand-in (outside the app's image cache).
-          onLoad={(e) => setState(e.currentTarget.naturalWidth > 120 ? "ready" : "none")}
-          onError={() => setState("none")}
+          onLoad={(e) => setDone({ src: sharp, state: e.currentTarget.naturalWidth > 120 ? "ready" : "none" })}
+          onError={() => setDone({ src: sharp, state: "none" })}
         />
       )}
     </>
