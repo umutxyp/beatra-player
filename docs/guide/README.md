@@ -4,6 +4,21 @@ Beatra is the desktop app for your [Beatra](https://beatra.app) library on Windo
 
 ![Beatra home screen](https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home.webp)
 
+<table>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/now-playing.webp" alt="Time-synced lyrics in the full-screen player"><br>Time-synced lyrics in the full-screen player</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/playlist.webp" alt="A playlist, in the colours of its cover"><br>A playlist, in the colours of its cover</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/effects.webp" alt="Equalizer, sound effects and speed"><br>Equalizer, sound effects and speed</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/settings.webp" alt="Settings, with sound enhancement"><br>Settings, with sound enhancement</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/focus-photo.webp" alt="Focus mode"><br>Focus mode</td>
+<td width="50%" valign="top"><img src="https://raw.githubusercontent.com/umutxyp/beatra-player/main/docs/screenshots/home-windows.webp" alt="Beatra on Windows"><br>Beatra on Windows</td>
+</tr>
+</table>
+
 ## User guide in your language
 
 | | | |
@@ -25,7 +40,13 @@ Beatra is the desktop app for your [Beatra](https://beatra.app) library on Windo
 - [Install](Guide-en.md#install)
 - [Sign in](Guide-en.md#sign-in)
 - [Playing music](Guide-en.md#playing-music)
+- [Your recap](Guide-en.md#your-recap)
+- [Invite friends](Guide-en.md#invite-friends)
+- [Import playlists from other apps](Guide-en.md#import-playlists-from-other-apps)
+- [Your own music files](Guide-en.md#your-own-music-files)
 - [Sound](Guide-en.md#sound)
+- [Look and feel](Guide-en.md#look-and-feel)
+- [Integrations](Guide-en.md#integrations)
 - [Offline cache](Guide-en.md#offline-cache)
 - [Updates](Guide-en.md#updates)
 - [Announcements](Guide-en.md#announcements)
